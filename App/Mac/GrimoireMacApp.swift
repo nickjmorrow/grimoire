@@ -2,8 +2,9 @@ import AppKit
 import GrimoireUI
 import SwiftUI
 
-/// Keeps the Dock icon on the current time of day (dawn, day, dusk or night) while the app runs.
-/// Finder and Launchpad show the bundle's night icon, since macOS only lets a running app change its own Dock icon.
+/// Keeps the Dock icon on the current time of day (dawn, day, dusk or night) while the app runs, and sets the same
+/// image as the bundle's custom icon so Finder, Spotlight and Launchpad follow it too. When the app is closed they keep
+/// the last one set. The custom icon adds an Icon\r file to the bundle, so `codesign --verify` fails on the installed copy.
 @MainActor final class DockIconUpdater: NSObject, NSApplicationDelegate {
     private var timer: Timer?
 
@@ -20,7 +21,10 @@ import SwiftUI
 
     private func refresh() {
         let now = Date()
-        if let image = NSImage(named: TimeOfDay.at(now).macImageName) { NSApp.applicationIconImage = image }
+        if let image = NSImage(named: TimeOfDay.at(now).macImageName) {
+            NSApp.applicationIconImage = image
+            NSWorkspace.shared.setIcon(image, forFile: Bundle.main.bundlePath, options: [])
+        }
         timer?.invalidate()
         let next = TimeOfDay.nextChange(after: now)
         timer = Timer.scheduledTimer(withTimeInterval: max(next.timeIntervalSince(now), 1) + 1, repeats: false) { [weak self] _ in
