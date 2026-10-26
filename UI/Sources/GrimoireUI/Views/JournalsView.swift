@@ -1,10 +1,10 @@
 import GrimoireCore
 import SwiftUI
 
-/// Today first, then earlier days that have something in them, newest first.
+/// Days that have something in them, newest first, with today always shown: days after today (notes jotted ahead) sit above it.
 struct JournalsView: View {
     let store: GraphStore
-    @State private var earlier: [Page] = []
+    @State private var days: [Page] = []
     /// Days loaded at first; `defaults write <bundle-id> perf.journalDays <n>` changes it (a diagnostic knob).
     @State private var limit = max(1, UserDefaults.standard.integer(forKey: "perf.journalDays") == 0 ? 14 : UserDefaults.standard.integer(forKey: "perf.journalDays"))
     @State private var canLoadMore = true
@@ -17,12 +17,12 @@ struct JournalsView: View {
 
     var body: some View {
         let today = store.today
+        let (later, earlier) = Self.split(days, around: today)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(later, id: \.page.id) { day($0.date, pageID: $0.page.id, focus: false) }
                 day(today, pageID: today.pageID, focus: true)
-                ForEach(earlier.filter { $0.id != today.pageID }, id: \.id) { page in
-                    if let d = page.journalDate.flatMap(JournalDate.init(iso:)) { day(d, pageID: page.id, focus: false) }
-                }
+                ForEach(earlier, id: \.page.id) { day($0.date, pageID: $0.page.id, focus: false) }
                 if canLoadMore {
                     Color.clear.frame(height: 40).onAppear { limit += 14 }
                 }
@@ -68,8 +68,14 @@ struct JournalsView: View {
 
     private func load() {
         let pages = (try? store.graph.journals(before: nil, limit: limit)) ?? []
-        earlier = pages
+        days = pages
         canLoadMore = pages.count >= limit
+    }
+
+    /// Splits journal pages (newest first) into the days after `today` and the days before it, dropping today itself.
+    static func split(_ pages: [Page], around today: JournalDate) -> (later: [(page: Page, date: JournalDate)], earlier: [(page: Page, date: JournalDate)]) {
+        let dated = pages.compactMap { page in page.journalDate.flatMap(JournalDate.init(iso:)).map { (page: page, date: $0) } }
+        return (dated.filter { $0.date > today }, dated.filter { $0.date < today })
     }
 }
 
