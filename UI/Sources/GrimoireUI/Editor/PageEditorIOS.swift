@@ -7,14 +7,14 @@ import UIKit
 public struct PageEditor: UIViewRepresentable {
     let store: GraphStore
     let pageID: String
-    var journal: JournalDate? = nil
+    var journal: JournalDate?
     var autofocus = false
 
     public init(store: GraphStore, pageID: String, journal: JournalDate? = nil, autofocus: Bool = false) {
         self.store = store; self.pageID = pageID; self.journal = journal; self.autofocus = autofocus
     }
 
-    public func makeUIView(context: Context) -> OutlineTextView {
+    public func makeUIView(context _: Context) -> OutlineTextView {
         let view = OutlineTextView(theme: store.theme)
         let model = PageEditorModel(graph: store.graph, pageID: pageID)
         if let journal { let graph = store.graph; model.prepare = { try graph.ensureJournal(journal, author: .me) } }
@@ -28,22 +28,22 @@ public struct PageEditor: UIViewRepresentable {
         store.register(model)
         model.onSaved = { [weak store] in store?.refreshPending(); store?.kickSync() }
         view.autocompleteSource = store.autocompleteSource
-        let store = self.store
+        let store = store
         view.onOpenLink = { target, newPane in store.openLink(target, newPane: newPane) }
         view.onContentSizeChange = { [weak view] in view?.invalidateIntrinsicContentSize() }
         return view
     }
 
-    public func updateUIView(_ view: OutlineTextView, context: Context) {
+    public func updateUIView(_ view: OutlineTextView, context _: Context) {
         if view.theme != store.theme { view.applyTheme(store.theme) }
     }
 
-    public func sizeThatFits(_ proposal: ProposedViewSize, uiView: OutlineTextView, context: Context) -> CGSize? {
+    public func sizeThatFits(_ proposal: ProposedViewSize, uiView: OutlineTextView, context _: Context) -> CGSize? {
         let w = proposal.width ?? 390
         let width = (w.isFinite && w > 0) ? w : 390
         return CGSize(width: width, height: uiView.contentHeight(forWidth: width))
     }
 
-    public static func dismantleUIView(_ view: OutlineTextView, coordinator: ()) { view.flushPendingSave() }
+    public static func dismantleUIView(_ view: OutlineTextView, coordinator _: ()) { view.flushPendingSave() }
 }
 #endif

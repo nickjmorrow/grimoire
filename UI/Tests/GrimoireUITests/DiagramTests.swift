@@ -33,7 +33,7 @@ import Testing
         #expect((try FileManager.default.contentsOfDirectory(atPath: folder.path)).count == 1)
     }
 
-    @Test func badSourceGivesAReadableFailure() async throws {
+    @Test func badSourceGivesAReadableFailure() async {
         let r = MermaidRenderer(cacheFolder: nil)
         let result = await r.render(source: "this is not a diagram ->->", theme: .midnightSun)
         guard case .failure(let msg) = result else { Issue.record("expected failure"); return }

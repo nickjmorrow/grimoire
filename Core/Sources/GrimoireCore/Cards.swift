@@ -152,7 +152,7 @@ extension Graph {
             var kids: [String?: [Block]] = [:]
             for b in blocks { kids[b.parentId, default: []].append(b) }
             var out: [CardGroup] = []
-            /// Returns (due, new) for the cards in this subtree.
+            // Returns (due, new) for the cards in this subtree.
             func walk(_ b: Block, depth: Int, parentTotal: Int?) -> (due: Int, new: Int) {
                 let slot = out.count
                 if !cardIDs.contains(b.id) { out.append(CardGroup(blockID: b.id, title: b.text, depth: depth, counts: CardCounts(due: 0, new: 0, total: 0))) }

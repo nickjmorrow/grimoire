@@ -40,7 +40,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         layout.textContainer = container
         content.addTextLayoutManager(layout)
         self.theme = theme
-        self.base = ParagraphStyler.baseAttributes(theme: theme)
+        base = ParagraphStyler.baseAttributes(theme: theme)
         super.init(frame: NSRect(x: 0, y: 0, width: 600, height: 100), textContainer: container)
         content.delegate = outlineDelegate
         layout.delegate = outlineDelegate
@@ -64,7 +64,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         applyTheme(theme)
     }
 
-    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+    @available(*, unavailable) required init?(coder _: NSCoder) { fatalError() }
 
     // MARK: theme
 
@@ -158,11 +158,11 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
 
     // MARK: restyling
 
-    public func textStorage(_ storage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions, range editedRange: NSRange, changeInLength delta: Int) {
+    public func textStorage(_ storage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions, range editedRange: NSRange, changeInLength _: Int) {
         guard editedMask.contains(.editedCharacters), !restyling else { return }
         // An undo or redo changes the text without going through didChangeText: tell the model (so it saves what the screen now shows,
         // instead of the database overwriting it) and refresh the derived state, once the storage is done editing.
-        if (undoManager?.isUndoing == true || undoManager?.isRedoing == true), !undoNotifyPending {
+        if undoManager?.isUndoing == true || undoManager?.isRedoing == true, !undoNotifyPending {
             undoNotifyPending = true
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
@@ -218,7 +218,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         restyling = false
     }
 
-    public override func didChangeText() {
+    override public func didChangeText() {
         super.didChangeText()
         updateRevealedRows(force: true)
         if let storage = textStorage {
@@ -232,7 +232,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         reportCaretContext()
     }
 
-    public override func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting stillSelectingFlag: Bool) {
+    override public func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting stillSelectingFlag: Bool) {
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
         if !stillSelectingFlag { reportCaretContext() }
         updateRevealedRows()
@@ -295,7 +295,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         return doc.rows.indices.contains(fallback) ? fallback : nil
     }
 
-    private func setDiagram(_ image: NSImage?, error: String?, key: String?, blockID: String?, rowIndex: Int) {
+    private func setDiagram(_ image: NSImage?, error: String?, key: String?, blockID _: String?, rowIndex: Int) {
         guard let storage = textStorage else { return }
         let ranges = OutlineStorage.rowRanges(in: storage)
         guard ranges.indices.contains(rowIndex) else { return }
@@ -330,7 +330,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         autocompletePanel = panel
         panel.onPick = { [weak self] item in self?.acceptAutocomplete(item) }
         panel.show(items, theme: theme)
-        let caretRect = self.caretRect()
+        let caretRect = caretRect()
         var origin = NSPoint(x: max(8, min(caretRect.minX - 4, bounds.width - panel.frame.width - 8)), y: caretRect.maxY + 4)
         if isFlipped == false { origin.y = caretRect.minY - panel.frame.height - 4 }
         panel.setFrameOrigin(origin)
@@ -401,7 +401,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
     // MARK: sizing
 
     /// The text always wraps at the view's own width (minus the side margins), whatever width it was first measured at.
-    public override func setFrameSize(_ newSize: NSSize) {
+    override public func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         guard let container = textContainer, newSize.width > 0 else { return }
         let w = max(100, newSize.width - textContainerInset.width * 2)
@@ -456,8 +456,8 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
 
     /// Centre of the faint bullet for the empty line under the last bullet: the last bullet's own x, on the caret's line.
     private func ghostBulletCenter() -> NSPoint? {
-        guard let storage = textStorage, let layout = textLayoutManager, let content = layout.textContentManager, window != nil else { return nil }
-        guard let lastRow = OutlineStorage.rowRanges(in: storage).last,
+        guard let storage = textStorage, let layout = textLayoutManager, let content = layout.textContentManager, window != nil,
+              let lastRow = OutlineStorage.rowRanges(in: storage).last,
               let loc = content.location(content.documentRange.location, offsetBy: lastRow.location),
               let fragment = layout.textLayoutFragment(for: loc) as? OutlineLayoutFragment,
               let line = fragment.textLineFragments.first, let win = window else { return nil }
@@ -470,7 +470,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         return NSPoint(x: cx, y: cyLast + (caretRect().minY - lastTop))
     }
 
-    public override func draw(_ dirtyRect: NSRect) {
+    override public func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         guard ghostShown, caretBelowLastBullet, let c = ghostBulletCenter(), let context = NSGraphicsContext.current?.cgContext else { return }
         let m = OutlineMetrics(theme: theme)
@@ -486,11 +486,9 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
     public func apply(_ edit: OutlineEdit, actionName: String) {
         guard let storage = textStorage else { return }
         let old = currentDoc
-        if let r = OutlineStorage.replacement(in: storage, old: old, new: edit.doc, base: base, indent: indent, gutter: gutter) {
-            if shouldChangeText(in: r.range, replacementString: r.text.string) {
-                storage.replaceCharacters(in: r.range, with: r.text)
-                didChangeText()
-            }
+        if let r = OutlineStorage.replacement(in: storage, old: old, new: edit.doc, base: base, indent: indent, gutter: gutter), shouldChangeText(in: r.range, replacementString: r.text.string) {
+            storage.replaceCharacters(in: r.range, with: r.text)
+            didChangeText()
         }
         setSelectedRange(OutlineStorage.range(for: edit.selection, in: storage))
         scrollRangeToVisible(selectedRange())
@@ -499,7 +497,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
 
     private var selection: OutlineSelection { OutlineStorage.selection(for: selectedRange(), in: textStorage!) }
 
-    public override func doCommand(by selector: Selector) {
+    override public func doCommand(by selector: Selector) {
         if keyInterceptor == nil || true {
             switch selector {
             case #selector(NSResponder.insertNewline(_:)): splitAtCaret(); return
@@ -541,7 +539,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         if let e = OutlineCommands.split(doc, at: head) { apply(e, actionName: "New Block") }
     }
 
-    public override func keyDown(with event: NSEvent) {
+    override public func keyDown(with event: NSEvent) {
         if keyInterceptor?(event) == true { return }
         if autocompleteKey(event) { return }
         let flags = event.modifierFlags.intersection([.command, .option, .shift, .control])
@@ -587,11 +585,11 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
 
     // MARK: typing helpers
 
-    public override func insertText(_ string: Any, replacementRange: NSRange) {
+    override public func insertText(_ string: Any, replacementRange: NSRange) {
         if let s = string as? String, s.count == 1 {
             let sel = selectedRange()
             let ns = self.string as NSString
-            if (s == "]" || s == ")"), sel.length == 0, sel.location < ns.length, ns.substring(with: NSRange(location: sel.location, length: 1)) == s {
+            if s == "]" || s == ")", sel.length == 0, sel.location < ns.length, ns.substring(with: NSRange(location: sel.location, length: 1)) == s {
                 setSelectedRange(NSRange(location: sel.location + 1, length: 0)); return           // type over the closing bracket
             }
             if s == "[" || s == "(" {
@@ -607,8 +605,8 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
 
     // MARK: clipboard
 
-    public override func copy(_ sender: Any?) { writeSelectionToPasteboard() }
-    public override func cut(_ sender: Any?) { if writeSelectionToPasteboard() { insertText("", replacementRange: selectedRange()) } }
+    override public func copy(_: Any?) { writeSelectionToPasteboard() }
+    override public func cut(_: Any?) { if writeSelectionToPasteboard() { insertText("", replacementRange: selectedRange()) } }
 
     @discardableResult private func writeSelectionToPasteboard() -> Bool {
         let r = selectedRange()
@@ -633,7 +631,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         return true
     }
 
-    public override func paste(_ sender: Any?) {
+    override public func paste(_: Any?) {
         guard let text = NSPasteboard.general.string(forType: .string) else { return }
         let trimmed = text.trimmingCharacters(in: .newlines)
         if !trimmed.contains("\n") {
@@ -646,12 +644,12 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         if let e = OutlineCommands.paste(doc, at: at, rows: rows) { apply(e, actionName: "Paste") }
     }
 
-    public override func pasteAsPlainText(_ sender: Any?) { paste(sender) }
-    public override func pasteAsRichText(_ sender: Any?) { paste(sender) }
+    override public func pasteAsPlainText(_ sender: Any?) { paste(sender) }
+    override public func pasteAsRichText(_ sender: Any?) { paste(sender) }
 
     // MARK: mouse
 
-    public override func mouseDown(with event: NSEvent) {
+    override public func mouseDown(with event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
         let flags = event.modifierFlags
         if clickIsBelowLastBullet(p) {
@@ -713,40 +711,40 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         return base
     }
 
-    public override func resetCursorRects() {
+    override public func resetCursorRects() {
         super.resetCursorRects()
     }
 
-    public override func viewDidMoveToWindow() {
+    override public func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         if autofocus, let window, window.firstResponder === window || window.firstResponder == nil || window.firstResponder is NSWindow {
             DispatchQueue.main.async { [weak self] in
                 guard let self, let window = self.window else { return }
                 window.makeFirstResponder(self)
-                if let storage = self.textStorage {
+                if let storage = textStorage {
                     let n = OutlineStorage.rowRanges(in: storage).count
-                    self.setSelectedRange(OutlineStorage.range(for: OutlineSelection(caret: OutlinePos(row: max(0, n - 1), offset: Int.max / 2)), in: storage))
+                    setSelectedRange(OutlineStorage.range(for: OutlineSelection(caret: OutlinePos(row: max(0, n - 1), offset: Int.max / 2)), in: storage))
                 }
             }
         }
     }
 
-    public override var intrinsicContentSize: NSSize {
+    override public var intrinsicContentSize: NSSize {
         NSSize(width: NSView.noIntrinsicMetric, height: contentHeight(forWidth: max(frame.width, 200)))
     }
 
-    public override func viewWillMove(toWindow newWindow: NSWindow?) {
+    override public func viewWillMove(toWindow newWindow: NSWindow?) {
         if newWindow == nil { flushPendingSave() }
         super.viewWillMove(toWindow: newWindow)
     }
 
-    public override func becomeFirstResponder() -> Bool {
+    override public func becomeFirstResponder() -> Bool {
         let became = super.becomeFirstResponder()
         if became { updateRevealedRows(focused: true) }
         return became
     }
 
-    public override func resignFirstResponder() -> Bool {
+    override public func resignFirstResponder() -> Bool {
         flushPendingSave()
         let resigned = super.resignFirstResponder()
         if resigned { updateRevealedRows(focused: false) }

@@ -9,7 +9,7 @@ public enum MarkdownMirror {
         return "pages/\(name).md"
     }
 
-    public static func render(page: Page, tree: [BlockNode], referencedBlockIDs: Set<String>) -> String {
+    public static func render(page _: Page, tree: [BlockNode], referencedBlockIDs: Set<String>) -> String {
         var out = ""
         var nodes = tree[...]
         // A first block that only holds `key:: value` lines is the page's own properties: write it bare, as Logseq does.
@@ -68,7 +68,7 @@ extension Graph {
                 """, arguments: [pageID])
             return (page, Set(refs))
         }
-        let nodes = page == nil ? [] : try self.tree(pageID: pageID)
+        let nodes = page == nil ? [] : try tree(pageID: pageID)
         if let old = manifest[pageID] { try? fm.removeItem(at: mirrorFolder.appendingPathComponent(old)) }
         guard let page, !nodes.isEmpty else { manifest[pageID] = nil; return }
         let rel = MarkdownMirror.relativePath(for: page)

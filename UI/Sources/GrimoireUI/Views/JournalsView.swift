@@ -79,7 +79,6 @@ struct JournalsView: View {
     }
 }
 
-
 /// A day's blocks as read-only text with bullets and indentation. Tapping it turns the day into an editor.
 struct JournalDayText: View {
     let store: GraphStore

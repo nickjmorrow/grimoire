@@ -27,12 +27,12 @@ public struct GrimoireMenuCommands: Commands {
 
     public var body: some Commands {
         CommandGroup(replacing: .newItem) { items(in: "File") }
-        CommandGroup(replacing: .printItem) { }          // ⌘P is the page switcher here
+        CommandGroup(replacing: .printItem) {}          // ⌘P is the page switcher here
         CommandMenu("Go") { items(in: "Go") }
         CommandGroup(after: .sidebar) { items(in: "View") }
     }
 
-    @ViewBuilder private func items(in menu: String) -> some View {
+    private func items(in menu: String) -> some View {
         ForEach(CommandRegistry.all.filter { $0.menu == menu }) { c in
             Button(c.title) { if let store { c.run(store) } }
                 .keyboardShortcut(c.shortcut?.keyboardShortcut)

@@ -112,7 +112,8 @@ struct Rig {
         try a.perform([.createPage(id: "p", title: "P", kind: .page, journalDate: nil), .insertBlock(id: "x", pageID: "p", parentID: nil, orderKey: "a", text: "once")], author: .me)
         // the push reaches the hub but the answer is lost
         let ops = try await a.db.read { try Row.fetchAll($0, sql: "SELECT local_id, author, payload, created_at FROM ops ORDER BY local_id").map {
-            OutgoingOp(localID: $0["local_id"], author: $0["author"], payload: $0["payload"], createdAt: $0["created_at"]) } }
+            OutgoingOp(localID: $0["local_id"], author: $0["author"], payload: $0["payload"], createdAt: $0["created_at"])
+        } }
         _ = try rig.hub.push(device: "A", base: 0, ops: ops)
         try await ca.sync(using: rig.transport)
         #expect(try rig.hub.head() == 2)

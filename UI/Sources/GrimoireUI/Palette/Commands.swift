@@ -47,7 +47,8 @@ public enum CommandRegistry {
         AppCommand(id: "review", title: "Review Flashcards", keywords: ["cards", "study", "quiz", "srs"], shortcut: Shortcut("r", shift: true), symbol: "rectangle.stack", menu: "Go") { $0.open(.review(page: nil, block: nil)) },
         AppCommand(id: "review-page", title: "Review Cards on This Page", keywords: ["cards", "study"], shortcut: Shortcut("r", option: true), symbol: "rectangle.stack", menu: "Go",
                    isEnabled: { if case .page = $0.focusedPane.location { return true } else { return false } }) {
-            if case .page(let id) = $0.focusedPane.location { $0.open(.review(page: id, block: nil)) } },
+            if case .page(let id) = $0.focusedPane.location { $0.open(.review(page: id, block: nil)) }
+                   },
         AppCommand(id: "review-bullet", title: "Review Cards Under This Bullet", keywords: ["cards", "study", "chapter", "section"], shortcut: Shortcut("r"), symbol: "rectangle.stack", menu: "Go",
                    isEnabled: { $0.caretReviewCandidate != nil }) { $0.reviewCardsAtCaret() },
         AppCommand(id: "new-page", title: "New Page", keywords: ["create"], shortcut: Shortcut("n"), symbol: "plus", menu: "File") { $0.newPage() },
@@ -55,7 +56,8 @@ public enum CommandRegistry {
                    isEnabled: { if case .page = $0.focusedPane.location { return true } else { return false } }) { $0.toggleFavoriteOfFocusedPage() },
         AppCommand(id: "delete-page", title: "Delete Page…", keywords: ["remove", "trash"], symbol: "trash", menu: "File",
                    isEnabled: { if case .page = $0.focusedPane.location { return true } else { return false } }) {
-            if case .page(let id) = $0.focusedPane.location { $0.requestDeletePage(id) } },
+            if case .page(let id) = $0.focusedPane.location { $0.requestDeletePage(id) }
+                   },
         AppCommand(id: "split", title: "Open in Split Pane", keywords: ["side by side", "split", "duplicate"], shortcut: Shortcut("\\", shift: true), symbol: "rectangle.split.2x1", menu: "View",
                    isEnabled: { $0.panes.count < GraphStore.maxPanes }) { $0.open($0.focusedPane.location, newPane: true) },
         AppCommand(id: "close-pane", title: "Close Pane", shortcut: Shortcut("w"), symbol: "xmark", menu: "File") { $0.closeFocusedPaneOrWindow() },

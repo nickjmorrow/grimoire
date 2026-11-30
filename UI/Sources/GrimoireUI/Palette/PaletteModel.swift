@@ -51,12 +51,14 @@ public struct PaletteItem: Identifiable {
                 for p in pages { scored.append(((Autocomplete.score(query: query, title: p.title) ?? 50) + 50, pageItem(p, store: store))) }
                 if let jd = JournalDate.parse(query, today: .today()), (try? store.graph.page(titled: query)) == nil {
                     scored.append((1500, PaletteItem(id: "journal:" + jd.iso, kind: .page, title: jd.longTitle, subtitle: "Journal", symbol: "calendar") { s, newPane in
-                        try? s.graph.ensureJournal(jd, author: .me); s.databaseChanged(); s.open(.page(jd.pageID), newPane: newPane) }))
+                        try? s.graph.ensureJournal(jd, author: .me); s.databaseChanged(); s.open(.page(jd.pageID), newPane: newPane)
+                    }))
                 }
                 if !pages.contains(where: { $0.title.caseInsensitiveCompare(query) == .orderedSame }) {
                     let t = query
                     let create = PaletteItem(id: "create:" + t, kind: .create, title: "Create page “\(t)”", subtitle: nil, symbol: "plus.circle") { s, newPane in
-                        if let id = s.pageID(forTitle: t, create: true) { s.open(.page(id), newPane: newPane) } }
+                        if let id = s.pageID(forTitle: t, create: true) { s.open(.page(id), newPane: newPane) }
+                    }
                     // On the phone a stray Return should open the best match, not make a page; "Create page" then follows the matching blocks.
                     if store.compact && query.count >= 2 { createRow = create } else { scored.append((10, create)) }
                 }
@@ -74,14 +76,16 @@ public struct PaletteItem: Identifiable {
                 let page = store.page(id: hit.pageID)
                 let pid = hit.pageID
                 blocks.append(PaletteItem(id: "block:" + bid, kind: .block, title: clean(hit.snippet), subtitle: page?.title, symbol: "text.alignleft") { s, newPane in
-                    s.open(.page(pid), newPane: newPane) })
+                    s.open(.page(pid), newPane: newPane)
+                })
                 if blocks.count >= 10 { break }
             }
             if mode == .search { out = blocks + out } else { out += blocks }
             if let createRow { out.append(createRow) }
             let q = query
             out.append(PaletteItem(id: "search:" + q, kind: .search, title: "Search everything for “\(q)”", subtitle: nil, symbol: "text.magnifyingglass") { s, newPane in
-                s.open(.search(q), newPane: newPane) })
+                s.open(.search(q), newPane: newPane)
+            })
         }
         if let createRow, !out.contains(where: { $0.id == createRow.id }) { out.append(createRow) }
         return Array(out.prefix(limit))
@@ -90,7 +94,7 @@ public struct PaletteItem: Identifiable {
     /// Commands with no meaning on the one-pane iPhone layout (they open the palette itself, or manage panes).
     private static let macOnlyCommands: Set<String> = ["palette", "commands", "search", "split", "close-pane", "focus-1", "focus-2", "focus-3"]
 
-    private static func pageItem(_ p: Page, store: GraphStore) -> PaletteItem {
+    private static func pageItem(_ p: Page, store _: GraphStore) -> PaletteItem {
         let id = p.id
         let title = p.kind == .journal ? (p.journalDate.flatMap(JournalDate.init(iso:))?.longTitle ?? p.title) : p.title
         return PaletteItem(id: "page:" + id, kind: .page, title: title, subtitle: p.kind == .journal ? "Journal" : (p.favorite ? "Favorite" : nil),

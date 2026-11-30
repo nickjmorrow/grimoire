@@ -38,7 +38,7 @@ struct MiniExport {
     static let rob = 1, journal = 2, person = 20, journalClass = 21, codeClass = 22, cardClass = 23, tagClass = 24, quoteClass = 25
     static let todo = 30, favorites = 70
 
-    static func standard(assetsFolder: URL? = nil) -> MiniExport {
+    static func standard(assetsFolder _: URL? = nil) -> MiniExport {
         var m = MiniExport()
         // Built-in and user classes
         m.add(person, [(":db/ident", ":user.class/person"), (":block/name", q("person")), (":block/title", q("person")),

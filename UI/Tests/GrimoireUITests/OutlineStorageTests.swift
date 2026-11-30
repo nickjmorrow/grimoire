@@ -1,11 +1,11 @@
 import Foundation
 import Testing
+@testable import GrimoireUI
 #if canImport(AppKit)
 import AppKit
 #else
 import UIKit
 #endif
-@testable import GrimoireUI
 
 private func r(_ id: String?, _ depth: Int, _ text: String, collapsed: Bool = false) -> OutlineRow {
     OutlineRow(blockID: id, depth: depth, text: text, collapsed: collapsed)

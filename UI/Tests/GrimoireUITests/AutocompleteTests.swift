@@ -1,6 +1,6 @@
 import Foundation
-import Testing
 import GrimoireCore
+import Testing
 @testable import GrimoireUI
 
 @Suite struct AutocompleteTests {

@@ -10,7 +10,7 @@ extension View {
     /// macOS 26+ draws a soft blurred "scroll edge effect" (live backdrop filters) at the edges of every scroll view. It costs the window server
     /// more the bigger the window gets, and the app's flat panes don't need it.
     @ViewBuilder func calmScroll() -> some View {
-        if #available(macOS 26, iOS 26, *) { self.scrollEdgeEffectHidden(true, for: .all) } else { self }
+        if #available(macOS 26, iOS 26, *) { scrollEdgeEffectHidden(true, for: .all) } else { self }
     }
 }
 

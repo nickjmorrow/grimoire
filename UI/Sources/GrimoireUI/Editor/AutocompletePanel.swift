@@ -18,7 +18,8 @@ final class AutocompletePanel: NSView {
         layer?.borderWidth = 1
         layer?.shadowOpacity = 0.35; layer?.shadowRadius = 10; layer?.shadowOffset = CGSize(width: 0, height: -3)
     }
-    required init?(coder: NSCoder) { fatalError() }
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) { fatalError() }
 
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { false }
@@ -48,7 +49,7 @@ final class AutocompletePanel: NSView {
         return start..<(start + n)
     }
 
-    override func draw(_ dirtyRect: NSRect) {
+    override func draw(_: NSRect) {
         let ui = NSFont.systemFont(ofSize: 13)
         let small = NSFont.systemFont(ofSize: 11)
         for (slot, i) in visibleRange.enumerated() {

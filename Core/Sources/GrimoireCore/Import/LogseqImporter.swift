@@ -176,8 +176,7 @@ struct Run {
     mutating func blockEntities() -> [Int64] {
         var out: [Int64] = []
         for e in d.entities(having: ":block/page") {
-            guard !isValueBlock(e), let page = d.int(e, ":block/page") else { continue }
-            guard pageIDFor[page] != nil || isDeleted(page) else { continue }       // blocks of skipped pages (favorites, built-ins) are ignored
+            guard !isValueBlock(e), let page = d.int(e, ":block/page"), pageIDFor[page] != nil || isDeleted(page) else { continue }       // blocks of skipped pages (favorites, built-ins) are ignored
             if isDeleted(e) { report.skippedRecycled += 1; continue }
             guard d.uuid(e) != nil, pageIDFor[page] != nil else { continue }
             out.append(e)
@@ -206,7 +205,7 @@ struct Run {
 
     // MARK: page-level properties and tags
 
-    mutating func insertPageProperties(_ db: Database, _ now: Int64) throws {
+    mutating func insertPageProperties(_ db: Database, _: Int64) throws {
         for (e, pageID, created) in canonicalPages {
             let members = [e] + (mergedMembers[pageID] ?? [])
             var lines: [String] = []
@@ -271,7 +270,6 @@ extension Run {
     }
 }
 
-
 /// Review schedules from Logseq's `:logseq.property.fsrs/due` and `/state` (it keeps only the latest state, not the history).
 public enum LogseqCards {
     public struct Imported: Equatable { public var blockID: String; public var state: CardState; public var lastRating: Rating? }
@@ -301,7 +299,7 @@ public enum LogseqCards {
 
     /// Stores schedules for the cards whose blocks exist in the graph. Returns how many.
     @discardableResult
-    static func insert(from d: Datoms, blockIDs: Set<String>? = nil, into db: Database) throws -> Int {
+    static func insert(from d: Datoms, blockIDs _: Set<String>? = nil, into db: Database) throws -> Int {
         var n = 0
         for c in read(from: d) {
             let exists = try Int.fetchOne(db, sql: "SELECT 1 FROM blocks WHERE id = ?", arguments: [c.blockID]) != nil

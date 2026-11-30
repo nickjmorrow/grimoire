@@ -104,7 +104,7 @@ extension OutlineLayoutFragment {
         return CGSize(width: w, height: image.size.height * (w / max(1, image.size.width)))
     }
 
-    fileprivate func drawDiagram(at point: CGPoint, in context: CGContext) {
+    private func drawDiagram(at point: CGPoint, in context: CGContext) {
         guard diagram != nil || diagramError != nil, let first = textLineFragments.first, let last = textLineFragments.last else { return }
         let x = point.x + first.typographicBounds.origin.x
         let y = point.y + last.typographicBounds.maxY + 8
@@ -135,12 +135,12 @@ extension OutlineLayoutFragment {
 public final class OutlineTextDelegate: NSObject, NSTextContentStorageDelegate, NSTextLayoutManagerDelegate {
     public var metrics = OutlineMetrics()
 
-    public func textContentManager(_ manager: NSTextContentManager, shouldEnumerate element: NSTextElement, options: NSTextContentManager.EnumerationOptions = []) -> Bool {
+    public func textContentManager(_: NSTextContentManager, shouldEnumerate element: NSTextElement, options _: NSTextContentManager.EnumerationOptions = []) -> Bool {
         guard let p = element as? NSTextParagraph, p.attributedString.length > 0 else { return true }
         return p.attributedString.attribute(OutlineAttr.hidden, at: 0, effectiveRange: nil) == nil
     }
 
-    public func textLayoutManager(_ manager: NSTextLayoutManager, textLayoutFragmentFor location: NSTextLocation, in element: NSTextElement) -> NSTextLayoutFragment {
+    public func textLayoutManager(_: NSTextLayoutManager, textLayoutFragmentFor _: NSTextLocation, in element: NSTextElement) -> NSTextLayoutFragment {
         let f = OutlineLayoutFragment(textElement: element, range: element.elementRange)
         f.metrics = metrics
         if let p = element as? NSTextParagraph, p.attributedString.length > 0 {

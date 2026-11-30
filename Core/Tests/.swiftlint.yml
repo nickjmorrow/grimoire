@@ -1,0 +1,2 @@
+# Tests may force-cast and try!: a crash there is a failing test, not a crashed app.
+disabled_rules: [force_cast, force_try]

@@ -18,7 +18,8 @@ struct RootView: View {
             if store.paletteVisible { PaletteView(store: store).transition(.opacity) }
             if let toast = store.toast {
                 VStack { Spacer(); Text(toast).font(.system(size: 13)).padding(.horizontal, 14).padding(.vertical, 9)
-                    .background(Capsule().fill(store.color(\.surfaceRaised))).foregroundStyle(store.color(\.text)).padding(.bottom, 28) }
+                    .background(Capsule().fill(store.color(\.surfaceRaised))).foregroundStyle(store.color(\.text)).padding(.bottom, 28)
+                }
                     .transition(.opacity)
             }
         }
@@ -97,13 +98,14 @@ import AppKit
 /// Makes the hosting window fully opaque in the theme's background colour, so the window server composites it without blending.
 struct OpaqueWindow: NSViewRepresentable {
     let color: NSColor
-    func makeNSView(context: Context) -> NSView { Probe(color: color) }
-    func updateNSView(_ view: NSView, context: Context) { (view as? Probe)?.color = color; (view as? Probe)?.apply() }
+    func makeNSView(context _: Context) -> NSView { Probe(color: color) }
+    func updateNSView(_ view: NSView, context _: Context) { (view as? Probe)?.color = color; (view as? Probe)?.apply() }
 
     final class Probe: NSView {
         var color: NSColor
         init(color: NSColor) { self.color = color; super.init(frame: .zero) }
-        required init?(coder: NSCoder) { fatalError() }
+        @available(*, unavailable)
+        required init?(coder _: NSCoder) { fatalError() }
         private var observers: [NSObjectProtocol] = []
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()

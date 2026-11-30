@@ -7,14 +7,14 @@ import SwiftUI
 public struct PageEditor: NSViewRepresentable {
     let store: GraphStore
     let pageID: String
-    var journal: JournalDate? = nil
+    var journal: JournalDate?
     var autofocus = false
 
     public init(store: GraphStore, pageID: String, journal: JournalDate? = nil, autofocus: Bool = false) {
         self.store = store; self.pageID = pageID; self.journal = journal; self.autofocus = autofocus
     }
 
-    public func makeNSView(context: Context) -> OutlineTextView {
+    public func makeNSView(context _: Context) -> OutlineTextView {
         let view = OutlineTextView(theme: store.theme)
         let model = PageEditorModel(graph: store.graph, pageID: pageID)
         if let journal { let graph = store.graph; model.prepare = { try graph.ensureJournal(journal, author: .me) } }
@@ -27,25 +27,25 @@ public struct PageEditor: NSViewRepresentable {
         view.autofocus = autofocus
         store.register(model)
         model.onSaved = { [weak store] in store?.refreshPending(); store?.kickSync() }
-        let store = self.store
+        let store = store
         view.autocompleteSource = store.autocompleteSource
-        let pageID = self.pageID
+        let pageID = pageID
         view.onCaretBlockChange = { [weak store] id in store?.caretBlock = id.map { GraphStore.CaretBlock(pageID: pageID, blockID: $0) } }
         view.onOpenLink = { target, newPane in store.openLink(target, newPane: newPane) }
         view.onContentSizeChange = { [weak view] in view?.invalidateIntrinsicContentSize() }
         return view
     }
 
-    public func updateNSView(_ view: OutlineTextView, context: Context) {
+    public func updateNSView(_ view: OutlineTextView, context _: Context) {
         if view.theme != store.theme { view.applyTheme(store.theme) }
     }
 
-    public func sizeThatFits(_ proposal: ProposedViewSize, nsView: OutlineTextView, context: Context) -> CGSize? {
+    public func sizeThatFits(_ proposal: ProposedViewSize, nsView: OutlineTextView, context _: Context) -> CGSize? {
         let w = proposal.width ?? 600
         let width = (w.isFinite && w > 0) ? w : 600
         return CGSize(width: width, height: nsView.contentHeight(forWidth: width))
     }
 
-    public static func dismantleNSView(_ view: OutlineTextView, coordinator: ()) { view.flushPendingSave() }
+    public static func dismantleNSView(_ view: OutlineTextView, coordinator _: ()) { view.flushPendingSave() }
 }
 #endif

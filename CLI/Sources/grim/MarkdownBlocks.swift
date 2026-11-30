@@ -1,5 +1,5 @@
-import Foundation
 import ArgumentParser
+import Foundation
 import GrimoireCore
 
 /// Turns Markdown (nested `- ` bullets, 2 spaces per level, indented continuation lines) into block drafts.

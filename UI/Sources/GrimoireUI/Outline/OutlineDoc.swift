@@ -1,5 +1,5 @@
-import GrimoireCore
 import Foundation
+import GrimoireCore
 
 /// One block as the editor sees it: a line of the page with a depth. Text uses "\n" for line breaks inside a block.
 public struct OutlineRow: Equatable, Sendable {

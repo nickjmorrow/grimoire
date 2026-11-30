@@ -65,7 +65,7 @@ func medianMillis(_ n: Int, _ body: (Int) throws -> Void) rethrows -> Double {
     }
 
     @Test func insertCostDoesNotGrowWithGraphSize() throws {
-        // 200 inserts in one transaction, into an empty graph versus a graph of ~20k blocks.
+        /// 200 inserts in one transaction, into an empty graph versus a graph of ~20k blocks.
         func millisPer200(_ g: Graph) throws -> Double {
             try g.perform([.createPage(id: "probe", title: "Probe", kind: .page, journalDate: nil)], author: .me)
             var key: String? = nil

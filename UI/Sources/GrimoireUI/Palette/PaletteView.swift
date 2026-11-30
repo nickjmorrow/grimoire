@@ -95,6 +95,7 @@ struct PaletteView: View {
 
 #if canImport(AppKit)
 import AppKit
+
 enum NSEventModifierCheck { static var commandHeld: Bool { NSEvent.modifierFlags.contains(.command) } }
 #else
 enum NSEventModifierCheck { static var commandHeld: Bool { false } }

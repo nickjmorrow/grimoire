@@ -90,6 +90,7 @@ private struct Scanner {
     init(_ units: [UInt16]) { u = units }
 
     // MARK: character helpers
+
     static let tagStops = Set(",.;:!?)(]}\"'`#".utf16)
     static func c(_ s: Character) -> UInt16 { s.utf16.first! }
     static let bt = c("`"), star = c("*"), under = c("_"), tilde = c("~"), hash = c("#"), lbr = c("["), rbr = c("]")
@@ -140,6 +141,7 @@ private struct Scanner {
     }
 
     // MARK: lines
+
     mutating func run() {
         var inFence = false
         var ls = 0
@@ -208,6 +210,7 @@ private struct Scanner {
     }
 
     // MARK: inline
+
     /// If a code span opens at `i`, returns (opening run length, start of closing run).
     func codeSpan(at i: Int, to e: Int) -> (Int, Int)? {
         let n = run(of: Scanner.bt, at: i, to: e)
@@ -293,7 +296,7 @@ private struct Scanner {
                     i = close + 2
                 } else { i += 1 }
             case 0x68: // h
-                if (has("http://", at: i, before: e) || has("https://", at: i, before: e)),
+                if has("http://", at: i, before: e) || has("https://", at: i, before: e),
                    i == s || !Scanner.isAlnum(u[i - 1]) {
                     var j = i
                     while j < e && !Scanner.isWS(u[j]) { j += 1 }

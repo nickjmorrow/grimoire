@@ -5,7 +5,7 @@ import Testing
 /// Routes URLSession requests to a SyncHTTP in the same process.
 final class HubURLProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var http: SyncHTTP?
-    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canInit(with _: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
         let url = request.url!

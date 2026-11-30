@@ -22,7 +22,7 @@ struct GrimSync: ParsableCommand {
         let listener = try NWListener(using: params, on: NWEndpoint.Port(rawValue: port)!)
         let queue = DispatchQueue(label: "grim-sync")
         listener.newConnectionHandler = { conn in Connection(conn, http: http, queue: queue).start() }
-        listener.stateUpdateHandler = { if case .ready = $0 { print("grim-sync listening on 127.0.0.1:\(port), \(map.count) device(s)") ; fflush(stdout) } }
+        listener.stateUpdateHandler = { if case .ready = $0 { print("grim-sync listening on 127.0.0.1:\(port), \(map.count) device(s)"); fflush(stdout) } }
         listener.start(queue: queue)
         dispatchMain()
     }

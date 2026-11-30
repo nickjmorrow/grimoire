@@ -1,5 +1,5 @@
-import GrimoireCore
 import Foundation
+import GrimoireCore
 
 /// Turns "what the editor shows now" into the smallest set of Core ops that make the database match.
 public enum OutlineSync {

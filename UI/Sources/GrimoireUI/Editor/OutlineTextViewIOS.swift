@@ -30,7 +30,7 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
         layout.textContainer = container
         content.addTextLayoutManager(layout)
         self.theme = theme
-        self.base = ParagraphStyler.baseAttributes(theme: theme)
+        base = ParagraphStyler.baseAttributes(theme: theme)
         super.init(frame: CGRect(x: 0, y: 0, width: 390, height: 100), textContainer: container)
         content.delegate = outlineDelegate
         layout.delegate = outlineDelegate
@@ -54,7 +54,7 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
         applyTheme(theme)
     }
 
-    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+    @available(*, unavailable) required init?(coder _: NSCoder) { fatalError() }
 
     // MARK: theme
 
@@ -140,7 +140,7 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
 
     // MARK: restyling and change tracking
 
-    public func textStorage(_ storage: NSTextStorage, didProcessEditing editedMask: NSTextStorage.EditActions, range editedRange: NSRange, changeInLength delta: Int) {
+    public func textStorage(_ storage: NSTextStorage, didProcessEditing editedMask: NSTextStorage.EditActions, range editedRange: NSRange, changeInLength _: Int) {
         guard editedMask.contains(.editedCharacters), !restyling else { return }
         let ns = storage.string as NSString
         guard ns.length > 0 else { return }
@@ -161,7 +161,7 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
         restyling = false
     }
 
-    public func textViewDidChange(_ textView: UITextView) { didEdit() }
+    public func textViewDidChange(_: UITextView) { didEdit() }
 
     private func didEdit() {
         let count = OutlineStorage.rowRanges(in: textStorage).count
@@ -173,9 +173,9 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
         updateAutocomplete()
     }
 
-    public func textViewDidChangeSelection(_ textView: UITextView) { updateAutocomplete(); updateRevealedRows() }
-    public func textViewDidBeginEditing(_ textView: UITextView) { updateRevealedRows() }
-    public func textViewDidEndEditing(_ textView: UITextView) { updateRevealedRows() }
+    public func textViewDidChangeSelection(_: UITextView) { updateAutocomplete(); updateRevealedRows() }
+    public func textViewDidBeginEditing(_: UITextView) { updateRevealedRows() }
+    public func textViewDidEndEditing(_: UITextView) { updateRevealedRows() }
 
     /// Reveals the formatting syntax of the bullets the selection is in and conceals it everywhere else.
     /// `force` restyles the revealed rows even if they were already revealed (an edit just concealed them).
@@ -225,7 +225,7 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
         return ceil(layout.usageBoundsForTextContainer.maxY) + textContainerInset.top + textContainerInset.bottom
     }
 
-    public override var intrinsicContentSize: CGSize { CGSize(width: UIView.noIntrinsicMetric, height: contentHeight(forWidth: max(bounds.width, 200))) }
+    override public var intrinsicContentSize: CGSize { CGSize(width: UIView.noIntrinsicMetric, height: contentHeight(forWidth: max(bounds.width, 200))) }
 
     // MARK: structural edits
 
@@ -282,7 +282,7 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
 
     // MARK: typing
 
-    public func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+    public func textView(_: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         let ns = textStorage.string as NSString
         if text == "\n" { splitAtCaret(); return false }
         if text.isEmpty, range.length == 1, range.location < ns.length, ns.character(at: range.location) == 0x0A {
@@ -292,7 +292,7 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
             return false
         }
         if text.count == 1 {
-            if (text == "]" || text == ")"), range.length == 0, range.location < ns.length, ns.substring(with: NSRange(location: range.location, length: 1)) == text {
+            if text == "]" || text == ")", range.length == 0, range.location < ns.length, ns.substring(with: NSRange(location: range.location, length: 1)) == text {
                 selectedRange = NSRange(location: range.location + 1, length: 0); return false                    // type over the closer
             }
             if text == "[" || text == "(" {
@@ -309,7 +309,7 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
 
     // MARK: hardware keyboard
 
-    public override var keyCommands: [UIKeyCommand]? {
+    override public var keyCommands: [UIKeyCommand]? {
         func cmd(_ input: String, _ mods: UIKeyModifierFlags, _ action: Selector) -> UIKeyCommand {
             let c = UIKeyCommand(input: input, modifierFlags: mods, action: action)
             c.wantsPriorityOverSystemBehavior = true
@@ -332,12 +332,12 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
 
     // MARK: taps: bullets, checkboxes and links
 
-    public override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    override public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard let tap = gestureRecognizer as? UITapGestureRecognizer, tap.view === self, tap.delegate === self else { return super.gestureRecognizerShouldBegin(gestureRecognizer) }
         return classify(tap.location(in: self)) != nil
     }
 
-    public func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+    public func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool { true }
 
     private enum TapAction { case task(Int), collapse(Int), link(LinkTarget) }
 
@@ -426,14 +426,14 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
 
     // MARK: focus
 
-    public override func didMoveToWindow() {
+    override public func didMoveToWindow() {
         super.didMoveToWindow()
         if autofocus, window != nil {
             DispatchQueue.main.async { [weak self] in
-                guard let self, self.window != nil, !self.isFirstResponder else { return }
-                _ = self.becomeFirstResponder()
-                let n = OutlineStorage.rowRanges(in: self.textStorage).count
-                self.selectedRange = OutlineStorage.range(for: OutlineSelection(caret: OutlinePos(row: max(0, n - 1), offset: Int.max / 2)), in: self.textStorage)
+                guard let self, window != nil, !self.isFirstResponder else { return }
+                _ = becomeFirstResponder()
+                let n = OutlineStorage.rowRanges(in: textStorage).count
+                selectedRange = OutlineStorage.range(for: OutlineSelection(caret: OutlinePos(row: max(0, n - 1), offset: Int.max / 2)), in: textStorage)
             }
         }
     }
@@ -474,7 +474,8 @@ final class EditorAccessory: UIView {
         ])
         rebuild()
     }
-    required init?(coder: NSCoder) { fatalError() }
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) { fatalError() }
 
     func apply(theme: Theme) { self.theme = theme; backgroundColor = theme.colors.platformColor(\.surfaceRaised); dismiss.tintColor = theme.colors.platformColor(\.accent); rebuild() }
 
@@ -495,7 +496,7 @@ final class EditorAccessory: UIView {
     private func rebuild() {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         if items.isEmpty {
-            let o = { [weak self] (f: @escaping (OutlineTextView) -> Void) -> () -> Void in { if let v = self?.owner { f(v) } } }
+            let o = { [weak self] (f: @escaping (OutlineTextView) -> Void) in { if let v = self?.owner { f(v) } } }
             stack.addArrangedSubview(button(symbol: "decrease.indent", o { $0.outdentSelection() }))
             stack.addArrangedSubview(button(symbol: "increase.indent", o { $0.indentSelection() }))
             stack.addArrangedSubview(button(symbol: "arrow.up", o { $0.moveUp() }))

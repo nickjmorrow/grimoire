@@ -38,7 +38,7 @@ import Testing
         """)
     }
 
-    @Test func pathsFollowLogseqConvention() throws {
+    @Test func pathsFollowLogseqConvention() {
         func p(_ title: String, kind: PageKind = .page, date: String? = nil) -> Page {
             Page(id: "x", title: title, titleLower: title.lowercased(), kind: kind, journalDate: date, favorite: false,
                  favoriteOrder: nil, createdAt: 0, updatedAt: 0)

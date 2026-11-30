@@ -42,7 +42,7 @@ extension Applier {
         return restores.isEmpty ? back : .batch([back] + restores)
     }
 
-    static func setFavorite(pageID: String, favorite: Bool, order: Int?, in db: Database, now: Int64) throws -> Op {
+    static func setFavorite(pageID: String, favorite: Bool, order: Int?, in db: Database, now _: Int64) throws -> Op {
         guard var page = try Page.fetchOne(db, key: pageID) else { throw GraphError.pageNotFound(pageID) }
         let inverse = Op.setFavorite(pageID: pageID, favorite: page.favorite, order: page.favoriteOrder)
         if favorite {

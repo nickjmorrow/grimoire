@@ -16,8 +16,8 @@ public final class ThemeStore {
     public init(folder: URL?, followSystemAppearance: Bool = true) {
         self.folder = folder
         self.followSystemAppearance = followSystemAppearance
-        self.available = [.midnightSun, .midnightSunLight]
-        self.current = .midnightSun
+        available = [.midnightSun, .midnightSunLight]
+        current = .midnightSun
         reload()
     }
 
@@ -56,7 +56,7 @@ public final class ThemeStore {
         stopWatching()
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             guard let self, Self.stamps(in: self.folder) != self.fileStamps else { return }
-            self.reload()
+            reload()
         }
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer

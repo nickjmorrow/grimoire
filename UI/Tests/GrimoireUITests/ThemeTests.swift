@@ -4,6 +4,7 @@ import Testing
 
 @Suite struct ThemeTests {
     // MARK: helpers
+
     static func tempFolder() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("themes-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -26,6 +27,7 @@ import Testing
     }
 
     // MARK: decoding and hex
+
     @Test func decodesThemeJSON() throws {
         let json = """
         {"name":"X","appearance":"light","colors":{"background":"#fff","surface":"#fff","surfaceRaised":"#fff","text":"#000","textDim":"#000","textFaint":"#000","accent":"#000","link":"#000","tag":"#000","bullet":"#000","selection":"#00000040","code":"#000","codeBackground":"#fff","border":"#ccc","success":"#0a0","warning":"#fa0","danger":"#f00"},
@@ -62,6 +64,7 @@ import Testing
     }
 
     // MARK: bundled themes
+
     @Test func bundledThemesLoadWithDistinctAppearances() {
         #expect(Theme.midnightSun.name == "Midnight Sun")
         #expect(Theme.midnightSunLight.name == "Midnight Sun Light")
@@ -91,6 +94,7 @@ import Testing
     }
 
     // MARK: store
+
     @Test func folderThemeOverridesBundledByName() throws {
         let folder = try Self.tempFolder()
         var custom = Theme.midnightSun

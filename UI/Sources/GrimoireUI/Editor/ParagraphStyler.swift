@@ -84,7 +84,7 @@ public enum ParagraphStyler {
         (storage.attribute(.font, at: i, effectiveRange: nil) as? PlatformFont) ?? theme.bodyFont()
     }
 
-    private static func style(_ s: Style, in r: NSRange, storage: NSMutableAttributedString, theme: Theme, headingScale: Bool) {
+    private static func style(_ s: Style, in r: NSRange, storage: NSMutableAttributedString, theme: Theme, headingScale _: Bool) {
         let c = theme.colors
         func color(_ k: KeyPath<Theme.Colors, String>) { storage.addAttribute(.foregroundColor, value: c.platformColor(k), range: r) }
         func trait(bold: Bool = false, italic: Bool = false) {

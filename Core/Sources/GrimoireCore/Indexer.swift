@@ -9,7 +9,7 @@ enum Indexer {
     static func ensurePage(named name: String, in db: Database, now: Int64) throws -> String {
         let key = Graph.titleKey(name)
         if let id = try String.fetchOne(db, sql: "SELECT id FROM pages WHERE title_lower = ?", arguments: [key]) { return id }
-        let relative: Set<String> = ["today", "yesterday", "tomorrow"]
+        let relative: Set = ["today", "yesterday", "tomorrow"]
         if !relative.contains(key), let jd = JournalDate.parse(name, today: JournalDate(year: 2000, month: 1, day: 1)!) {
             if try Page.fetchOne(db, key: jd.pageID) != nil { return jd.pageID }
             let title = jd.title()
@@ -107,7 +107,7 @@ enum Indexer {
         if value.wholeMatch(of: /-?\d+(\.\d+)?/) != nil { return .number }
         if JournalDate(iso: value) != nil { return .date }
         if value.wholeMatch(of: /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*/) != nil, ISO8601DateFormatter().date(from: value) != nil { return .datetime }
-        if (value.hasPrefix("http://") || value.hasPrefix("https://")), !value.contains(" ") { return .url }
+        if value.hasPrefix("http://") || value.hasPrefix("https://"), !value.contains(" ") { return .url }
         if value == "true" || value == "false" { return .checkbox }
         return .text
     }

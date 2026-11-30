@@ -8,7 +8,7 @@ import SwiftUI
 @MainActor final class DockIconUpdater: NSObject, NSApplicationDelegate {
     private var timer: Timer?
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
+    func applicationDidFinishLaunching(_: Notification) {
         refresh()
         // the clock can jump (sleep, travel, manual change), so re-check on wake and on a system clock change as well as at each boundary
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in

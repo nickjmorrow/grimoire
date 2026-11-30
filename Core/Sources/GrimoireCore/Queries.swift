@@ -165,6 +165,7 @@ extension Graph {
 }
 
 // MARK: suggestions for autocomplete
+
 extension Graph {
     /// Pages whose title contains `query`: exact match first, then prefix, then the rest, newest first. When fewer than `limit`
     /// pages contain it, fuzzy matches (letters in order, or a small typo) fill the rest, best first. An empty query gives recent pages.

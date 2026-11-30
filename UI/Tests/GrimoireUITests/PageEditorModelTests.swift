@@ -30,7 +30,7 @@ private func pumpMain(until condition: () -> Bool, timeout: TimeInterval = 10) a
 
     final class Box { var doc: OutlineDoc; init(_ d: OutlineDoc) { doc = d } }
 
-    @Test func loadReturnsTheRows() async throws {
+    @Test func loadReturnsTheRows() throws {
         let (_, m, box) = try setup()
         #expect(box.doc.rows.map(\.text) == ["one", "two"] && m.isDirty == false)
     }

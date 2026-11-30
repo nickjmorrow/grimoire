@@ -2,11 +2,13 @@ import Foundation
 import SwiftUI
 #if canImport(AppKit)
 import AppKit
+
 public typealias PlatformColor = NSColor
 public typealias PlatformImage = NSImage
 public typealias PlatformFont = NSFont
 #elseif canImport(UIKit)
 import UIKit
+
 public typealias PlatformColor = UIColor
 public typealias PlatformImage = UIImage
 public typealias PlatformFont = UIFont

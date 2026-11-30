@@ -15,7 +15,8 @@ public struct SyncHTTP: Sendable {
     public init(hub: SyncHub, tokens: [String: String]) { self.hub = hub; self.tokens = tokens }
 
     public struct Response: Sendable { public var status: Int; public var contentType = "application/json"; public var body: Data
-        public init(status: Int, contentType: String = "application/json", body: Data) { self.status = status; self.contentType = contentType; self.body = body } }
+        public init(status: Int, contentType: String = "application/json", body: Data) { self.status = status; self.contentType = contentType; self.body = body }
+    }
 
     struct PushBody: Codable { var base: Int64; var ops: [OutgoingOp] }
 
@@ -81,7 +82,7 @@ public final class HTTPSyncTransport: SyncTransport, @unchecked Sendable {
         return try JSONDecoder().decode([RemoteOp].self, from: data)
     }
 
-    public func push(base: Int64, device: String, ops: [OutgoingOp]) async throws -> PushResult {
+    public func push(base: Int64, device _: String, ops: [OutgoingOp]) async throws -> PushResult {
         let body = try JSONEncoder().encode(SyncHTTP.PushBody(base: base, ops: ops))
         let (data, status) = try await request("POST", "sync/push", body: body)
         guard status == 200 else { throw SyncHTTPError.status(status, String(decoding: data, as: UTF8.self)) }

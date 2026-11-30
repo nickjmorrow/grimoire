@@ -36,12 +36,11 @@ import Testing
             return false
         }
         var live = 0, missing: [String] = [], textDiffers: [String] = [], attrCounts: [String: Int] = [:]
-        let ignorable: Set<String> = [":block/uuid", ":block/page", ":block/parent", ":block/order", ":block/created-at", ":block/updated-at", ":block/title", ":block/tags",
+        let ignorable: Set = [":block/uuid", ":block/page", ":block/parent", ":block/order", ":block/created-at", ":block/updated-at", ":block/title", ":block/tags",
                                       ":block/refs", ":block/path-refs", ":block/link", ":block/collapsed?", ":block/name", ":block/journal-day", ":block/tx-id", ":db/id",
                                       ":block/page-name", ":logseq.property/created-by-ref", ":block/format", ":block/content", ":block/macros"]
         for e in d.entities(having: ":block/page") {
-            guard let uuid = d.uuid(e), d.first(e, ":logseq.property/created-from-property") == nil, !deleted(e) else { continue }
-            guard let page = d.int(e, ":block/page"), !deleted(page), d.string(page, ":block/name")?.hasPrefix("$$$") != true else { continue }
+            guard let uuid = d.uuid(e), d.first(e, ":logseq.property/created-from-property") == nil, !deleted(e), let page = d.int(e, ":block/page"), !deleted(page), d.string(page, ":block/name")?.hasPrefix("$$$") != true else { continue }
             live += 1
             guard let mine = have[uuid] else { missing.append("\(uuid) \(d.string(e, ":block/title") ?? "")".prefix(120).description); continue }
             var title = (d.string(e, ":block/title") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)

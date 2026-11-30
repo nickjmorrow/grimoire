@@ -4,8 +4,7 @@ import Testing
 @testable import GrimoireCore
 
 func tempFolder() -> URL {
-    let url = FileManager.default.temporaryDirectory.appendingPathComponent("grim-test-\(UUID().uuidString)")
-    return url
+    return FileManager.default.temporaryDirectory.appendingPathComponent("grim-test-\(UUID().uuidString)")
 }
 
 @Suite struct GraphTests {

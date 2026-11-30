@@ -26,7 +26,8 @@ public final class SyncClient: Sendable {
     /// Everything sync couldn't apply or send, oldest first, for the Sync Issues panel.
     public func issueList() throws -> [Issue] {
         try graph.db.read { try Row.fetchAll($0, sql: "SELECT id, at, source, payload, reason FROM sync_issues ORDER BY id").map {
-            Issue(id: $0["id"], at: Date(timeIntervalSince1970: Double($0["at"] as Int64) / 1000), source: $0["source"], payload: $0["payload"], reason: $0["reason"]) } }
+            Issue(id: $0["id"], at: Date(timeIntervalSince1970: Double($0["at"] as Int64) / 1000), source: $0["source"], payload: $0["payload"], reason: $0["reason"])
+        } }
     }
 
     /// Marks the issues as seen. The changes they describe were already dropped; this only empties the list.
@@ -213,7 +214,7 @@ public final class SyncClient: Sendable {
     }
 
     /// The text that lost a concurrent edit, kept as the next sibling with a `conflict::` property.
-    private static func conflictSibling(of block: Block, device: String, db: Database) -> [Op] {
+    private static func conflictSibling(of block: Block, device _: String, db: Database) -> [Op] {
         let next = try? String.fetchOne(db, sql: """
             SELECT order_key FROM blocks WHERE page_id = ? AND parent_id IS ? AND order_key > ? ORDER BY order_key LIMIT 1
             """, arguments: [block.pageId, block.parentId, block.orderKey])

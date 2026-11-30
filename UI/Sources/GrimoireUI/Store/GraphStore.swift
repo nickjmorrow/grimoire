@@ -72,11 +72,11 @@ public final class GraphStore {
     public init(graph: Graph, defaults: UserDefaults = .standard) {
         self.graph = graph
         self.defaults = defaults
-        self.themes = ThemeStore(folder: graph.folder.appendingPathComponent("themes"))
+        themes = ThemeStore(folder: graph.folder.appendingPathComponent("themes"))
         let restored = GraphStore.restorePanes(defaults, key: GraphStore.key(graph))
         let initial = restored.isEmpty ? [Pane(location: .journals)] : restored
-        self.panes = initial
-        self.focusedPaneID = initial[0].id
+        panes = initial
+        focusedPaneID = initial[0].id
         refreshLists()
     }
 
@@ -96,7 +96,7 @@ public final class GraphStore {
         }
         #endif
         // The database is checked for outside changes on a background queue; the main thread only hears about real changes.
-        let watcher = self.watcher
+        let watcher = watcher
         let source = DispatchSource.makeTimerSource(queue: pollQueue)
         source.schedule(deadline: .now() + 0.25, repeating: 0.25, leeway: .milliseconds(100))
         source.setEventHandler { [weak self] in
@@ -191,7 +191,7 @@ public final class GraphStore {
 
     /// Candidates for the editor's `[[`, `#`, `((` popups.
     public var autocompleteSource: AutocompleteSource {
-        let graph = self.graph
+        let graph = graph
         return AutocompleteSource(
             pages: { q in ((try? graph.pages(matching: q, limit: 12)) ?? []).map(\.title) },
             tags: { q in (try? graph.tagNames(matching: q, limit: 12)) ?? [] },
@@ -203,6 +203,7 @@ public final class GraphStore {
             })
     }
 
+    // swiftlint:disable:next force_try - a constant pattern: if it were invalid, every launch would crash in testing
     private static let blockRefPattern = try! NSRegularExpression(pattern: #"\(\(([0-9a-fA-F-]{36})\)\)"#)
 
     /// Replaces `((block-id))` references with the text of the block they point to (for read-only display; the editor keeps the raw reference).
@@ -251,6 +252,7 @@ public final class GraphStore {
     }
 
     // MARK: recents
+
     private static let recentLimit = 12
     private var visitedKey: String { "visited:" + graph.folder.path }
     /// Page ids in the order they were opened here, newest first (this device only).
@@ -345,6 +347,7 @@ public final class GraphStore {
     public func block(id: String) -> Block? { try? graph.db.read { try Block.fetchOne($0, key: id) } }
 
     // MARK: flashcards on a page
+
     /// The bullet the caret is in (set by the page editor), so "review cards under this bullet" knows what "this" is.
     public struct CaretBlock: Equatable { public let pageID: String; public let blockID: String }
     @ObservationIgnored public var caretBlock: CaretBlock?

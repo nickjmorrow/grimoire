@@ -63,7 +63,7 @@ public final class PageEditorModel {
         let current = read()
         let normalized = current.normalized { newIDCounter += 1; return UUID().uuidString.lowercased() }
         if newIDCounter > 0 || normalized.rows.map(\.blockID) != current.rows.map(\.blockID) { onNormalized?(normalized) }
-        let pageID = self.pageID, graph = self.graph
+        let pageID = pageID, graph = graph
         queue.async { [self] in
             // A page the user hasn't typed into yet is shown with one empty placeholder row: that is not a change.
             if saved.rows.isEmpty, normalized.rows.count == 1, normalized.rows[0].text.isEmpty {
@@ -72,7 +72,7 @@ public final class PageEditorModel {
             }
             let ops = OutlineSync.ops(old: saved, new: normalized, pageID: pageID, orderKeys: savedKeys, newID: { UUID().uuidString.lowercased() })
             if !ops.isEmpty {
-                do { try self.prepare?(); try graph.perform(ops, author: .me) } catch { NSLog("grimoire: save failed: \(error)"); DispatchQueue.main.async { self.onSaveFailed?(error); completion?() }; return }
+                do { try prepare?(); try graph.perform(ops, author: .me) } catch { NSLog("grimoire: save failed: \(error)"); DispatchQueue.main.async { self.onSaveFailed?(error); completion?() }; return }
                 if let tree = try? graph.tree(pageID: pageID) { saved = OutlineDoc(tree: tree); savedKeys = OutlineDoc.keys(tree: tree) }
             }
             DispatchQueue.main.async {
@@ -90,7 +90,7 @@ public final class PageEditorModel {
         if isDirty { reloadWhenIdle = true; return }
         let shown = currentDoc?()
         let generation = editGeneration
-        let pageID = self.pageID, graph = self.graph
+        let pageID = pageID, graph = graph
         queue.async { [self] in
             guard let tree = try? graph.tree(pageID: pageID) else { return }
             let doc = OutlineDoc(tree: tree)

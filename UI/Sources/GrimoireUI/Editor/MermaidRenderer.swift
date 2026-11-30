@@ -45,7 +45,7 @@ public final class MermaidRenderer {
 
     private func draw(source: String, theme: Theme) async -> DiagramResult {
         let key = DiagramSource.key(source: source, theme: theme.name)
-        guard await prepareWebView() , let web else { return .failure("diagram engine unavailable") }
+        guard await prepareWebView(), let web else { return .failure("diagram engine unavailable") }
         let c = theme.colors
         let vars: [String: String] = [
             "background": c.background, "primaryColor": c.surfaceRaised, "primaryTextColor": c.text, "primaryBorderColor": c.accent,
@@ -109,7 +109,7 @@ private final class LoadWaiter: NSObject, WKNavigationDelegate {
     private var cont: CheckedContinuation<Void, Never>?
     private var done = false
     func wait() async { if done { return }; await withCheckedContinuation { cont = $0 } }
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { done = true; cont?.resume(); cont = nil }
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { done = true; cont?.resume(); cont = nil }
+    func webView(_: WKWebView, didFinish _: WKNavigation!) { done = true; cont?.resume(); cont = nil }
+    func webView(_: WKWebView, didFail _: WKNavigation!, withError _: Error) { done = true; cont?.resume(); cont = nil }
 }
 #endif
