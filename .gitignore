@@ -14,3 +14,6 @@ App/build.noindex/
 App/build-ios.noindex/
 
 .env
+
+# Machine-specific notes for agents
+CLAUDE.local.md

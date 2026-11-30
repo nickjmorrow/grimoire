@@ -1,0 +1,32 @@
+#!/bin/sh
+# Everything a change must pass before it's done: formatting, lint, and every test suite. CI runs this same script
+# (the release-mode performance budgets and the app builds are separate CI jobs).
+# Usage: scripts/check          (a few minutes from cold, about a minute once built)
+#        scripts/check --fast   (format and lint only)
+set -e
+cd "$(dirname "$0")/.."
+
+step() { printf '\n==> %s\n' "$1"; }
+
+step "Format (SwiftFormat; run 'swiftformat .' to fix)"
+swiftformat --lint .
+
+step "Lint (SwiftLint)"
+swiftlint lint --quiet
+
+[ "$1" = "--fast" ] && { printf '\nFormat and lint passed.\n'; exit 0; }
+
+step "Core tests"
+swift test --package-path Core
+
+step "CLI tests"
+swift test --package-path CLI
+
+step "UI tests"
+swift test --package-path UI
+
+step "MCP server tests (against this checkout's release grim)"
+swift build -c release --product grim --package-path CLI
+GRIM_BIN="$PWD/CLI/.build/release/grim" python3 -m unittest discover -s mcp
+
+printf '\nAll checks passed.\n'

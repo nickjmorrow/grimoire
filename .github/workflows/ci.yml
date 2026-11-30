@@ -10,22 +10,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  packages:
-    name: ${{ matrix.package }} tests
+  check:
+    name: scripts/check
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [Core, CLI, UI]
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
-          path: ${{ matrix.package }}/.build
-          key: spm-${{ matrix.package }}-${{ runner.os }}-${{ hashFiles(format('{0}/Package.swift', matrix.package), format('{0}/Package.resolved', matrix.package)) }}
-          restore-keys: spm-${{ matrix.package }}-${{ runner.os }}-
+          path: |
+            Core/.build
+            CLI/.build
+            UI/.build
+          key: spm-${{ runner.os }}-${{ hashFiles('*/Package.swift', '*/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
+      - run: brew install swiftformat swiftlint
       - run: swift --version
-      - run: swift test --package-path ${{ matrix.package }}
+      - run: scripts/check
 
   performance:
     name: Performance budgets
@@ -42,24 +43,6 @@ jobs:
         run: |
           run() { swift test -c release -Xswiftc -enable-testing --package-path Core --filter PerformanceTests; }
           run || { echo "::warning::budgets missed once, rerunning"; run; }
-
-  mcp:
-    name: MCP server tests
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with:
-          path: CLI/.build
-          key: spm-mcp-${{ runner.os }}-${{ hashFiles('CLI/Package.swift', 'CLI/Package.resolved') }}
-          restore-keys: spm-mcp-${{ runner.os }}-
-      - name: Build grim (the MCP server wraps it)
-        run: swift build -c release --product grim --package-path CLI
-      - name: Run MCP tests
-        working-directory: mcp
-        env:
-          GRIM_BIN: ${{ github.workspace }}/CLI/.build/release/grim
-        run: python3 -m unittest -v test_grim_mcp
 
   app:
     name: Build apps (macOS + iOS)
