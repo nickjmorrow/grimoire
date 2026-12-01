@@ -188,7 +188,7 @@ Replication follows DDIA's multi-leader-with-offline-clients pattern: each devic
 ### Logseq import (M1)
 
 - Source: Logseq DB's EDN export of `a Logseq graph` plus its assets folder.
-- Maps pages and journals, blocks (keeping UUIDs), tags (114), typed properties (35, including `page`-typed many-valued ones like mood/emotions/activities), favorites and assets.
+- Maps pages and journals, blocks (keeping UUIDs), tags (114), typed properties (35, including `page`-typed many-valued ones like tags that point at other pages), favorites and assets.
 - Card schedules and review history are carried in M2.
 - Runs report-first: a dry run lists counts and anything it couldn't map; the real run writes a fresh database. Repeatable; Logseq is never modified.
 

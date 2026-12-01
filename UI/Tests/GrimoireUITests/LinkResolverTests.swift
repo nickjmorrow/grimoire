@@ -4,9 +4,9 @@ import Testing
 
 @Suite struct LinkResolverTests {
     @Test func pageLinksIncludingTheirBrackets() {
-        let t = "met [[Rob Gersch]] today"
-        #expect(LinkResolver.target(at: 8, in: t) == .page("Rob Gersch"))
-        #expect(LinkResolver.target(at: 4, in: t) == .page("Rob Gersch"))        // on the opening brackets
+        let t = "met [[Jo Example]] today"
+        #expect(LinkResolver.target(at: 8, in: t) == .page("Jo Example"))
+        #expect(LinkResolver.target(at: 4, in: t) == .page("Jo Example"))        // on the opening brackets
         #expect(LinkResolver.target(at: 1, in: t) == nil)
         #expect(LinkResolver.target(at: 22, in: t) == nil)
     }

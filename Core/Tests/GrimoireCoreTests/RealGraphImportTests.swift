@@ -51,9 +51,9 @@ private let realAssets = FileManager.default.homeDirectoryForCurrentUser.appendi
         let ids = try g.db.read { try String.fetchAll($0, sql: "SELECT id FROM pages WHERE EXISTS (SELECT 1 FROM blocks WHERE page_id = pages.id)") }
         var rng = SeededGenerator(seed: 11)
         let open = try medianMillis(50) { _ in _ = try g.tree(pageID: ids.randomElement(using: &rng)!) }
-        let search = try medianMillis(50) { i in _ = try g.search(["flour dough", "replic", "interview ques", "miles", "sourdough"][i % 5]) }
+        let search = try medianMillis(50) { i in _ = try g.search(["flour dough", "replic", "interview", "journal", "sourdough"][i % 5]) }
         let blockIDs = try g.db.read { try String.fetchAll($0, sql: "SELECT id FROM blocks ORDER BY RANDOM() LIMIT 100") }
-        let edit = try medianMillis(100) { i in try g.perform([.editText(blockID: blockIDs[i], text: "edited \(i) [[Rob Gersch]] #card")], author: .me) }
+        let edit = try medianMillis(100) { i in try g.perform([.editText(blockID: blockIDs[i], text: "edited \(i) [[Jo Example]] #card")], author: .me) }
         let cold = try medianMillis(5) { _ in _ = try Graph(folder: g.folder, device: "cold") }
         #expect(open < 50 && search < 30 && edit < 16 && cold < 150, "open \(open) ms, search \(search) ms, edit \(edit) ms, cold open \(cold) ms")
     }

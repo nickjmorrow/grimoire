@@ -39,7 +39,7 @@ func snapshot(_ v: OutlineTextView, name: String) {
 @Suite @MainActor struct OutlineTextViewTests {
     let sample = [
         r("a", 0, "Plan for the week #planning"),
-        r("b", 1, "TODO write the **Grimoire** spec with [[Rob Gersch]]"),
+        r("b", 1, "TODO write the **Grimoire** spec with [[Jo Example]]"),
         r("c", 1, "DONE install xcodegen"),
         r("d", 1, "DOING dashboard polish"),
         r("e", 0, "# Reading notes"),

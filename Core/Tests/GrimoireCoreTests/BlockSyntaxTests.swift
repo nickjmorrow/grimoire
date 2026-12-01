@@ -3,9 +3,9 @@ import Testing
 
 @Suite struct BlockSyntaxTests {
     @Test func extractsLinksTagsRefs() {
-        let p = BlockSyntax.parse("Met [[Rob Gersch]] about #job-search and #[[DDIA ch 5]] see ((6721b0c4-1111-4222-8333-944455556666))")
-        #expect(p.pageLinks == ["Rob Gersch"])
-        #expect(p.tags == ["job-search", "DDIA ch 5"])
+        let p = BlockSyntax.parse("Met [[Jo Example]] about #planning and #[[Book ch 5]] see ((6721b0c4-1111-4222-8333-944455556666))")
+        #expect(p.pageLinks == ["Jo Example"])
+        #expect(p.tags == ["planning", "Book ch 5"])
         #expect(p.blockRefs == ["6721b0c4-1111-4222-8333-944455556666"])
     }
 
