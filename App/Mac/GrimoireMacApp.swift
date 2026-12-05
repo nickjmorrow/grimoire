@@ -44,6 +44,8 @@ struct GrimoireMacApp: App {
         return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Grimoire")
     }()
 
+    init() { AppSetup.configure() }
+
     var body: some Scene {
         WindowGroup { AppRoot(graphFolder: graphFolder) }
             .defaultSize(width: 1240, height: 820)

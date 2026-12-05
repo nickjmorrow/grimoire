@@ -1,5 +1,13 @@
 import GrimoireCore
+import SharedUI
 import SwiftUI
+
+/// What each app does once at launch, before any view draws. Call it from the `App`'s `init()`.
+public enum AppSetup {
+    /// SharedUI draws its default theme wherever the window's `.sharedTheme` doesn't reach (a menu, a popover, a new
+    /// window on some platforms); make that Grimoire's rather than Midnight Sun's.
+    public static func configure() { SharedTheme.appDefault = .grimoire }
+}
 
 public struct AppRoot: View {
     @State private var store: GraphStore?

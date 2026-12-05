@@ -9,6 +9,8 @@ struct GrimoireIOSApp: App {
 
     @Environment(\.scenePhase) private var scenePhase
 
+    init() { AppSetup.configure() }
+
     var body: some Scene {
         WindowGroup { AppRoot(graphFolder: graphFolder).ignoresSafeArea(.container, edges: .bottom) }
             .onChange(of: scenePhase, initial: true) { _, phase in if phase == .active { Self.applyTimeOfDayIcon() } }
