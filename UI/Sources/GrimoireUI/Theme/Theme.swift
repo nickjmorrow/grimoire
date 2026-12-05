@@ -1,4 +1,5 @@
 import Foundation
+import SharedUI
 import SwiftUI
 #if canImport(AppKit)
 import AppKit
@@ -45,15 +46,59 @@ public struct Theme: Codable, Sendable, Equatable {
         public var pagePadding: Double
     }
 
-    public static let midnightSun: Theme = bundled("midnight-sun")
-    public static let midnightSunLight: Theme = bundled("midnight-sun-light")
+    /// The two built-in themes take their colors from SharedUI's Grimoire theme, so the app and the shared components can't drift apart.
+    /// What SharedUI has no token for stays here: the type sizes and spacing of the outline, and the translucent selection fill.
+    public static let midnightSun = Theme(name: "Midnight Sun", appearance: .dark, shared: .grimoire, selection: "#ffcc3347")
+    public static let midnightSunLight = Theme(name: "Midnight Sun Light", appearance: .light, shared: .grimoire, selection: "#b0780040")
 
-    private static func bundled(_ resource: String) -> Theme {
-        guard let url = Bundle.module.url(forResource: resource, withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let theme = try? JSONDecoder().decode(Theme.self, from: data)
-        else { fatalError("Bundled theme \(resource).json is missing or invalid") }
-        return theme
+    init(name: String, appearance: Appearance, shared: SharedTheme, selection: String) {
+        let scheme: ColorScheme = appearance == .dark ? .dark : .light
+        let s = shared.swatch(for: scheme)
+        func extra(_ key: String) -> String { (shared.extra(key, for: scheme) ?? RGB(0xFF00FF)).description }
+        self.name = name
+        self.appearance = appearance
+        colors = Colors(background: s.background.description, surface: s.bar.description, surfaceRaised: s.field.description,
+                        text: s.text.description, textDim: s.dim.description, textFaint: s.faint.description,
+                        accent: s.accent.description, link: s.info.description, tag: extra("tag"), bullet: s.faint.description,
+                        selection: selection, code: extra("code"), codeBackground: extra("codeBackground"), border: s.line.description,
+                        success: s.done.description, warning: s.warning.description, danger: s.danger.description)
+        fonts = Fonts(bodySize: 15, titleSize: 28, codeSize: 13.5, lineHeightMultiple: 1.35, family: nil, codeFamily: nil)
+        spacing = Spacing(indent: 22, blockGap: 3, pagePadding: 28)
+        radius = 8
+    }
+}
+
+extension Theme {
+    /// This theme as SharedUI reads it, for `.sharedTheme(_:)` at the window root. The app picks its theme itself (the command palette,
+    /// a theme file in the graph), so both appearances carry the same colors: the chosen theme draws whatever the system is set to.
+    /// A built-in theme is SharedUI's Grimoire theme exactly; a theme file is mapped onto the shared roles.
+    public var shared: SharedTheme {
+        let swatch: Swatch
+        if self == .midnightSun {
+            swatch = SharedTheme.grimoire.dark
+        } else if self == .midnightSunLight, let light = SharedTheme.grimoire.light {
+            swatch = light
+        } else {
+            let c = colors
+            swatch = Swatch(background: Self.rgb(c.background), bar: Self.rgb(c.surface), card: Self.rgb(c.surface),
+                            field: Self.rgb(c.surfaceRaised), raised: Self.rgb(c.surfaceRaised), line: Self.rgb(c.border),
+                            text: Self.rgb(c.text), dim: Self.rgb(c.textDim), faint: Self.rgb(c.textFaint),
+                            accent: Self.rgb(c.accent), accentBright: Self.rgb(c.accent), onAccent: Self.rgb(c.background),
+                            done: Self.rgb(c.success), danger: Self.rgb(c.danger), warning: Self.rgb(c.warning),
+                            info: Self.rgb(c.link), record: Self.rgb(c.accent))
+        }
+        let extras: [String: SharedTheme.Extra] = [
+            "tag": .init(dark: Self.rgb(colors.tag)), "bullet": .init(dark: Self.rgb(colors.bullet)),
+            "code": .init(dark: Self.rgb(colors.code)), "codeBackground": .init(dark: Self.rgb(colors.codeBackground), isSurface: true),
+        ]
+        return SharedTheme(name: name, dark: swatch, light: swatch, extras: extras)
+    }
+
+    /// A theme file's hex string as a shared color (alpha is dropped). Invalid hex is magenta, like everywhere else.
+    private static func rgb(_ hex: String) -> RGB {
+        guard let c = HexColor.rgba(hex) else { return RGB(0xFF00FF) }
+        func byte(_ v: Double) -> UInt32 { UInt32((v * 255).rounded()) }
+        return RGB(byte(c.r) << 16 | byte(c.g) << 8 | byte(c.b))
     }
 }
 
@@ -77,11 +122,6 @@ extension Theme.Colors {
     public func platformColor(_ keyPath: KeyPath<Theme.Colors, String>) -> PlatformColor {
         let c = HexColor.rgba(self[keyPath: keyPath]) ?? (1, 0, 1, 1)
         return PlatformColor(red: c.r, green: c.g, blue: c.b, alpha: c.a)
-    }
-
-    public func swiftUI(_ keyPath: KeyPath<Theme.Colors, String>) -> Color {
-        let c = HexColor.rgba(self[keyPath: keyPath]) ?? (1, 0, 1, 1)
-        return Color(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: c.a)
     }
 }
 

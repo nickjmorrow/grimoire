@@ -1,4 +1,5 @@
 import GrimoireCore
+import SharedUI
 import SwiftUI
 
 /// The ⌘K overlay: one text field, one ranked list. ↑/↓ move, ↩ runs, ⌘↩ runs in a new pane, esc closes, `>` limits to commands.
@@ -15,9 +16,9 @@ struct PaletteView: View {
                 .onTapGesture { store.paletteVisible = false }
             VStack(spacing: 0) {
                 HStack(spacing: 10) {
-                    Image(systemName: store.paletteMode == .search ? "text.magnifyingglass" : store.paletteMode == .commands ? "command" : "magnifyingglass").foregroundStyle(store.color(\.textFaint))
+                    Image(systemName: store.paletteMode == .search ? "text.magnifyingglass" : store.paletteMode == .commands ? "command" : "magnifyingglass").foregroundStyle(ThemeColor.faint)
                     TextField(placeholder, text: $query)
-                        .textFieldStyle(.plain).font(.system(size: 16)).foregroundStyle(store.color(\.text))
+                        .textFieldStyle(.plain).font(.system(size: 16)).foregroundStyle(ThemeColor.text)
                         #if os(iOS)
                         .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.go)
                         #endif
@@ -26,7 +27,7 @@ struct PaletteView: View {
                         .accessibilityIdentifier("palette-field")
                 }
                 .padding(.horizontal, 16).frame(height: 50)
-                Divider().overlay(store.color(\.border))
+                Divider().overlay(ThemeColor.line)
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(spacing: 2) {
@@ -35,7 +36,7 @@ struct PaletteView: View {
                                     .id(item.id)
                                     .onTapGesture { selection = i; run(newPane: NSEventModifierCheck.commandHeld) }
                             }
-                            if items.isEmpty { Text("No matches").foregroundStyle(store.color(\.textDim)).padding(20) }
+                            if items.isEmpty { Text("No matches").foregroundStyle(ThemeColor.dim).padding(20) }
                         }.padding(6)
                     }
                     .frame(height: min(store.compact ? 396 : 380, CGFloat(max(items.count, 1)) * 34 + 12))
@@ -44,8 +45,8 @@ struct PaletteView: View {
             }
             .frame(maxWidth: 580)
             .padding(.horizontal, 12)
-            .background(RoundedRectangle(cornerRadius: 12).fill(store.color(\.surfaceRaised)))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(store.color(\.border), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 12).fill(ThemeColor.field))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(ThemeColor.line, lineWidth: 1))
             .shadow(color: .black.opacity(0.4), radius: 24, y: 10)
             .padding(.top, store.compact ? 8 : 90)
         }
@@ -81,14 +82,14 @@ struct PaletteView: View {
 
     private func row(_ item: PaletteItem, selected: Bool) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: item.symbol).frame(width: 18).foregroundStyle(selected ? store.color(\.accent) : store.color(\.textFaint))
-            Text(item.title).lineLimit(1).font(.system(size: 14)).foregroundStyle(store.color(\.text))
-            if let s = item.subtitle { Text(s).font(.system(size: 12)).foregroundStyle(store.color(\.textFaint)).lineLimit(1) }
+            Image(systemName: item.symbol).frame(width: 18).foregroundStyle(selected ? ThemeColor.accent : ThemeColor.faint)
+            Text(item.title).lineLimit(1).font(.system(size: 14)).foregroundStyle(ThemeColor.text)
+            if let s = item.subtitle { Text(s).font(.system(size: 12)).foregroundStyle(ThemeColor.faint).lineLimit(1) }
             Spacer(minLength: 8)
-            if !store.compact, let k = item.shortcut { Text(k).font(.system(size: 12, design: .rounded)).foregroundStyle(store.color(\.textDim)) }
+            if !store.compact, let k = item.shortcut { Text(k).font(.system(size: 12, design: .rounded)).foregroundStyle(ThemeColor.dim) }
         }
         .padding(.horizontal, 10).frame(height: 32)
-        .background(RoundedRectangle(cornerRadius: 7).fill(selected ? store.color(\.selection) : .clear))
+        .background(RoundedRectangle(cornerRadius: 7).fill(selected ? store.selectionFill : .clear))
         .contentShape(Rectangle())
     }
 }

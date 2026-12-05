@@ -1,4 +1,5 @@
 import Foundation
+import SharedUI
 import Testing
 @testable import GrimoireUI
 
@@ -54,10 +55,40 @@ import Testing
         }
     }
 
+    /// The bundled theme files are the samples a theme author copies; the app's built-in themes come from SharedUI.
+    /// If SharedUI's Grimoire colors change, this fails until the samples are brought in line.
+    @Test func builtInThemesMatchTheBundledSamples() throws {
+        for (resource, theme) in [("midnight-sun", Theme.midnightSun), ("midnight-sun-light", Theme.midnightSunLight)] {
+            let url = try #require(Bundle.module.url(forResource: resource, withExtension: "json"))
+            #expect(try JSONDecoder().decode(Theme.self, from: Data(contentsOf: url)) == theme, "\(resource)")
+        }
+    }
+
+    @Test func builtInThemesAreTheSharedGrimoireTheme() throws {
+        #expect(Theme.midnightSun.shared.dark == SharedTheme.grimoire.dark)
+        #expect(Theme.midnightSun.shared.light == SharedTheme.grimoire.dark, "the chosen theme draws in either system appearance")
+        #expect(try Theme.midnightSunLight.shared.dark == #require(SharedTheme.grimoire.light))
+        #expect(Theme.midnightSun.shared.extra("tag", for: .dark) == SharedTheme.grimoire.extra("tag", for: .dark))
+        #expect(Theme.midnightSunLight.shared.extra("code", for: .dark) == SharedTheme.grimoire.extra("code", for: .light))
+    }
+
+    @Test func aThemeFileMapsOntoTheSharedRoles() {
+        var custom = Theme.midnightSun
+        custom.name = "Custom"
+        custom.colors.surface = "#102030"
+        custom.colors.link = "#abcdef80"
+        custom.colors.tag = "nope"
+        let shared = custom.shared
+        #expect(shared.dark.bar == RGB(0x102030) && shared.dark.card == RGB(0x102030))
+        #expect(shared.dark.info == RGB(0xABCDEF), "alpha is dropped")
+        #expect(shared.dark.text == SharedTheme.grimoire.dark.text)
+        #expect(shared.extra("tag", for: .light) == RGB(0xFF00FF), "invalid hex is magenta")
+    }
+
     @Test func platformColorAndFontsBuild() {
         let theme = Theme.midnightSun
         _ = theme.colors.platformColor(\.accent)
-        _ = theme.colors.swiftUI(\.accent)
+        _ = theme.shared
         #expect(theme.bodyFont().pointSize == 15)
         #expect(theme.titleFont().pointSize == 28)
         #expect(theme.codeFont().pointSize == 13.5)

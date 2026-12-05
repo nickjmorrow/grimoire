@@ -1,9 +1,16 @@
 import GrimoireCore
+import SharedUI
 import SwiftUI
 
 extension GraphStore {
-    func color(_ keyPath: KeyPath<Theme.Colors, String>) -> Color { theme.colors.swiftUI(keyPath) }
-    var uiFont: Font { Font(theme.bodyFont()) }
+    /// The selected row's fill: the accent at part strength. SharedUI's colors are opaque, so this one stays in the app's theme.
+    var selectionFill: Color { Color(theme.colors.platformColor(\.selection)) }
+}
+
+/// The colors of Grimoire's theme that SharedUI's roles don't cover.
+extension ThemeExtra {
+    static let tag = ThemeExtra("tag")
+    static let bullet = ThemeExtra("bullet")
 }
 
 extension View {
@@ -34,8 +41,8 @@ struct IconButton: View {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .semibold))
                 .frame(width: 24, height: 24)
-                .foregroundStyle(enabled ? store.color(\.textDim) : store.color(\.textFaint).opacity(0.5))
-                .background(Circle().fill(hover && enabled ? store.color(\.surfaceRaised) : .clear))
+                .foregroundStyle(enabled ? ThemeColor.dim : ThemeColor.faint).opacity(enabled ? 1 : 0.5)
+                .background(Circle().fill(ThemeColor.field.opacity(hover && enabled ? 1 : 0)))
                 .frame(width: Self.touch, height: Self.touch)
                 .contentShape(Rectangle())
         }

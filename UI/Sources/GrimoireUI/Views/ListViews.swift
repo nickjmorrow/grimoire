@@ -1,5 +1,6 @@
 import GRDB
 import GrimoireCore
+import SharedUI
 import SwiftUI
 
 struct AllPagesView: View {
@@ -16,7 +17,7 @@ struct AllPagesView: View {
                     #if os(iOS)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     #endif
-                    .padding(8).background(RoundedRectangle(cornerRadius: 8).fill(store.color(\.surface)))
+                    .padding(8).background(RoundedRectangle(cornerRadius: 8).fill(ThemeColor.bar))
                 Picker("", selection: $sortByTitle) { Text("Recent").tag(false); Text("A–Z").tag(true) }
                     .pickerStyle(.segmented).frame(width: 130).labelsHidden()
             }.padding(14)
@@ -24,10 +25,10 @@ struct AllPagesView: View {
                 ForEach(shown, id: \.id) { p in
                     Button { store.open(.page(p.id), in: paneID) } label: {
                         HStack {
-                            Text(p.title).foregroundStyle(store.color(\.text))
+                            Text(p.title).foregroundStyle(ThemeColor.text)
                             Spacer()
                             Text(Date(timeIntervalSince1970: TimeInterval(p.updatedAt) / 1000), style: .date)
-                                .font(.system(size: 11)).foregroundStyle(store.color(\.textFaint))
+                                .font(.system(size: 11)).foregroundStyle(ThemeColor.faint)
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain).listRowBackground(Color.clear)
                     .contextMenu { Button("Delete Page…", role: .destructive) { store.requestDeletePage(p.id) } }
@@ -58,9 +59,9 @@ struct TagsView: View {
             ForEach(tags, id: \.pageID) { t in
                 Button { store.open(.page(t.pageID), in: paneID) } label: {
                     HStack {
-                        Text("#" + t.name).foregroundStyle(store.color(\.tag))
+                        Text("#" + t.name).foregroundStyle(ThemeExtra.tag)
                         Spacer()
-                        Text("\(t.count)").font(.system(size: 12)).monospacedDigit().foregroundStyle(store.color(\.textFaint))
+                        Text("\(t.count)").font(.system(size: 12)).monospacedDigit().foregroundStyle(ThemeColor.faint)
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain).listRowBackground(Color.clear)
             }
@@ -92,15 +93,15 @@ struct SearchResultsView: View {
     var body: some View {
         List {
             if hits.isEmpty {
-                Text(query.isEmpty ? Self.emptyHint : "No results.").foregroundStyle(store.color(\.textDim))
+                Text(query.isEmpty ? Self.emptyHint : "No results.").foregroundStyle(ThemeColor.dim)
                     .listRowBackground(Color.clear)
             }
             ForEach(Array(hits.enumerated()), id: \.offset) { _, h in
                 Button { store.open(.page(h.pageID), in: paneID) } label: {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(store.page(id: h.pageID)?.title ?? "").font(.system(size: 12, weight: .semibold)).foregroundStyle(store.color(\.link))
+                        Text(store.page(id: h.pageID)?.title ?? "").font(.system(size: 12, weight: .semibold)).foregroundStyle(ThemeColor.info)
                         Text(h.snippet.replacingOccurrences(of: "[", with: "").replacingOccurrences(of: "]", with: ""))
-                            .font(.system(size: 13)).foregroundStyle(store.color(\.text)).lineLimit(3)
+                            .font(.system(size: 13)).foregroundStyle(ThemeColor.text).lineLimit(3)
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain).listRowBackground(Color.clear)
             }

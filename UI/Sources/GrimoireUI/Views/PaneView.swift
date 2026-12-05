@@ -1,4 +1,5 @@
 import GrimoireCore
+import SharedUI
 import SwiftUI
 
 struct PaneView: View {
@@ -8,13 +9,13 @@ struct PaneView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider().overlay(store.color(\.border))
+            Divider().overlay(ThemeColor.line)
             content
         }
-        .background(store.color(\.background))
+        .background(ThemeColor.background)
         .overlay(alignment: .top) {
             if store.panes.count > 1 && store.focusedPaneID == pane.id {
-                Rectangle().fill(store.color(\.accent)).frame(height: 2)
+                Rectangle().fill(ThemeColor.accent).frame(height: 2)
             }
         }
         .contentShape(Rectangle())
@@ -40,7 +41,7 @@ struct PaneView: View {
             IconButton(symbol: "chevron.left", store: store, enabled: pane.canGoBack) { store.back(in: pane.id) }
             IconButton(symbol: "chevron.right", store: store, enabled: pane.canGoForward) { store.forward(in: pane.id) }
             Text(title).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
-                .foregroundStyle(store.color(\.textDim)).padding(.leading, 6)
+                .foregroundStyle(ThemeColor.dim).padding(.leading, 6)
             Spacer()
             if case .page(let id) = pane.location, let p = store.page(id: id) {
                 IconButton(symbol: p.favorite ? "star.fill" : "star", store: store) { store.toggleFavorite(pageID: id) }
@@ -55,7 +56,7 @@ struct PaneView: View {
             if store.panes.count > 1, !store.compact { IconButton(symbol: "xmark", store: store) { store.closePane(pane.id) } }
         }
         .padding(.horizontal, store.compact ? 4 : 8).frame(height: store.compact ? 44 : 38)
-        .background(store.color(\.surface).opacity(0.55))
+        .background(ThemeColor.bar.opacity(0.55))
     }
 
     @ViewBuilder private var content: some View {

@@ -1,4 +1,5 @@
 import GrimoireCore
+import SharedUI
 import SwiftUI
 
 /// Under a page's title: how many flashcards the page holds and a way to review them, all at once or one chapter (bullet) at a time.
@@ -29,8 +30,8 @@ struct CardsBar: View {
                         Text(Self.summary(counts)).font(.system(size: 12, weight: .medium))
                     }
                     .padding(.horizontal, 10).frame(height: 24)
-                    .background(Capsule().fill(store.color(\.surfaceRaised)))
-                    .foregroundStyle(store.color(counts.due + counts.new > 0 ? \.link : \.textDim))
+                    .background(Capsule().fill(ThemeColor.field))
+                    .foregroundStyle(counts.due + counts.new > 0 ? ThemeColor.info : ThemeColor.dim)
                 }
                 .buttonStyle(.plain)
                 .help("Review this page's flashcards")
@@ -52,14 +53,14 @@ struct CardsBar: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 2) {
                 row("Whole page", all, depth: 0, bold: true) { review(nil) }
-                Divider().overlay(store.color(\.border)).padding(.vertical, 4)
+                Divider().overlay(ThemeColor.line).padding(.vertical, 4)
                 ForEach(groups) { g in row(Self.cleaned(g.title), g.counts, depth: g.depth, bold: false) { review(g.blockID) } }
             }
             .padding(8)
         }
         .frame(maxWidth: 420, maxHeight: 360)
-        .background(RoundedRectangle(cornerRadius: 8).fill(store.color(\.surfaceRaised)))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(store.color(\.border)))
+        .background(RoundedRectangle(cornerRadius: 8).fill(ThemeColor.field))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(ThemeColor.line))
     }
 
     private func row(_ title: String, _ c: CardCounts, depth: Int, bold: Bool, action: @escaping () -> Void) -> some View {
@@ -68,7 +69,7 @@ struct CardsBar: View {
                 Text(title).font(.system(size: 13, weight: bold ? .semibold : .regular)).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 8)
                 Text(c.due + c.new > 0 ? "\(c.due + c.new) to do" : "\(c.total)").font(.system(size: 11))
-                    .foregroundStyle(store.color(c.due + c.new > 0 ? \.link : \.textFaint))
+                    .foregroundStyle(c.due + c.new > 0 ? ThemeColor.info : ThemeColor.faint)
             }
             .padding(.leading, CGFloat(depth) * 14 + 6).padding(.trailing, 6).frame(height: 26)
             .contentShape(Rectangle())

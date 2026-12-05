@@ -1,3 +1,4 @@
+import SharedUI
 import SwiftUI
 
 /// Shows at a glance whether what's written on this device has reached the hub: a cloud that is checked (synced), arrowed (changes waiting),
@@ -11,7 +12,7 @@ struct SyncBadge: View {
                 HStack(spacing: 5) {
                     Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(tint)
                         .symbolEffect(.pulse, isActive: store.syncStatus == .syncing)
-                    if !store.compact { Text(label).font(.system(size: 11.5)).foregroundStyle(store.color(\.textFaint)) }
+                    if !store.compact { Text(label).font(.system(size: 11.5)).foregroundStyle(ThemeColor.faint) }
                 }
                 .padding(.horizontal, 6).frame(height: 24)
                 .contentShape(Rectangle())
@@ -34,13 +35,13 @@ struct SyncBadge: View {
         }
     }
 
-    private var tint: Color {
+    private var tint: ThemeColor {
         switch store.syncStatus {
-        case .off: return .clear
-        case .syncing: return store.color(\.accent)
-        case .offline: return store.color(\.warning)
-        case .failed: return store.color(\.danger)
-        case .synced: return hasUnsent ? store.color(\.accent) : store.color(\.success)
+        case .off: return ThemeColor.background
+        case .syncing: return ThemeColor.accent
+        case .offline: return ThemeColor.warning
+        case .failed: return ThemeColor.danger
+        case .synced: return hasUnsent ? ThemeColor.accent : ThemeColor.done
         }
     }
 

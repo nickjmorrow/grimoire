@@ -1,4 +1,5 @@
 import GrimoireCore
+import SharedUI
 import SwiftUI
 
 struct Sidebar: View {
@@ -10,7 +11,7 @@ struct Sidebar: View {
             list
             footer
         }
-        .background(store.color(\.surface))
+        .background(ThemeColor.bar)
     }
 
     private var list: some View {
@@ -19,7 +20,7 @@ struct Sidebar: View {
                 Text("Grimoire")
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
                     .tracking(0.6)
-                    .foregroundStyle(store.color(\.accent))
+                    .foregroundStyle(ThemeColor.accent)
                     .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 10)
                 row("Journals", "calendar", .journals)
                 row("All pages", "doc.text", .allPages)
@@ -41,7 +42,7 @@ struct Sidebar: View {
         if store.syncStatus != .off {
             HStack(spacing: 6) {
                 Circle().frame(width: 6, height: 6).foregroundStyle(syncColor)
-                Text(store.syncStatus.label).font(.system(size: 11)).foregroundStyle(store.color(\.textFaint))
+                Text(store.syncStatus.label).font(.system(size: 11)).foregroundStyle(ThemeColor.faint)
                 Spacer()
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
@@ -55,20 +56,20 @@ struct Sidebar: View {
         store.syncNow()
     }
 
-    private var syncColor: Color {
+    private var syncColor: ThemeColor {
         switch store.syncStatus {
-        case .synced: return store.color(\.success)
-        case .syncing: return store.color(\.accent)
-        case .offline: return store.color(\.warning)
-        case .failed: return store.color(\.danger)
-        case .off: return .clear
+        case .synced: return ThemeColor.done
+        case .syncing: return ThemeColor.accent
+        case .offline: return ThemeColor.warning
+        case .failed: return ThemeColor.danger
+        case .off: return ThemeColor.background
         }
     }
 
     private func header(_ title: String) -> some View {
         Text(title.uppercased())
             .font(.system(size: 10.5, weight: .semibold)).tracking(0.9)
-            .foregroundStyle(store.color(\.textFaint))
+            .foregroundStyle(ThemeColor.faint)
             .padding(.horizontal, 10).padding(.top, 16).padding(.bottom, 4)
     }
 
@@ -114,14 +115,14 @@ struct SidebarRow: View {
             HStack(spacing: 8) {
                 if let symbol {
                     Image(systemName: symbol).font(.system(size: Self.touchScale * 11.5)).frame(width: Self.touchScale * 16)
-                        .foregroundStyle(active ? store.color(\.accent) : store.color(\.textFaint))
+                        .foregroundStyle(active ? ThemeColor.accent : ThemeColor.faint)
                 }
                 Text(title).font(.system(size: Self.touchScale * 13)).lineLimit(1)
-                    .foregroundStyle(active ? store.color(\.text) : store.color(\.textDim))
+                    .foregroundStyle(active ? ThemeColor.text : ThemeColor.dim)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 10).padding(.vertical, Self.verticalPadding)
-            .background(RoundedRectangle(cornerRadius: 6).fill(active ? store.color(\.surfaceRaised) : (hover ? store.color(\.surfaceRaised).opacity(0.5) : .clear)))
+            .background(RoundedRectangle(cornerRadius: 6).fill(ThemeColor.field.opacity(active ? 1 : hover ? 0.5 : 0)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -1,4 +1,5 @@
 import GrimoireCore
+import SharedUI
 import SwiftUI
 
 struct PageView: View {
@@ -14,7 +15,7 @@ struct PageView: View {
                 if let page {
                     if page.kind == .journal {
                         Text(page.journalDate.flatMap(JournalDate.init(iso:))?.longTitle ?? page.title)
-                            .font(Font(store.theme.titleFont())).foregroundStyle(store.color(\.text))
+                            .font(Font(store.theme.titleFont())).foregroundStyle(ThemeColor.text)
                             .padding(.horizontal, CGFloat(store.theme.spacing.pagePadding) + 4).padding(.top, 26).padding(.bottom, 6)
                     } else {
                         TextField("Untitled", text: $draftTitle, axis: .vertical)
@@ -26,7 +27,7 @@ struct PageView: View {
                                 draftTitle = v.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
                                 commitTitle(page); titleFocused = false
                             }
-                            .font(Font(store.theme.titleFont())).foregroundStyle(store.color(\.text))
+                            .font(Font(store.theme.titleFont())).foregroundStyle(ThemeColor.text)
                             .padding(.horizontal, CGFloat(store.theme.spacing.pagePadding) + 4).padding(.top, 26).padding(.bottom, 6)
                             .onSubmit { commitTitle(page) }
                             .onChange(of: titleFocused) { _, focused in if !focused { commitTitle(page) } }
@@ -36,7 +37,7 @@ struct PageView: View {
                     PageEditor(store: store, pageID: pageID, journal: page.journalDate.flatMap(JournalDate.init(iso:)))
                     ReferencesView(store: store, pageID: pageID)
                 } else {
-                    Text("This page no longer exists.").foregroundStyle(store.color(\.textDim)).padding(40)
+                    Text("This page no longer exists.").foregroundStyle(ThemeColor.dim).padding(40)
                 }
             }
             .padding(.bottom, 80)

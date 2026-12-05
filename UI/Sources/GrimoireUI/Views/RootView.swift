@@ -1,4 +1,5 @@
 import GrimoireCore
+import SharedUI
 import SwiftUI
 
 struct RootView: View {
@@ -18,12 +19,11 @@ struct RootView: View {
             if store.paletteVisible { PaletteView(store: store).transition(.opacity) }
             if let toast = store.toast {
                 VStack { Spacer(); Text(toast).font(.system(size: 13)).padding(.horizontal, 14).padding(.vertical, 9)
-                    .background(Capsule().fill(store.color(\.surfaceRaised))).foregroundStyle(store.color(\.text)).padding(.bottom, 28)
+                    .background(Capsule().fill(ThemeColor.field)).foregroundStyle(ThemeColor.text).padding(.bottom, 28)
                 }
                     .transition(.opacity)
             }
         }
-        .background(store.color(\.background))
         .background { alternateShortcuts }
         .confirmationDialog("Delete “\(store.pageAwaitingDeletion?.title ?? "")”?",
                             isPresented: Binding(get: { store.pageAwaitingDeletion != nil }, set: { if !$0 { store.pageAwaitingDeletion = nil } }),
@@ -42,6 +42,7 @@ struct RootView: View {
         #if os(macOS)
         .frame(minWidth: 720, minHeight: 440)
         #endif
+        .sharedTheme(store.theme.shared)
         .preferredColorScheme(store.theme.appearance == .dark ? .dark : .light)
         .onAppear { store.start(); store.startSync() }
     }
@@ -61,11 +62,11 @@ struct RootView: View {
         HStack(spacing: 0) {
             if store.sidebarVisible {
                 Sidebar(store: store).frame(width: 224)
-                Divider().overlay(store.color(\.border))
+                Divider().overlay(ThemeColor.line)
             }
             HStack(spacing: 0) {
                 ForEach(Array(store.panes.enumerated()), id: \.element.id) { i, pane in
-                    if i > 0 { Divider().overlay(store.color(\.border)) }
+                    if i > 0 { Divider().overlay(ThemeColor.line) }
                     PaneView(store: store, pane: pane).frame(minWidth: 340)
                 }
             }
@@ -78,7 +79,7 @@ struct RootView: View {
             PaneView(store: store, pane: store.focusedPane)
             if store.sidebarVisible {
                 Color.black.opacity(0.35).ignoresSafeArea().onTapGesture { store.sidebarVisible = false }
-                HStack(spacing: 0) { Sidebar(store: store).frame(width: 290); Divider().overlay(store.color(\.border)) }
+                HStack(spacing: 0) { Sidebar(store: store).frame(width: 290); Divider().overlay(ThemeColor.line) }
                     .transition(.move(edge: .leading))
             }
         }

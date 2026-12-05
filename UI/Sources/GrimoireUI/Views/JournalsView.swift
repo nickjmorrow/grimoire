@@ -1,4 +1,5 @@
 import GrimoireCore
+import SharedUI
 import SwiftUI
 
 /// Days that have something in them, newest first, with today always shown: days after today (notes jotted ahead) sit above it.
@@ -54,7 +55,7 @@ struct JournalsView: View {
     private func dayContent(_ date: JournalDate, pageID: String, focus: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { try? store.graph.ensureJournal(date, author: .me); store.databaseChanged(); store.open(.page(pageID)) } label: {
-                Text(date.longTitle).font(Font(store.theme.titleFont())).foregroundStyle(focus ? store.color(\.text) : store.color(\.textDim))
+                Text(date.longTitle).font(Font(store.theme.titleFont())).foregroundStyle(focus ? ThemeColor.text : ThemeColor.dim)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, CGFloat(store.theme.spacing.pagePadding) + 4).padding(.top, 26).padding(.bottom, 6)
@@ -91,7 +92,7 @@ struct JournalDayText: View {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, item in
                 if !item.hidden {
                     HStack(alignment: .firstTextBaseline, spacing: 9) {
-                        Circle().fill(store.color(\.bullet)).frame(width: 5, height: 5).offset(y: -2)
+                        Circle().fill(ThemeExtra.bullet).frame(width: 5, height: 5).offset(y: -2)
                         RenderedBlockText(text: item.row.text, store: store, selectable: false)
                     }
                     .padding(.leading, CGFloat(item.row.depth) * CGFloat(store.theme.spacing.indent))
