@@ -9,12 +9,12 @@ struct SyncBadge: View {
     var body: some View {
         if store.syncStatus != .off {
             Button(action: tap) {
-                HStack(spacing: 5) {
+                HStack(spacing: Space.xs) {
                     Image(systemName: symbol).appText(.row, weight: .semibold).foregroundStyle(tint)
                         .symbolEffect(.pulse, isActive: store.syncStatus == .syncing)
                     if !store.compact { Text(label).appText(.badge).foregroundStyle(ThemeColor.faint) }
                 }
-                .padding(.horizontal, 6).frame(height: 24)
+                .padding(.horizontal, Space.xs + Space.xxs).frame(height: Space.xl)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

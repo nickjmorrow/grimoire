@@ -9,6 +9,20 @@ import { useWrites } from './writes.tsx'
 
 const PALETTE_ROWS = 12
 
+// Line icons for the sidebar rows, drawn in the row's text color (as the design's SF Symbols are).
+const ICONS = {
+  calendar: 'M4 6.5h16M7.5 3v3M16.5 3v3M5.5 4.5h13a1.5 1.5 0 0 1 1.5 1.5v12.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V6a1.5 1.5 0 0 1 1.5-1.5Z',
+  command:
+    'M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9Zm0 0h6m-6 0v6m6-6V6.5A2.5 2.5 0 1 1 17.5 9H15Zm0 0v6m0 0h-6m6 0v2.5a2.5 2.5 0 1 0 2.5-2.5H15Zm-6 0v2.5A2.5 2.5 0 1 1 6.5 15H9Z',
+  star: 'm12 3.5 2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z',
+  page: 'M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8L14 3.5Zm0 0V8h4.5',
+}
+const Icon = ({ name }: { name: keyof typeof ICONS }) => (
+  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d={ICONS[name]} />
+  </svg>
+)
+
 const go = (path: string) => (e: MouseEvent) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
   e.preventDefault()
@@ -19,12 +33,13 @@ export function Sidebar({ route, onSignOut, onPalette }: { route: Route; onSignO
   const q = useQuery({ queryKey: ['sidebar'], queryFn: api.sidebar })
   const [search, setSearch] = useState(route.name === 'search' ? route.query : '')
   const current = route.name === 'page' ? route.title.toLowerCase() : null
-  const list = (label: string, pages: Page[]) =>
+  const list = (label: string, pages: Page[], icon: keyof typeof ICONS) =>
     pages.length > 0 && (
       <nav aria-label={label}>
         <h3 className="section-label role-label">{label}</h3>
         {pages.map((p) => (
           <a key={p.id} href={pagePath(p.title)} className={p.title.toLowerCase() === current ? 'current' : ''} onClick={go(pagePath(p.title))}>
+            <Icon name={icon} />
             {p.journalDate ? longDate(p.journalDate) : p.title}
           </a>
         ))}
@@ -32,7 +47,7 @@ export function Sidebar({ route, onSignOut, onPalette }: { route: Route; onSignO
     )
   return (
     <aside className="sidebar">
-      <div className="brand">Grimoire</div>
+      <div className="brand role-headline">Grimoire</div>
       <form
         role="search"
         onSubmit={(e) => {
@@ -44,14 +59,16 @@ export function Sidebar({ route, onSignOut, onPalette }: { route: Route; onSignO
       </form>
       <nav aria-label="Main">
         <a href="/" className={route.name === 'journals' ? 'current' : ''} onClick={go('/')}>
+          <Icon name="calendar" />
           Journals
         </a>
         <button type="button" className="link" onClick={onPalette}>
+          <Icon name="command" />
           Go to page… <kbd>⌘K</kbd>
         </button>
       </nav>
-      {list('Favorites', q.data?.favorites ?? [])}
-      {list('Recent', q.data?.recents ?? [])}
+      {list('Favorites', q.data?.favorites ?? [], 'star')}
+      {list('Recent', q.data?.recents ?? [], 'page')}
       <button type="button" className="link sign-out" onClick={onSignOut}>
         Sign out
       </button>
@@ -96,7 +113,7 @@ export function Palette({ onClose }: { onClose(): void }) {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="palette" role="dialog" aria-label="Go to page">
+      <div className="palette card rows" role="dialog" aria-label="Go to page">
         <input
           ref={input}
           aria-label="Page name"
@@ -131,9 +148,9 @@ export function SaveBadge() {
   const { pending, error, clearError } = useWrites()
   if (error)
     return (
-      <button type="button" className="save-badge error" onClick={clearError} title="Dismiss">
+      <button type="button" className="save-badge chip danger" onClick={clearError} title="Dismiss">
         Couldn't save: {error}
       </button>
     )
-  return pending > 0 ? <span className="save-badge">Saving…</span> : null
+  return pending > 0 ? <span className="save-badge chip quiet">Saving…</span> : null
 }

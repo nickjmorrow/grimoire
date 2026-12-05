@@ -13,7 +13,7 @@ struct SyncSettingsView: View {
     var body: some View {
         ZStack {
             ThemeOverlay.scrimColor.ignoresSafeArea().onTapGesture { store.settingsVisible = false }
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 Text("Sync").appText(.heading, weight: .semibold).foregroundStyle(ThemeColor.text)
                 Text("Your sync hub keeps every device in step. Get the address and a token for this device from `grim-sync`.")
                     .appText(.note).foregroundStyle(ThemeColor.dim)
@@ -27,10 +27,8 @@ struct SyncSettingsView: View {
                     Button("Save & sync") { save() }.buttonStyle(.primary(compact: true))
                 }
             }
-            .padding(20).frame(maxWidth: 420)
-            .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(ThemeColor.field))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(ThemeColor.line, lineWidth: 1))
-            .padding(20)
+            .cardSurface(.roomy).frame(maxWidth: 420)
+            .padding(Space.xl)
         }
         .onAppear {
             if let c = SyncConfig.load(for: store.graph) { url = c.url.absoluteString; token = c.token; device = c.device }
@@ -40,8 +38,7 @@ struct SyncSettingsView: View {
     private func field(_ label: String, _ prompt: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(label).appText(.meta).foregroundStyle(ThemeColor.faint)
-            TextField(prompt, text: text).textFieldStyle(.plain).padding(Space.s)
-                .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(ThemeColor.background)).foregroundStyle(ThemeColor.text)
+            TextField(prompt, text: text).textFieldStyle(.plain).insetSurface(compact: true).foregroundStyle(ThemeColor.text)
                 #if os(iOS)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 #endif
@@ -51,8 +48,7 @@ struct SyncSettingsView: View {
     private func secure(_ label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(label).appText(.meta).foregroundStyle(ThemeColor.faint)
-            SecureField("", text: text).textFieldStyle(.plain).padding(Space.s)
-                .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(ThemeColor.background)).foregroundStyle(ThemeColor.text)
+            SecureField("", text: text).textFieldStyle(.plain).insetSurface(compact: true).foregroundStyle(ThemeColor.text)
         }
     }
 

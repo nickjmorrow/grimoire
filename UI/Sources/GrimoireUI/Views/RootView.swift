@@ -18,8 +18,8 @@ struct RootView: View {
             if store.issuesVisible { SyncIssuesView(store: store).transition(.opacity) }
             if store.paletteVisible { PaletteView(store: store).transition(.opacity) }
             if let toast = store.toast {
-                VStack { Spacer(); Text(toast).appText(.row).padding(.horizontal, 14).padding(.vertical, 9)
-                    .background(Capsule().fill(ThemeColor.field)).foregroundStyle(ThemeColor.text).padding(.bottom, 28)
+                VStack { Spacer(); Text(toast).appText(.row).padding(.horizontal, Space.m + Space.xxs).padding(.vertical, Space.s)
+                    .background(Capsule().fill(ThemeColor.field)).foregroundStyle(ThemeColor.text).padding(.bottom, Space.xl + Space.xs)
                 }
                     .transition(.opacity)
             }

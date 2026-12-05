@@ -266,7 +266,7 @@ export function Outline({ blocks, target, emptyHint }: { blocks: Block[]; target
     const childDraft = draft?.place.parent === block.id ? draft : null
     return [
       <li className="block" key={block.id} data-block={block.id}>
-        <div className={`block-row edit-highlight${editing?.id === block.id ? ' editing' : ''}`}>
+        <div className={`block-row edit-highlight${editing?.id === block.id ? ' editing' : ''}${task && kids.length === 0 ? ' has-task' : ''}`}>
           <button
             type="button"
             className={`bullet${kids.length ? ' has-children' : ''}${isCollapsed ? ' collapsed' : ''}`}

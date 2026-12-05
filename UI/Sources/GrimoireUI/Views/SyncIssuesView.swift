@@ -18,7 +18,7 @@ struct SyncIssuesView: View {
                     Text("Nothing to show.").appText(.row).foregroundStyle(ThemeColor.faint)
                 } else {
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: Space.s) {
                             ForEach(store.syncIssues.reversed()) { issue in row(issue) }
                         }
                     }
@@ -32,16 +32,14 @@ struct SyncIssuesView: View {
                     }
                 }
             }
-            .padding(20).frame(maxWidth: 480)
-            .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(ThemeColor.field))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(ThemeColor.line, lineWidth: 1))
-            .padding(20)
+            .cardSurface(.roomy).frame(maxWidth: 480)
+            .padding(Space.xl)
         }
         .accessibilityIdentifier("sync-issues")
     }
 
     private func row(_ issue: SyncClient.Issue) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
             Text("\(label(issue.source)) · \(issue.at.formatted(date: .abbreviated, time: .shortened))")
                 .appText(.meta).foregroundStyle(ThemeColor.faint)
             Text(issue.reason).appText(.barTitle).foregroundStyle(ThemeColor.text).textSelection(.enabled)
@@ -49,8 +47,7 @@ struct SyncIssuesView: View {
                 .lineLimit(3).textSelection(.enabled)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(9)
-        .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(ThemeColor.background))
+        .insetSurface()
         .accessibilityElement(children: .combine)
     }
 

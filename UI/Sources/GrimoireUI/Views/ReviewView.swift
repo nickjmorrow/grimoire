@@ -37,11 +37,11 @@ struct ReviewView: View {
                 Text("\(m.answered) done").appText(.note).foregroundStyle(ThemeColor.faint)
                 if m.canUndo { Button("Undo") { m.undo() }.buttonStyle(.plain).appText(.note).foregroundStyle(ThemeColor.info) }
             }
-            .padding(.horizontal, Space.xl).padding(.top, 14)
+            .padding(.horizontal, Space.xl).padding(.top, Space.m)
             if let card = m.current {
                 // Top-anchored and scrollable: the question stays put when the answer appears, and a long answer can be read on a phone.
                 ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: Space.l) {
                     SectionLabel(card.pageTitle)
                     RenderedBlockText(text: card.front, store: store).appText(.question, weight: .semibold)
                     if m.revealed {
@@ -49,13 +49,13 @@ struct ReviewView: View {
                         VStack(alignment: .leading, spacing: Space.s) {
                             ForEach(Array(card.back.enumerated()), id: \.offset) { _, line in
                                 let depth = line.prefix(while: { $0 == " " }).count / 2
-                                RenderedBlockText(text: String(line.drop(while: { $0 == " " })), store: store).padding(.leading, CGFloat(depth) * 18)
+                                RenderedBlockText(text: String(line.drop(while: { $0 == " " })), store: store).padding(.leading, CGFloat(depth) * Space.l)
                             }
                             if card.back.isEmpty { Text("(no answer written)").foregroundStyle(ThemeColor.faint) }
                         }
                     }
                 }
-                .frame(maxWidth: 680, alignment: .leading).padding(.horizontal, Space.xxl).padding(.top, 40).padding(.bottom, Space.xl)
+                .frame(maxWidth: 680, alignment: .leading).padding(.horizontal, Space.xxl).padding(.top, Space.xxl + Space.s).padding(.bottom, Space.xl)
                 .frame(maxWidth: .infinity)
                 }
                 .calmScroll()
@@ -68,9 +68,9 @@ struct ReviewView: View {
                 controls(m)
                 #if os(macOS)
                 Text("space show answer, then Good  ·  1 Again  2 Hard  3 Good  4 Easy  ·  u undo  ·  esc leave")
-                    .appText(.meta).foregroundStyle(ThemeColor.faint).padding(.top, 10).padding(.bottom, 20)
+                    .appText(.meta).foregroundStyle(ThemeColor.faint).padding(.top, Space.s).padding(.bottom, Space.l)
                 #else
-                Color.clear.frame(height: 20)
+                Color.clear.frame(height: Space.l)
                 #endif
             }
         }
@@ -96,7 +96,7 @@ struct ReviewView: View {
 
     @ViewBuilder private func controls(_ m: ReviewModel) -> some View {
         if m.revealed {
-            HStack(spacing: 10) {
+            HStack(spacing: Space.s) {
                 ForEach(Rating.allCases, id: \.self) { r in
                     Button { m.rate(r) } label: {
                         VStack(spacing: Space.xxs) {

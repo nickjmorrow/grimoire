@@ -19,8 +19,8 @@ struct CardsBar: View {
 
     @ViewBuilder private var content: some View {
         if counts.total > 0 {
-            VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.xs + Space.xxs) {
+            HStack(spacing: Space.s) {
                 Button {
                     groups = (try? store.graph.cardGroups(pageID: pageID)) ?? []
                     if groups.isEmpty { review(nil) } else { showGroups.toggle() }
@@ -59,11 +59,11 @@ struct CardsBar: View {
         Button(action: action) {
             HStack(spacing: Space.s) {
                 Text(title).appText(.row, weight: bold ? .semibold : .regular).lineLimit(1).truncationMode(.tail)
-                Spacer(minLength: 8)
+                Spacer(minLength: Space.s)
                 Text(c.due + c.new > 0 ? "\(c.due + c.new) to do" : "\(c.total)").appText(.meta)
                     .foregroundStyle(c.due + c.new > 0 ? ThemeColor.info : ThemeColor.faint)
             }
-            .padding(.leading, CGFloat(depth) * 14 + 6).padding(.trailing, 6).frame(minHeight: 26)
+            .padding(.leading, CGFloat(depth) * Space.m + Space.xs + Space.xxs).padding(.trailing, Space.xs + Space.xxs).frame(minHeight: Space.xl + Space.xxs)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

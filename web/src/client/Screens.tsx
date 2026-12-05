@@ -62,7 +62,7 @@ export function Journals() {
         </section>
       ))}
       {hasNextPage && (
-        <button type="button" className="more" ref={more} onClick={() => void fetchNextPage()}>
+        <button type="button" className="more button-secondary compact" ref={more} onClick={() => void fetchNextPage()}>
           {isFetchingNextPage ? 'Loading…' : 'Older days'}
         </button>
       )}
@@ -117,7 +117,7 @@ export function PageScreen({ title }: { title: string }) {
           {view?.page && (
             <button
               type="button"
-              className={`star${view.page.favorite ? ' on' : ''}`}
+              className={`star role-title-small${view.page.favorite ? ' on' : ''}`}
               aria-pressed={view.page.favorite}
               title={view.page.favorite ? 'Remove from favorites' : 'Add to favorites'}
               onClick={() => void writes.run(() => api.favorite(view.title, !view.page!.favorite))}
