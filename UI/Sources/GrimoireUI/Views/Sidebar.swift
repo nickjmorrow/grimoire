@@ -16,24 +16,26 @@ struct Sidebar: View {
 
     private var list: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.xxs) {
-                Text("Grimoire")
-                    .appText(.row, weight: .heavy, design: .rounded)
-                    .tracking(0.6)
-                    .foregroundStyle(ThemeColor.accent)
-                    .padding(.horizontal, Space.m).padding(.top, 14).padding(.bottom, 10)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                HStack(spacing: Space.s) {
+                    Image(systemName: "square.grid.3x3.fill").appText(.sidebarIcon).foregroundStyle(ThemeColor.dim).accessibilityHidden(true)
+                    Text("Grimoire").appText(.heading, weight: .semibold).foregroundStyle(ThemeColor.text)
+                }
+                .padding(.horizontal, Space.m).padding(.top, Space.m).padding(.bottom, Space.s)
+                searchField
+                    .padding(.bottom, Space.s)
                 row("Journals", "calendar", .journals)
                 row("All pages", "doc.text", .allPages)
                 row("Tags", "tag", .tags)
                 row(store.dueCards > 0 ? "Review (\(store.dueCards))" : "Review", "rectangle.stack", .review(page: nil, block: nil))
                 if !store.favorites.isEmpty {
                     header("Favorites")
-                    ForEach(store.favorites, id: \.id) { pageRow($0, icon: "star.fill") }
+                    ForEach(store.favorites, id: \.id) { pageRow($0, icon: "star") }
                 }
                 header("Recent")
-                ForEach(store.recents, id: \.id) { pageRow($0, icon: nil) }
+                ForEach(store.recents, id: \.id) { pageRow($0, icon: "doc") }
             }
-            .padding(.horizontal, Space.s).padding(.bottom, Space.l)
+            .padding(.horizontal, Space.m).padding(.bottom, Space.l)
         }
         .calmScroll()
     }
@@ -71,7 +73,24 @@ struct Sidebar: View {
 
     private func header(_ title: String) -> some View {
         SectionLabel(title)
-            .padding(.horizontal, 10).padding(.top, Space.l).padding(.bottom, Space.xs)
+            .padding(.horizontal, Space.m).padding(.top, Space.l).padding(.bottom, Space.xs)
+    }
+
+    /// Opens the palette, which searches pages and blocks: a field-colored box like a search field.
+    private var searchField: some View {
+        Button { store.showPalette(.all) } label: {
+            HStack(spacing: Space.s) {
+                Image(systemName: "magnifyingglass").appText(.sidebarIcon).accessibilityHidden(true)
+                Text("Search").appText(.sidebarRow)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(ThemeColor.dim)
+            .padding(.horizontal, Space.m).padding(.vertical, Space.s)
+            .background(ThemeColor.field, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Search")
     }
 
     private func row(_ title: String, _ symbol: String, _ location: Location) -> some View {
@@ -109,7 +128,7 @@ struct SidebarRow: View {
         #if os(iOS)
         11
         #else
-        5
+        Space.s - 1
         #endif
     }
 
@@ -118,14 +137,18 @@ struct SidebarRow: View {
             HStack(spacing: Space.s) {
                 if let symbol {
                     Image(systemName: symbol).appText(.sidebarIcon).frame(width: iconWidth)
-                        .foregroundStyle(active ? ThemeColor.accent : ThemeColor.faint)
                 }
-                Text(title).appText(.sidebarRow).lineLimit(1)
-                    .foregroundStyle(active ? ThemeColor.text : ThemeColor.dim)
+                Text(title).appText(.sidebarRow, weight: active ? .semibold : .medium).lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 10).padding(.vertical, Self.verticalPadding)
-            .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(ThemeColor.field.opacity(active ? 1 : hover ? 0.5 : 0)))
+            .foregroundStyle(active || hover ? ThemeColor.text : ThemeColor.dim)
+            .padding(.horizontal, Space.m).padding(.vertical, Self.verticalPadding)
+            .background {
+                // Selected on the raised fill, hovered on the field color.
+                if active || hover {
+                    RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(active ? ThemeColor.raised : ThemeColor.field)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

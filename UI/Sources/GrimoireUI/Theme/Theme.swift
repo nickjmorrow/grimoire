@@ -47,11 +47,12 @@ public struct Theme: Codable, Sendable, Equatable {
     }
 
     /// The two built-in themes take their colors from SharedUI's Grimoire theme, so the app and the shared components can't drift apart.
-    /// What SharedUI has no token for stays here: the type sizes and spacing of the outline, and the translucent selection fill.
-    public static let midnightSun = Theme(name: "Midnight Sun", appearance: .dark, shared: .grimoire, selection: "#ffcc3347")
-    public static let midnightSunLight = Theme(name: "Midnight Sun Light", appearance: .light, shared: .grimoire, selection: "#b0780040")
+    /// What SharedUI has no token for stays here: the type sizes and spacing of the outline. The names are what theme files and the
+    /// palette's "Theme:" rows refer to, so they stay.
+    public static let midnightSun = Theme(name: "Midnight Sun", appearance: .dark, shared: .grimoire)
+    public static let midnightSunLight = Theme(name: "Midnight Sun Light", appearance: .light, shared: .grimoire)
 
-    init(name: String, appearance: Appearance, shared: SharedTheme, selection: String) {
+    init(name: String, appearance: Appearance, shared: SharedTheme) {
         let scheme: ColorScheme = appearance == .dark ? .dark : .light
         let s = shared.swatch(for: scheme)
         func extra(_ key: String) -> String { (shared.extra(key, for: scheme) ?? RGB(0xFF00FF)).description }
@@ -60,11 +61,22 @@ public struct Theme: Codable, Sendable, Equatable {
         colors = Colors(background: s.background.description, surface: s.bar.description, surfaceRaised: s.field.description,
                         text: s.text.description, textDim: s.dim.description, textFaint: s.faint.description,
                         accent: s.accent.description, link: s.info.description, tag: extra("tag"), bullet: s.faint.description,
-                        selection: selection, code: extra("code"), codeBackground: extra("codeBackground"), border: s.line.description,
-                        success: s.done.description, warning: s.warning.description, danger: s.danger.description)
+                        selection: Self.selection(over: s.accent), code: extra("code"), codeBackground: extra("codeBackground"),
+                        border: s.line.description, success: s.done.description, warning: s.warning.description, danger: s.danger.description)
         fonts = Fonts(bodySize: 15, titleSize: 28, codeSize: 13.5, lineHeightMultiple: 1.35, family: nil, codeFamily: nil)
-        spacing = Spacing(indent: 22, blockGap: 3, pagePadding: 28)
+        spacing = Self.outlineSpacing
         radius = 8
+    }
+
+    /// The outline's spacing, in SharedUI's steps. A child sits `Space.l + Space.l` in from its parent. Rows are `blockGap` apart:
+    /// each row's highlight pads its text by `Space.xs` above and below, and `Space.s` is left between two highlights, more than
+    /// the `Space.xs` the edit ring needs. The text view's side inset is the highlight's side padding (`Space.s`), so a top-level
+    /// row's highlight is flush with the card's padded edge.
+    static let outlineSpacing = Spacing(indent: Double(Space.l + Space.l), blockGap: Double(Space.s + Space.xs * 2), pagePadding: Double(Space.s))
+
+    /// The text selection: the accent at the strength of SharedUI's selection overlay, as "#RRGGBBAA".
+    static func selection(over accent: RGB) -> String {
+        accent.description + String(format: "%02x", Int((ThemeOverlay.selection.opacity * 255).rounded()))
     }
 }
 
@@ -87,11 +99,16 @@ extension Theme {
                             done: Self.rgb(c.success), danger: Self.rgb(c.danger), warning: Self.rgb(c.warning),
                             info: Self.rgb(c.link), record: Self.rgb(c.accent))
         }
-        let extras: [String: SharedTheme.Extra] = [
+        // Everything but the colors (the outlined cards, the title face) is the Grimoire theme's, so a theme file only recolors.
+        var theme = SharedTheme.grimoire
+        theme.name = name
+        theme.dark = swatch
+        theme.light = swatch
+        theme.extras = [
             "tag": Self.extra(colors.tag), "bullet": Self.extra(colors.bullet),
             "code": Self.extra(colors.code), "codeBackground": Self.extra(colors.codeBackground, isSurface: true),
         ]
-        return SharedTheme(name: name, dark: swatch, light: swatch, extras: extras)
+        return theme
     }
 
     /// A theme file's hex string as a shared extra, keeping its alpha.
@@ -100,7 +117,7 @@ extension Theme {
     }
 
     /// A theme file's hex string as a shared color (alpha is dropped). Invalid hex is magenta, like everywhere else.
-    private static func rgb(_ hex: String) -> RGB {
+    static func rgb(_ hex: String) -> RGB {
         guard let c = HexColor.rgba(hex) else { return RGB(0xFF00FF) }
         func byte(_ v: Double) -> UInt32 { UInt32((v * 255).rounded()) }
         return RGB(byte(c.r) << 16 | byte(c.g) << 8 | byte(c.b))
@@ -132,7 +149,14 @@ extension Theme.Colors {
 
 extension Theme {
     public func bodyFont() -> PlatformFont { font(family: fonts.family, size: fonts.bodySize, weight: .regular, mono: false) }
-    public func titleFont() -> PlatformFont { font(family: fonts.family, size: fonts.titleSize, weight: .bold, mono: false) }
+    /// Titles drawn by AppKit or UIKit: a theme file's own family, else SharedUI's Grimoire title face at its regular slot
+    /// (Plus Jakarta Sans SemiBold, the weight Quiet Studio draws titles in; SharedUI registers it), else the system sans. SwiftUI titles use `.titleFace(size:relativeTo:)`, which reads the same face.
+    public func titleFont() -> PlatformFont {
+        if fonts.family == nil, let face = shared.titleFace, let custom = PlatformFont(name: face.name(bold: false), size: fonts.titleSize) {
+            return custom
+        }
+        return font(family: fonts.family, size: fonts.titleSize, weight: .semibold, mono: false)
+    }
     public func codeFont() -> PlatformFont { font(family: fonts.codeFamily, size: fonts.codeSize, weight: .regular, mono: true) }
 
     private func font(family: String?, size: Double, weight: PlatformFont.Weight, mono: Bool) -> PlatformFont {

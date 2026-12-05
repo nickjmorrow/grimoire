@@ -21,6 +21,11 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
     var isAutocompleteOpen: Bool { autocompletePanel?.superview != nil }
     var autocompleteItems: [AutocompleteItem] { autocompletePanel?.items ?? [] }
     public var onContentSizeChange: (() -> Void)?
+    /// Called when the block being edited or the block under the pointer moves (the host draws `.editHighlight` there).
+    public var onHighlightChange: ((BlockHighlights) -> Void)?
+    public internal(set) var highlights = BlockHighlights()
+    var hoveredRow: Int?
+    var hoverArea: NSTrackingArea?
     public var autofocus = false
     public var intrinsicWidthHint: CGFloat = 600
 
@@ -49,7 +54,8 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         allowsUndo = true
         isEditable = true
         isSelectable = true
-        drawsBackground = true
+        // Transparent: the card shows through, and the host draws the row highlights behind the text.
+        drawsBackground = false
         isVerticallyResizable = false
         isHorizontallyResizable = false
         isAutomaticQuoteSubstitutionEnabled = false
@@ -74,7 +80,6 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
     public func applyTheme(_ newTheme: Theme) {
         theme = newTheme
         base = ParagraphStyler.baseAttributes(theme: newTheme)
-        backgroundColor = newTheme.colors.platformColor(\.background)
         insertionPointColor = newTheme.colors.platformColor(\.accent)
         selectedTextAttributes = [.backgroundColor: newTheme.colors.platformColor(\.selection)]
         textContainerInset = NSSize(width: CGFloat(newTheme.spacing.pagePadding), height: 6)
@@ -91,6 +96,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         textLayoutManager?.invalidateLayout(for: textLayoutManager!.documentRange)
         scheduleDiagramRefresh(after: 0.05)
         needsDisplay = true
+        updateHighlights()
     }
 
     // MARK: content
@@ -127,6 +133,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         }
         updateRevealedRows(force: true)
         invalidateIntrinsicContentSize()
+        updateHighlights()
     }
 
     /// The model assigned ids to new paragraphs: write them onto the paragraphs (no text change, no undo entry).
@@ -230,12 +237,14 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         invalidateIntrinsicContentSize()
         onContentSizeChange?()
         reportCaretContext()
+        updateHighlights()
     }
 
     override public func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting stillSelectingFlag: Bool) {
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
         if !stillSelectingFlag { reportCaretContext() }
         updateRevealedRows()
+        updateHighlights()
     }
 
     private func reportCaretContext() {
@@ -316,6 +325,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         invalidateIntrinsicContentSize()
         onContentSizeChange?()
         needsDisplay = true
+        updateHighlights()
     }
 
     // MARK: autocomplete
@@ -411,6 +421,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
             invalidateIntrinsicContentSize()
             needsDisplay = true
         }
+        updateHighlights()
     }
 
     public func contentHeight(forWidth width: CGFloat) -> CGFloat {
@@ -426,12 +437,12 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
     // MARK: ghost bullet
 
     /// True when the caret rests on the empty line under the last bullet, where typing adds a new bullet.
-    private var caretBelowLastBullet: Bool {
+    var caretBelowLastBullet: Bool {
         guard let storage = textStorage, storage.length > 0, selectedRange().length == 0, selectedRange().location == storage.length else { return false }
         return (storage.string as NSString).character(at: storage.length - 1) == 0x0A
     }
 
-    private func clickIsBelowLastBullet(_ p: NSPoint) -> Bool {
+    func clickIsBelowLastBullet(_ p: NSPoint) -> Bool {
         guard let layout = textLayoutManager, let storage = textStorage, storage.length > 0 else { return false }
         layout.ensureLayout(for: layout.documentRange)
         return p.y > layout.usageBoundsForTextContainer.maxY + textContainerInset.height
@@ -495,7 +506,7 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
         undoManager?.setActionName(actionName)
     }
 
-    private var selection: OutlineSelection { OutlineStorage.selection(for: selectedRange(), in: textStorage!) }
+    var selection: OutlineSelection { OutlineStorage.selection(for: selectedRange(), in: textStorage!) }
 
     override public func doCommand(by selector: Selector) {
         if keyInterceptor == nil || true {
@@ -740,14 +751,14 @@ public final class OutlineTextView: NSTextView, NSTextStorageDelegate {
 
     override public func becomeFirstResponder() -> Bool {
         let became = super.becomeFirstResponder()
-        if became { updateRevealedRows(focused: true) }
+        if became { updateRevealedRows(focused: true); updateHighlights(focused: true) }
         return became
     }
 
     override public func resignFirstResponder() -> Bool {
         flushPendingSave()
         let resigned = super.resignFirstResponder()
-        if resigned { updateRevealedRows(focused: false) }
+        if resigned { updateRevealedRows(focused: false); updateHighlights(focused: false) }
         return resigned
     }
 }

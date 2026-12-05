@@ -101,7 +101,7 @@ import Testing
         #expect(Theme.midnightSunLight.name == "Midnight Sun Light")
         #expect(Theme.midnightSun.appearance == .dark)
         #expect(Theme.midnightSunLight.appearance == .light)
-        #expect(Theme.midnightSun.spacing.indent == 22)
+        #expect(Theme.midnightSun.spacing.indent == 32)
         #expect(Theme.midnightSun.fonts.lineHeightMultiple == 1.35)
     }
 

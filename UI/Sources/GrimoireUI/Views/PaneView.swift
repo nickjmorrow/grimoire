@@ -58,7 +58,6 @@ struct PaneView: View {
         .padding(.horizontal, store.compact ? Space.xs : Space.s).frame(height: store.compact ? Target.minimum : 38)
         // A bar, like the system's own, stops growing past the largest standard text size: its glyphs sit in fixed circles.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .background(ThemeColor.bar.opacity(0.55))
     }
 
     @ViewBuilder private var content: some View {

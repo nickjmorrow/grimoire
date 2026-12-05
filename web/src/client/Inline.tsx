@@ -105,7 +105,7 @@ function drawSpan(span: Span, line: Line, key: string): ReactNode {
     )
   if (span.kind === 'tag')
     return (
-      <PageLink key={key} title={span.name!} className="tag">
+      <PageLink key={key} title={span.name!} className="tag chip">
         #{span.name}
       </PageLink>
     )

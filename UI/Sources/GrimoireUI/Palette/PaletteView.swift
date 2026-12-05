@@ -12,11 +12,11 @@ struct PaletteView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.black.opacity(0.28).ignoresSafeArea()
+            ThemeOverlay.scrim.view.ignoresSafeArea()
                 .onTapGesture { store.paletteVisible = false }
             VStack(spacing: 0) {
-                HStack(spacing: 10) {
-                    Image(systemName: store.paletteMode == .search ? "text.magnifyingglass" : store.paletteMode == .commands ? "command" : "magnifyingglass").foregroundStyle(ThemeColor.faint)
+                HStack(spacing: Space.m) {
+                    Image(systemName: store.paletteMode == .search ? "text.magnifyingglass" : store.paletteMode == .commands ? "command" : "magnifyingglass").foregroundStyle(ThemeColor.dim)
                     TextField(placeholder, text: $query)
                         .textFieldStyle(.plain).appText(.input).foregroundStyle(ThemeColor.text)
                         #if os(iOS)
@@ -25,8 +25,9 @@ struct PaletteView: View {
                         .focused($focused)
                         .onSubmit { run(newPane: false) }
                         .accessibilityIdentifier("palette-field")
+                    if !store.compact { Chip("esc").outlined().accessibilityHidden(true) }
                 }
-                .padding(.horizontal, Space.l).frame(minHeight: 50)
+                .padding(.horizontal, Space.l).frame(minHeight: 52)
                 Divider().overlay(ThemeColor.line)
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -36,18 +37,18 @@ struct PaletteView: View {
                                     .id(item.id)
                                     .onTapGesture { selection = i; run(newPane: NSEventModifierCheck.commandHeld) }
                             }
-                            if items.isEmpty { Text("No matches").foregroundStyle(ThemeColor.dim).padding(20) }
-                        }.padding(6)
+                            if items.isEmpty { Text("No matches").foregroundStyle(ThemeColor.dim).padding(Space.l) }
+                        }.padding(Space.s)
                     }
-                    .frame(height: min(store.compact ? 396 : 380, CGFloat(max(items.count, 1)) * 34 + 12))
+                    .frame(height: min(store.compact ? 396 : 380, CGFloat(max(items.count, 1)) * 36 + Space.s * 2))
                     .onChange(of: selection) { _, new in if items.indices.contains(new) { proxy.scrollTo(items[new].id) } }
                 }
             }
+            .cardSurface(.rows)
+            .compositingGroup()                     // one shadow for the panel, not one under each row's text
+            .shadow(color: ThemeOverlay.shadowColor, radius: 24, y: 12)
             .frame(maxWidth: 580)
             .padding(.horizontal, Space.m)
-            .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(ThemeColor.field))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(ThemeColor.line, lineWidth: 1))
-            .shadow(color: ThemeOverlay.shadowColor, radius: 24, y: 10)
             .padding(.top, store.compact ? 8 : 90)
         }
         .onAppear { query = ""; refresh(); focused = true }
@@ -80,16 +81,26 @@ struct PaletteView: View {
         item.run(store, newPane)
     }
 
+    /// A row: its symbol and title, then what kind of thing it is ("Favorite", "Journal") or its shortcut as a quiet chip; the
+    /// selected row sits on the raised fill and says Return runs it.
     private func row(_ item: PaletteItem, selected: Bool) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: item.symbol).frame(width: 18).foregroundStyle(selected ? ThemeColor.accent : ThemeColor.faint)
-            Text(item.title).lineLimit(1).appText(.item).foregroundStyle(ThemeColor.text)
-            if let s = item.subtitle { Text(s).appText(.note).foregroundStyle(ThemeColor.faint).lineLimit(1) }
-            Spacer(minLength: 8)
-            if !store.compact, let k = item.shortcut { Text(k).appText(.note, design: .rounded).foregroundStyle(ThemeColor.dim) }
+        HStack(spacing: Space.s) {
+            Image(systemName: item.symbol).frame(width: 18).foregroundStyle(selected ? ThemeColor.text : ThemeColor.faint).accessibilityHidden(true)
+            Text(item.title).lineLimit(1).appText(.item, weight: selected ? .semibold : .regular)
+                .foregroundStyle(selected ? ThemeColor.text : ThemeColor.dim)
+            Spacer(minLength: Space.s)
+            if selected, !store.compact {
+                Text("Return ↵").appText(.meta, weight: .semibold, design: .monospaced).foregroundStyle(ThemeColor.accent)
+            } else if let s = item.subtitle, item.kind == .block {
+                Text(s).appText(.note).foregroundStyle(ThemeColor.faint).lineLimit(1)
+            } else if let s = item.subtitle {
+                Chip(s).outlined()
+            } else if !store.compact, let k = item.shortcut {
+                Chip(k).outlined()
+            }
         }
-        .padding(.horizontal, 10).frame(minHeight: 32)
-        .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(selected ? store.selectionFill : .clear))
+        .padding(.horizontal, Space.m).frame(minHeight: 34)
+        .background { if selected { RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(ThemeColor.raised) } }
         .contentShape(Rectangle())
     }
 }

@@ -193,9 +193,12 @@ private func texts(_ text: String, _ style: Style) -> [String] {
         #expect(concealed("![alt](pic.png)").isEmpty)
     }
 
-    @Test func linkTagAndReferenceSyntaxStaysVisible() {
-        #expect(concealed("[[Page]] #[[a b]] #tag ((6721b0c4-1111-4222-8333-944455556666)) > q").isEmpty)
-        #expect(concealed("**[[x]]**") == ["**", "**"])
+    @Test func pageLinkBracketsAndTaskKeywordsAreConcealedTagAndReferenceSyntaxStaysVisible() {
+        #expect(concealed("[[Page]] #[[a b]] #tag ((6721b0c4-1111-4222-8333-944455556666)) > q") == ["[[", "]]"])
+        #expect(concealed("**[[x]]**") == ["**", "[[", "]]", "**"])
+        #expect(concealed("TODO water [[Beds]]") == ["TODO ", "[[", "]]"])
+        #expect(concealed("DONE ship it") == ["DONE "])
+        #expect(concealed("TODOS are not tasks").isEmpty)
         #expect(concealed("```\ncode\n```").isEmpty)
         #expect(concealed("**unclosed").isEmpty)
     }

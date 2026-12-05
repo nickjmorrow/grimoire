@@ -10,6 +10,9 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
     public var onOpenLink: ((LinkTarget, Bool) -> Void)?
     public var autocompleteSource: AutocompleteSource?
     public var onContentSizeChange: (() -> Void)?
+    /// Called when the block being edited moves (the host draws `.editHighlight` there).
+    public var onHighlightChange: ((BlockHighlights) -> Void)?
+    public private(set) var highlights = BlockHighlights()
     public var autofocus = false
 
     private var base: [NSAttributedString.Key: Any]
@@ -64,7 +67,8 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
     public func applyTheme(_ newTheme: Theme) {
         theme = newTheme
         base = ParagraphStyler.baseAttributes(theme: newTheme)
-        backgroundColor = newTheme.colors.platformColor(\.background)
+        // Transparent: the card shows through, and the host draws the edit highlight behind the text.
+        backgroundColor = .clear
         tintColor = newTheme.colors.platformColor(\.accent)
         textContainerInset = UIEdgeInsets(top: 6, left: CGFloat(newTheme.spacing.pagePadding), bottom: 6, right: CGFloat(newTheme.spacing.pagePadding))
         outlineDelegate.metrics = OutlineMetrics(theme: newTheme)
@@ -79,6 +83,7 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
         accessory.apply(theme: newTheme)
         textLayoutManager?.invalidateLayout(for: textLayoutManager!.documentRange)
         setNeedsDisplay()
+        updateHighlights()
     }
 
     // MARK: content
@@ -109,6 +114,7 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
         }
         updateRevealedRows(force: true)
         invalidateIntrinsicContentSize()
+        updateHighlights()
     }
 
     public func patchIDs(_ doc: OutlineDoc) {
@@ -171,11 +177,32 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
         invalidateIntrinsicContentSize()
         onContentSizeChange?()
         updateAutocomplete()
+        updateHighlights()
     }
 
-    public func textViewDidChangeSelection(_: UITextView) { updateAutocomplete(); updateRevealedRows() }
-    public func textViewDidBeginEditing(_: UITextView) { updateRevealedRows() }
-    public func textViewDidEndEditing(_: UITextView) { updateRevealedRows() }
+    public func textViewDidChangeSelection(_: UITextView) { updateAutocomplete(); updateRevealedRows(); updateHighlights() }
+    public func textViewDidBeginEditing(_: UITextView) { updateRevealedRows(); updateHighlights() }
+    public func textViewDidEndEditing(_: UITextView) { updateRevealedRows(); updateHighlights() }
+
+    override public func layoutSubviews() {
+        super.layoutSubviews()
+        updateHighlights()
+    }
+
+    /// Recomputes where the edit highlight goes (the blocks the selection is in, while editing) and tells the host when it moved.
+    func updateHighlights() {
+        guard textStorage.editedMask.isEmpty, let layout = textLayoutManager else { return }
+        let editing = isFirstResponder ? BlockHighlightGeometry.rect(rows: selection.rowRange, storage: textStorage, layout: layout,
+                                                                     origin: CGPoint(x: textContainerInset.left, y: textContainerInset.top),
+                                                                     inset: textContainerInset.left, width: bounds.width, theme: theme) : nil
+        let lastBottom = BlockHighlightGeometry.lastBlockBottom(storage: textStorage, layout: layout,
+                                                                origin: CGPoint(x: textContainerInset.left, y: textContainerInset.top),
+                                                                inset: textContainerInset.left, width: bounds.width, theme: theme)
+        let next = BlockHighlights(editing: editing, roomBelow: lastBottom.map { max(0, bounds.height - $0) } ?? 0)
+        guard next != highlights else { return }
+        highlights = next
+        onHighlightChange?(next)
+    }
 
     /// Reveals the formatting syntax of the bullets the selection is in and conceals it everywhere else.
     /// `force` restyles the revealed rows even if they were already revealed (an edit just concealed them).

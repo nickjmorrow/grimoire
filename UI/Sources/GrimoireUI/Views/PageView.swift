@@ -15,8 +15,8 @@ struct PageView: View {
                 if let page {
                     if page.kind == .journal {
                         Text(page.journalDate.flatMap(JournalDate.init(iso:))?.longTitle ?? page.title)
-                            .font(Font(store.theme.titleFont())).foregroundStyle(ThemeColor.text)
-                            .padding(.horizontal, CGFloat(store.theme.spacing.pagePadding) + 4).padding(.top, 26).padding(.bottom, 6)
+                            .pageTitleFont(store.theme).foregroundStyle(ThemeColor.text)
+                            .padding(.bottom, Space.m)
                     } else {
                         TextField("Untitled", text: $draftTitle, axis: .vertical)
                             .lineLimit(1...4)
@@ -27,20 +27,21 @@ struct PageView: View {
                                 draftTitle = v.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
                                 commitTitle(page); titleFocused = false
                             }
-                            .font(Font(store.theme.titleFont())).foregroundStyle(ThemeColor.text)
-                            .padding(.horizontal, CGFloat(store.theme.spacing.pagePadding) + 4).padding(.top, 26).padding(.bottom, 6)
+                            .pageTitleFont(store.theme).foregroundStyle(ThemeColor.text)
+                            .padding(.bottom, Space.m)
                             .onSubmit { commitTitle(page) }
                             .onChange(of: titleFocused) { _, focused in if !focused { commitTitle(page) } }
                             .onAppear { draftTitle = page.title }
                     }
                     CardsBar(store: store, pageID: pageID)
-                    PageEditor(store: store, pageID: pageID, journal: page.journalDate.flatMap(JournalDate.init(iso:)))
+                    PageEditor(store: store, pageID: pageID, journal: page.journalDate.flatMap(JournalDate.init(iso:)), overhang: Space.xl)
                     ReferencesView(store: store, pageID: pageID)
                 } else {
                     EmptyState("This page no longer exists", systemImage: "doc.questionmark", message: "It was deleted here or on another device.").padding(.top, 40)
                 }
             }
-            .padding(.bottom, 80)
+            .readingCard(compact: store.compact)
+            .readingColumn(compact: store.compact)
         }
         .calmScroll()
         #if os(iOS)

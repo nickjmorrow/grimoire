@@ -54,7 +54,7 @@ export function Journals() {
     <div className="journals">
       <Status loading={q.isPending} error={q.error} />
       {days.map((day) => (
-        <section className="day" key={day.date}>
+        <section className="day card roomy" key={day.date}>
           <h2 className="page-title">
             <TitleLink title={day.title} label={longDate(day.date)} />
           </h2>
@@ -75,7 +75,7 @@ function ReadOnlyBlocks({ blocks }: { blocks: Block[] }) {
     <ul className="outline read-only">
       {blocks.map((b) => (
         <li className="block" key={b.id}>
-          <div className="block-row">
+          <div className="block-row edit-highlight">
             <span className="bullet" />
             <div className="text">
               <BlockText block={b} />
@@ -96,8 +96,8 @@ function References({ refs }: { refs: Reference[] }) {
         {count} linked reference{count === 1 ? '' : 's'}
       </h3>
       {refs.map((r) => (
-        <div className="reference card compact" key={r.page.id}>
-          <TitleLink title={r.page.title} label={r.page.journalDate ? longDate(r.page.journalDate) : undefined} className="reference-source" />
+        <div className="reference card" key={r.page.id}>
+          <TitleLink title={r.page.title} label={r.page.journalDate ? longDate(r.page.journalDate) : undefined} className="reference-source role-footnote" />
           <ReadOnlyBlocks blocks={r.blocks} />
         </div>
       ))}
@@ -111,22 +111,24 @@ export function PageScreen({ title }: { title: string }) {
   const view = q.data
   return (
     <article className="page">
-      <header className="page-header">
-        <h1 className="page-title">{view?.page?.journalDate ? longDate(view.page.journalDate) : (view?.title ?? title)}</h1>
-        {view?.page && (
-          <button
-            type="button"
-            className={`star${view.page.favorite ? ' on' : ''}`}
-            aria-pressed={view.page.favorite}
-            title={view.page.favorite ? 'Remove from favorites' : 'Add to favorites'}
-            onClick={() => void writes.run(() => api.favorite(view.title, !view.page!.favorite))}
-          >
-            {view.page.favorite ? '★' : '☆'}
-          </button>
-        )}
-      </header>
-      <Status loading={q.isPending} error={q.error} />
-      {view && <Outline key={view.title} blocks={view.blocks} target={view.title} emptyHint="Nothing here yet. Click to write." />}
+      <div className="card roomy">
+        <header className="page-header">
+          <h1 className="page-title">{view?.page?.journalDate ? longDate(view.page.journalDate) : (view?.title ?? title)}</h1>
+          {view?.page && (
+            <button
+              type="button"
+              className={`star${view.page.favorite ? ' on' : ''}`}
+              aria-pressed={view.page.favorite}
+              title={view.page.favorite ? 'Remove from favorites' : 'Add to favorites'}
+              onClick={() => void writes.run(() => api.favorite(view.title, !view.page!.favorite))}
+            >
+              {view.page.favorite ? '★' : '☆'}
+            </button>
+          )}
+        </header>
+        <Status loading={q.isPending} error={q.error} />
+        {view && <Outline key={view.title} blocks={view.blocks} target={view.title} emptyHint="Nothing here yet. Click to write." />}
+      </div>
       {view && <References refs={view.backlinks} />}
     </article>
   )

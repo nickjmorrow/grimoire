@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import GrimoireCore
+import SharedUI
 import Testing
 @testable import GrimoireUI
 
@@ -368,7 +369,7 @@ private final class FlakyTransport: SyncTransport, @unchecked Sendable {
 
 #if os(macOS)
 @Suite(.serialized) @MainActor struct PageWidthTests {
-    @Test func pageEditorsSpanTheirContainerWithEqualMargins() async throws {
+    @Test func pageEditorsSitInACentredReadingColumn() async throws {
         let g = try freshGraph()
         let id = Graph.pageID(forTitle: "Wide")
         try g.perform([.createPage(id: id, title: "Wide", kind: .page, journalDate: nil),
@@ -376,19 +377,23 @@ private final class FlakyTransport: SyncTransport, @unchecked Sendable {
         let app = HeadlessApp(graph: g, size: NSSize(width: 1300, height: 800))
         app.store.open(.page(id))
         await app.settle(1.0)
-        let tv = app.textViews()[0]
-        let pane = app.host.bounds.width - 224                       // sidebar
-        #expect(abs(tv.frame.width - pane) < 2, "the editor fills the pane")
-        #expect(abs((tv.textContainer?.size.width ?? 0) - (tv.frame.width - tv.textContainerInset.width * 2)) < 1, "text wraps at the editor's full width")
-        // margins are equal on both sides: the text column is centred in the pane
-        #expect(tv.textContainerInset.width * 2 + (tv.textContainer?.size.width ?? 0) == tv.frame.width || abs(tv.textContainerInset.width * 2 + (tv.textContainer?.size.width ?? 0) - tv.frame.width) < 1)
-        // and it keeps up when the window is resized
+        let sidebar: CGFloat = 224
+        // The column is at most 780 wide; the editor is the card's padded inside of it.
+        let column = 780 - Space.xl * 2
+        func check(_ width: CGFloat) {
+            let tv = app.textViews()[0]
+            let frame = tv.convert(tv.bounds, to: app.host)
+            #expect(abs(frame.width - column) < 2, "the editor fills the card inside the reading column")
+            #expect(abs((tv.textContainer?.size.width ?? 0) - (frame.width - tv.textContainerInset.width * 2)) < 1, "text wraps at the editor's full width")
+            let left = frame.minX - sidebar, right = width - frame.maxX
+            #expect(abs(left - right) < 2, "the column is centred in the pane")
+        }
+        check(1300)
+        // and it stays centred when the window is resized
         app.window.setContentSize(NSSize(width: 1700, height: 800))
         app.host.frame = NSRect(x: 0, y: 0, width: 1700, height: 800)
         await app.settle(0.8)
-        let tv2 = app.textViews()[0]
-        #expect(abs((tv2.textContainer?.size.width ?? 0) - (tv2.frame.width - tv2.textContainerInset.width * 2)) < 1)
-        #expect(tv2.frame.width > 1400)
+        check(1700)
     }
 }
 #endif

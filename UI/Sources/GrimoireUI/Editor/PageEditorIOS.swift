@@ -4,17 +4,14 @@ import SwiftUI
 import UIKit
 
 /// SwiftUI host for one page's text view on iOS. Pages stack inside an outer scroll view, so the view reports its full height.
-public struct PageEditor: UIViewRepresentable {
+struct PageEditorHost: UIViewRepresentable {
     let store: GraphStore
     let pageID: String
     var journal: JournalDate?
     var autofocus = false
+    @Binding var highlights: BlockHighlights
 
-    public init(store: GraphStore, pageID: String, journal: JournalDate? = nil, autofocus: Bool = false) {
-        self.store = store; self.pageID = pageID; self.journal = journal; self.autofocus = autofocus
-    }
-
-    public func makeUIView(context _: Context) -> OutlineTextView {
+    func makeUIView(context _: Context) -> OutlineTextView {
         let view = OutlineTextView(theme: store.theme)
         let model = PageEditorModel(graph: store.graph, pageID: pageID)
         if let journal { let graph = store.graph; model.prepare = { try graph.ensureJournal(journal, author: .me) } }
@@ -31,19 +28,20 @@ public struct PageEditor: UIViewRepresentable {
         let store = store
         view.onOpenLink = { target, newPane in store.openLink(target, newPane: newPane) }
         view.onContentSizeChange = { [weak view] in view?.invalidateIntrinsicContentSize() }
+        view.onHighlightChange = $highlights.deferredSetter()
         return view
     }
 
-    public func updateUIView(_ view: OutlineTextView, context _: Context) {
+    func updateUIView(_ view: OutlineTextView, context _: Context) {
         if view.theme != store.theme { view.applyTheme(store.theme) }
     }
 
-    public func sizeThatFits(_ proposal: ProposedViewSize, uiView: OutlineTextView, context _: Context) -> CGSize? {
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: OutlineTextView, context _: Context) -> CGSize? {
         let w = proposal.width ?? 390
         let width = (w.isFinite && w > 0) ? w : 390
         return CGSize(width: width, height: uiView.contentHeight(forWidth: width))
     }
 
-    public static func dismantleUIView(_ view: OutlineTextView, coordinator _: ()) { view.flushPendingSave() }
+    static func dismantleUIView(_ view: OutlineTextView, coordinator _: ()) { view.flushPendingSave() }
 }
 #endif

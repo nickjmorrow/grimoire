@@ -1,4 +1,5 @@
 import Foundation
+import SharedUI
 #if canImport(AppKit)
 import AppKit
 #else
@@ -20,6 +21,12 @@ public struct OutlineMetrics {
     public var success: PlatformColor = .green
     public var danger: PlatformColor = .red
     public var textFaint: PlatformColor = .gray
+    /// The rail to the left of a block's children, and the check drawn on a done task's fill.
+    public var line: PlatformColor = .gray
+    public var textDim: PlatformColor = .gray
+    public var checkInk: PlatformColor = .black
+    /// The space below each block (the paragraph spacing), which a rail bridges to reach the block above.
+    public var blockGap: CGFloat = 0
     public var fontSize: CGFloat = 15
     public var lineHeightMultiple: CGFloat = 1.35
     public var linePadding: CGFloat = 5          // NSTextContainer.lineFragmentPadding
@@ -32,6 +39,10 @@ public struct OutlineMetrics {
         success = theme.colors.platformColor(\.success)
         danger = theme.colors.platformColor(\.danger)
         textFaint = theme.colors.platformColor(\.textFaint)
+        textDim = theme.colors.platformColor(\.textDim)
+        line = theme.colors.platformColor(\.border)
+        checkInk = theme.colors.platformColor(\.background)
+        blockGap = CGFloat(theme.spacing.blockGap)
         fontSize = CGFloat(theme.fonts.bodySize)
         lineHeightMultiple = CGFloat(theme.fonts.lineHeightMultiple)
     }
@@ -50,10 +61,18 @@ final class OutlineLayoutFragment: NSTextLayoutFragment {
     /// Drawing is relative to where the text starts, so the gutter lies at negative x; widen the surface to include it.
     override var renderingSurfaceBounds: CGRect {
         let left = metrics.gutter + metrics.linePadding + 6
-        return super.renderingSurfaceBounds.union(CGRect(x: -left, y: 0, width: left, height: layoutFragmentFrame.height))
+        let gutter = CGRect(x: -left, y: 0, width: left, height: layoutFragmentFrame.height)
+        // Inline chips reach a little past their text.
+        let text = super.renderingSurfaceBounds.insetBy(dx: -InlineChip.padding, dy: -2)
+        guard depth > 0 else { return text.union(gutter) }
+        // The rails of a child reach up through the gap above it, and lie left of where its text starts.
+        let railsWidth = CGFloat(depth) * metrics.indent + left
+        let rails = CGRect(x: -railsWidth, y: -metrics.blockGap, width: railsWidth, height: layoutFragmentFrame.height + metrics.blockGap)
+        return text.union(gutter).union(rails)
     }
 
     override func draw(at point: CGPoint, in context: CGContext) {
+        InlineChips.draw(self, at: point, padding: metrics.linePadding, in: context)
         super.draw(at: point, in: context)
         drawDiagram(at: point, in: context)
         guard let line = textLineFragments.first else { return }
@@ -65,14 +84,15 @@ final class OutlineLayoutFragment: NSTextLayoutFragment {
         let r = metrics.bulletRadius
         context.saveGState()
         defer { context.restoreGState() }
+        drawRails(bulletX: cx, at: point, in: context)
         if let task {
-            let side: CGFloat = 13
+            let side: CGFloat = 14
             let box = CGRect(x: cx - side / 2, y: cy - side / 2, width: side, height: side)
-            let path = CGPath(roundedRect: box, cornerWidth: 3.5, cornerHeight: 3.5, transform: nil)
+            let path = CGPath(roundedRect: box, cornerWidth: 4, cornerHeight: 4, transform: nil)
             switch task {
             case .done:
                 context.setFillColor(metrics.success.cgColor); context.addPath(path); context.fillPath()
-                context.setStrokeColor(PlatformColor.black.withAlphaComponent(0.75).cgColor)
+                context.setStrokeColor(metrics.checkInk.cgColor)
                 context.setLineWidth(1.8); context.setLineCap(.round); context.setLineJoin(.round)
                 context.move(to: CGPoint(x: box.minX + 3, y: box.midY)); context.addLine(to: CGPoint(x: box.minX + 5.5, y: box.midY + 2.6))
                 context.addLine(to: CGPoint(x: box.maxX - 3, y: box.midY - 2.6)); context.strokePath()
@@ -81,7 +101,7 @@ final class OutlineLayoutFragment: NSTextLayoutFragment {
                 context.setFillColor(metrics.accent.cgColor)
                 context.fill(CGRect(x: box.minX + 3.5, y: box.minY + 3.5, width: side / 2 - 0.5, height: side - 7))
             case .todo:
-                context.setStrokeColor(metrics.accent.cgColor); context.setLineWidth(1.6); context.addPath(path); context.strokePath()
+                context.setStrokeColor(metrics.textDim.cgColor); context.setLineWidth(1.5); context.addPath(path); context.strokePath()
             }
             return
         }
@@ -96,6 +116,20 @@ final class OutlineLayoutFragment: NSTextLayoutFragment {
 }
 
 extension OutlineLayoutFragment {
+    /// A 1 pt rail in the line color under each ancestor's bullet, from the middle of the gap above this block to the
+    /// bottom of this block's text, so a parent's children read as one group. Consecutive children's rails join up.
+    private func drawRails(bulletX: CGFloat, at point: CGPoint, in context: CGContext) {
+        guard depth > 0 else { return }
+        // Half way through the gap: clear of the parent's highlight, which pads its text by `Space.xs`.
+        let top = point.y - metrics.blockGap / 2
+        let bottom = point.y + max(layoutFragmentFrame.height - metrics.blockGap, textLineFragments.last?.typographicBounds.maxY ?? 0)
+        context.setFillColor(metrics.line.cgColor)
+        for level in 0..<depth {
+            let x = bulletX - CGFloat(depth - level) * metrics.indent
+            context.fill(CGRect(x: x.rounded(.down), y: top, width: 1, height: bottom - top))
+        }
+    }
+
     static let maxDiagramWidth: CGFloat = 680
 
     /// Size a diagram image is drawn at (shrunk to fit, never enlarged).
@@ -154,5 +188,75 @@ public final class OutlineTextDelegate: NSObject, NSTextContentStorageDelegate, 
             f.task = text.hasPrefix("TODO ") ? .todo : text.hasPrefix("DOING ") ? .doing : text.hasPrefix("DONE ") ? .done : nil
         }
         return f
+    }
+}
+
+/// Where the editor's row highlights go, in the text view's own (top-left origin) coordinates: the block being edited, and the
+/// block under the pointer (Mac). The SwiftUI host draws them behind the transparent text view with SharedUI's `.editHighlight`.
+public struct BlockHighlights: Equatable, Sendable {
+    public var editing: CGRect?
+    public var hovered: CGRect?
+    /// How far the editor reaches below the last block's highlight (the empty line under it, where a click adds a bullet, and the
+    /// Mac's click strip). The host lets that much hang into the card's padding, so the card ends `Space.xl` under the last row.
+    public var roomBelow: CGFloat = 0
+    public init(editing: CGRect? = nil, hovered: CGRect? = nil, roomBelow: CGFloat = 0) {
+        self.editing = editing; self.hovered = hovered; self.roomBelow = roomBelow
+    }
+}
+
+enum BlockHighlightGeometry {
+    /// The highlight around rows `rows`: their text padded by `Space.xs` above and below, from `Space.s` left of the shallowest
+    /// row's bullet column to `Space.s` past the text column's right edge. nil for a row that isn't laid out (hidden, or the
+    /// empty line under the last bullet).
+    static func rect(rows: ClosedRange<Int>, storage: NSTextStorage, layout: NSTextLayoutManager, origin: CGPoint, inset: CGFloat,
+                     width: CGFloat, theme: Theme) -> CGRect? {
+        guard let content = layout.textContentManager else { return nil }
+        let ranges = OutlineStorage.rowRanges(in: storage)
+        var top = CGFloat.infinity, bottom = -CGFloat.infinity, depth = Int.max
+        for row in rows where ranges.indices.contains(row) && ranges[row].length > 0 {
+            let range = ranges[row]
+            if storage.attribute(OutlineAttr.hidden, at: range.location, effectiveRange: nil) != nil { continue }
+            guard let loc = content.location(content.documentRange.location, offsetBy: range.location),
+                  let found = layout.textLayoutFragment(for: loc) else { continue }
+            // A restyle may have dropped the layout (a fragment's frame is zero until laid out again); lay out up to this block.
+            if let upTo = NSTextRange(location: content.documentRange.location, end: found.rangeInElement.endLocation) {
+                layout.ensureLayout(for: upTo)
+            }
+            let fragment = layout.textLayoutFragment(for: loc) ?? found
+            let frame = fragment.layoutFragmentFrame
+            // The line height multiple adds its room above the glyphs: move the box down by half of it so the text sits centred.
+            let line = fragment.textLineFragments.first?.typographicBounds.height ?? 0
+            let shift = max(0, line - naturalLineHeight(theme)) / 2
+            // The last block also holds the empty line under it (TextKit's line for the final newline): leave that out. Otherwise
+            // the frame less the gap below it, which takes in a diagram drawn under the text.
+            let tail = fragment.textLineFragments.count > 1 && fragment.textLineFragments.last?.characterRange.length == 0
+            let lastLine = (tail ? fragment.textLineFragments.dropLast().last : fragment.textLineFragments.last)?.typographicBounds.maxY ?? 0
+            let textBottom = tail ? lastLine : max(frame.height - CGFloat(theme.spacing.blockGap), lastLine)
+            top = min(top, frame.minY + shift)
+            bottom = max(bottom, frame.minY + textBottom + shift)
+            depth = min(depth, storage.attribute(OutlineAttr.depth, at: range.location, effectiveRange: nil) as? Int ?? 0)
+        }
+        guard top < bottom, top.isFinite else { return nil }
+        let x = inset + CGFloat(depth) * CGFloat(theme.spacing.indent) - Space.s
+        return CGRect(x: x, y: origin.y + top - Space.xs, width: max(0, width - inset + Space.s - x), height: bottom - top + Space.xs * 2)
+    }
+}
+
+extension BlockHighlightGeometry {
+    static func naturalLineHeight(_ theme: Theme) -> CGFloat {
+        let font = theme.bodyFont()
+        return font.ascender - font.descender + font.leading
+    }
+
+    /// The bottom of the last laid-out block's highlight, looking back past hidden rows (at most a page's worth).
+    static func lastBlockBottom(storage: NSTextStorage, layout: NSTextLayoutManager, origin: CGPoint, inset: CGFloat, width: CGFloat,
+                                theme: Theme) -> CGFloat? {
+        let count = OutlineStorage.rowRanges(in: storage).count
+        for row in stride(from: count - 1, through: max(0, count - 200), by: -1) {
+            if let r = rect(rows: row...row, storage: storage, layout: layout, origin: origin, inset: inset, width: width, theme: theme) {
+                return r.maxY
+            }
+        }
+        return nil
     }
 }

@@ -20,7 +20,7 @@ struct JournalsView: View {
         let today = store.today
         let (later, earlier) = Self.split(days, around: today)
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
+            LazyVStack(alignment: .leading, spacing: Space.xl) {
                 ForEach(later, id: \.page.id) { day($0.date, pageID: $0.page.id, focus: false) }
                 day(today, pageID: today.pageID, focus: true)
                 ForEach(earlier, id: \.page.id) { day($0.date, pageID: $0.page.id, focus: false) }
@@ -28,7 +28,7 @@ struct JournalsView: View {
                     Color.clear.frame(height: 40).onAppear { limit += 14 }
                 }
             }
-            .padding(.bottom, 80)
+            .readingColumn(compact: store.compact)
         }
         .calmScroll()
         #if os(iOS)
@@ -52,19 +52,22 @@ struct JournalsView: View {
         }
     }
 
+    /// A day is a card: its title over its blocks.
     private func dayContent(_ date: JournalDate, pageID: String, focus: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.m) {
             Button { try? store.graph.ensureJournal(date, author: .me); store.databaseChanged(); store.open(.page(pageID)) } label: {
-                Text(date.longTitle).font(Font(store.theme.titleFont())).foregroundStyle(focus ? ThemeColor.text : ThemeColor.dim)
+                Text(date.longTitle).pageTitleFont(store.theme).foregroundStyle(ThemeColor.text)
+                    .multilineTextAlignment(.leading)
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, CGFloat(store.theme.spacing.pagePadding) + 4).padding(.top, 26).padding(.bottom, 6)
             if focus || editing.contains(pageID) {
-                PageEditor(store: store, pageID: pageID, journal: date, autofocus: (focus && !UserDefaults.standard.bool(forKey: "perf.noAutofocus")) || editing.contains(pageID)).id(pageID)
+                PageEditor(store: store, pageID: pageID, journal: date, autofocus: (focus && !UserDefaults.standard.bool(forKey: "perf.noAutofocus")) || editing.contains(pageID),
+                           overhang: Space.xl * 2).id(pageID)
             } else {
                 JournalDayText(store: store, pageID: pageID) { editing.insert(pageID) }
             }
         }
+        .readingCard(compact: store.compact)
     }
 
     private func load() {
@@ -80,26 +83,46 @@ struct JournalsView: View {
     }
 }
 
-/// A day's blocks as read-only text with bullets and indentation. Tapping it turns the day into an editor.
+/// A day's blocks as read-only text with bullets and indentation, laid out like the editor (so a day doesn't move when it turns
+/// into one): rows `blockGap` apart, children `indent` in with a rail under their parent's bullet. On the Mac the row under the
+/// pointer takes the hover highlight. Tapping it turns the day into an editor.
 struct JournalDayText: View {
     let store: GraphStore
     let pageID: String
     let edit: () -> Void
     @State private var rows: [(row: OutlineRow, hidden: Bool)] = []
+    @State private var hovered: Int?
+
+    /// The editor's bullet column (`OutlineMetrics.gutter`).
+    private static let gutter: CGFloat = 20
+    /// A row's padding above and below its text: the highlight's `Space.xs`, and `Space.xxs` more for the editor's taller lines
+    /// (its line height multiple), so the rows sit where the editor's do.
+    private static let rowPadding = Space.xs + Space.xxs
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, item in
+        let spacing = store.theme.spacing
+        let gap = CGFloat(spacing.blockGap) - Space.xs * 2 - Space.xxs * 2
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { i, item in
                 if !item.hidden {
-                    HStack(alignment: .firstTextBaseline, spacing: 9) {
-                        Circle().fill(ThemeExtra.bullet).frame(width: 5, height: 5).offset(y: -2)
+                    let depth = item.row.depth
+                    HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
+                        BlockMarker(text: item.row.text)
+                            .frame(width: Self.gutter)
                         RenderedBlockText(text: item.row.text, store: store, selectable: false)
                     }
-                    .padding(.leading, CGFloat(item.row.depth) * CGFloat(store.theme.spacing.indent))
+                    .padding(.vertical, Self.rowPadding).padding(.horizontal, Space.s)
+                    .editHighlight(isEditing: false, isHovered: hovered == i)
+                    .onHover { inside in
+                        if inside { hovered = i } else if hovered == i { hovered = nil }
+                    }
+                    .padding(.leading, CGFloat(depth) * CGFloat(spacing.indent))
+                    .padding(.vertical, gap / 2)
+                    .background(alignment: .topLeading) { rails(depth: depth, indent: CGFloat(spacing.indent), gap: gap) }
                 }
             }
         }
-        .padding(.horizontal, CGFloat(store.theme.spacing.pagePadding) + 4).padding(.vertical, 6)
+        .padding(.vertical, CGFloat(6) - Self.rowPadding - gap / 2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture(perform: edit)
@@ -108,5 +131,33 @@ struct JournalDayText: View {
             let hidden = doc.hiddenFlags()
             rows = doc.rows.enumerated().map { ($0.element, hidden.indices.contains($0.offset) ? hidden[$0.offset] : false) }
         }
+    }
+
+    /// The rails under each ancestor's bullet, from just under the row above to the bottom of this row's text.
+    private func rails(depth: Int, indent: CGFloat, gap: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(0..<depth, id: \.self) { level in
+                Rectangle().fill(ThemeColor.line).frame(width: 1)
+                    .padding(.bottom, gap / 2 + Self.rowPadding)
+                    .offset(x: CGFloat(level) * indent + Space.s + Self.gutter / 2)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// The reading column of the journal and page screens: at most 780 pt wide, centred, with the screen's gutters around it.
+    func readingColumn(compact: Bool) -> some View {
+        frame(maxWidth: 780, alignment: .leading)
+            .padding(.horizontal, compact ? Space.l : Space.xl)
+            .padding(.vertical, compact ? Space.l : Space.xxl)
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, Space.xxl)
+    }
+
+    /// A journal day or a page body: a roomy card on a wide screen, a regular one on the phone.
+    @ViewBuilder func readingCard(compact: Bool) -> some View {
+        if compact { cardSurface(.regular) } else { cardSurface(.roomy) }
     }
 }

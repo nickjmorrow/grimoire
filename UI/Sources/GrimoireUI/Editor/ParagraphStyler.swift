@@ -8,7 +8,8 @@ import UIKit
 /// Applies the theme and live Markdown styling to one block paragraph. Only visual attributes are touched,
 /// never the block identity attributes.
 public enum ParagraphStyler {
-    static let visualKeys: [NSAttributedString.Key] = [.font, .foregroundColor, .backgroundColor, .strikethroughStyle, .underlineStyle, .underlineColor, .kern]
+    static let visualKeys: [NSAttributedString.Key] = [.font, .foregroundColor, .backgroundColor, .strikethroughStyle, .underlineStyle, .underlineColor, .kern,
+                                                       InlineChips.key]
 
     public static func baseAttributes(theme: Theme) -> [NSAttributedString.Key: Any] {
         let style = NSMutableParagraphStyle()
@@ -51,7 +52,10 @@ public enum ParagraphStyler {
             let font = currentFont(storage, at: r.location, theme)
             storage.addAttributes([.font: PlatformFont(descriptor: font.fontDescriptor, size: concealedFontSize) ?? font,
                                    .foregroundColor: PlatformColor.clear], range: r)
+            storage.removeAttribute(.kern, range: r)
         }
+        // After concealing: a chip kerns the hidden bracket before it.
+        InlineChips.apply(spans: spans, textRange: textRange, storage: storage, theme: theme)
     }
 
     /// Restyles whole rows (by index), concealing formatting syntax in all of them or revealing it.

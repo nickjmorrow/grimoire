@@ -1,57 +1,59 @@
-/* SharedUI 0.5.12, Grimoire theme. Copied by scripts/sync-shared-ui.ts from docs/reference/grimoire.html; do not edit. */
+/* SharedUI 0.5.19, Grimoire theme. Copied by scripts/sync-shared-ui.ts from docs/reference/grimoire.html; do not edit. */
+@font-face { font-family: 'PlusJakartaSans-SemiBold'; font-weight: 100 650; src: url('./fonts/PlusJakartaSans-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'PlusJakartaSans-SemiBold'; font-weight: 651 900; src: url('./fonts/PlusJakartaSans-Bold.woff2') format('woff2'); }
 :root {
-  --font-title: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  --font-title: 'PlusJakartaSans-SemiBold', 'HelveticaNeue-Medium', -apple-system, 'SF Pro Text', system-ui, sans-serif;
   --font-figure: -apple-system, 'SF Pro Text', system-ui, sans-serif;
   color-scheme: dark;
-  --color-background: #0B1120;
-  --color-bar: #0F172A;
-  --color-card: #131D33;
-  --color-field: #18233D;
-  --color-raised: #22304F;
-  --color-line: #22304F;
-  --color-text: #E3E8F2;
-  --color-dim: #9AA8C2;
-  --color-faint: #6B7A96;
-  --color-accent: #FFCC33;
-  --color-accent-bright: #FFD95C;
-  --color-on-accent: #0B1120;
-  --color-done: #7EE0A1;
-  --color-danger: #FF6B6B;
-  --color-warning: #FFCC33;
-  --color-info: #6EA8FF;
-  --color-record: #FFD95C;
-  --extra-code: #FFA657;
-  --extra-code-background: #131D33;
-  --extra-tag: #C792EA;
-  --card-border: none;
-  --card-shadow: none;
-  --band: color-mix(in srgb, #22304F 45%, transparent);
+  --color-background: #0E1014;
+  --color-bar: #13161C;
+  --color-card: #171B22;
+  --color-field: #1F242E;
+  --color-raised: #242A35;
+  --color-line: #262C38;
+  --color-text: #EDF0F5;
+  --color-dim: #96A0B2;
+  --color-faint: #677185;
+  --color-accent: #5FA8FF;
+  --color-accent-bright: #82BCFF;
+  --color-on-accent: #0E1014;
+  --color-done: #64D99B;
+  --color-danger: #F27272;
+  --color-warning: #F2C15A;
+  --color-info: #5FA8FF;
+  --color-record: #F2C15A;
+  --extra-code: #F09C67;
+  --extra-code-background: #1C212B;
+  --extra-tag: #B794F4;
+  --card-border: inset 0 0 0 1px var(--color-line);
+  --card-shadow: 0 1px 2px color-mix(in srgb, #EDF0F5 4%, transparent);
+  --band: color-mix(in srgb, #262C38 45%, transparent);
 }
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
-    --color-background: #F3F5F9;
-    --color-bar: #FFFFFF;
+    --color-background: #F4F5F7;
+    --color-bar: #ECEDF0;
     --color-card: #FFFFFF;
-    --color-field: #E6EAF2;
-    --color-raised: #E6EAF2;
-    --color-line: #D3D9E6;
-    --color-text: #131B2E;
-    --color-dim: #4A5670;
-    --color-faint: #6B7A96;
-    --color-accent: #8A5D00;
-    --color-accent-bright: #A06C00;
+    --color-field: #E6E8ED;
+    --color-raised: #DFE2E8;
+    --color-line: #D8DCE3;
+    --color-text: #11151C;
+    --color-dim: #4C5566;
+    --color-faint: #757F91;
+    --color-accent: #185ADB;
+    --color-accent-bright: #2468EC;
     --color-on-accent: #FFFFFF;
-    --color-done: #1D7A45;
-    --color-danger: #C23030;
-    --color-warning: #8A5D00;
-    --color-info: #1F5FC4;
-    --color-record: #8A5D00;
-    --extra-code: #A24A00;
-    --extra-code-background: #E9EDF5;
-    --extra-tag: #7A3FC4;
-    --card-border: none;
-    --card-shadow: none;
-    --band: color-mix(in srgb, #D3D9E6 45%, transparent);
+    --color-done: #187544;
+    --color-danger: #C42B2B;
+    --color-warning: #946200;
+    --color-info: #185ADB;
+    --color-record: #946200;
+    --extra-code: #A64714;
+    --extra-code-background: #ECEEF2;
+    --extra-tag: #6E3BB8;
+    --card-border: inset 0 0 0 1px var(--color-line);
+    --card-shadow: 0 1px 2px color-mix(in srgb, #11151C 4%, transparent);
+    --band: color-mix(in srgb, #D8DCE3 45%, transparent);
   }
 }

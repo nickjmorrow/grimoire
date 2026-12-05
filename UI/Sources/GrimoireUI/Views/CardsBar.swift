@@ -33,7 +33,7 @@ struct CardsBar: View {
             }
             if showGroups { picker(counts) }
             }
-            .padding(.horizontal, CGFloat(store.theme.spacing.pagePadding) + 4).padding(.bottom, Space.s)
+            .padding(.bottom, Space.s)
         }
     }
 
@@ -50,11 +50,9 @@ struct CardsBar: View {
                 Divider().overlay(ThemeColor.line).padding(.vertical, Space.xs)
                 ForEach(groups) { g in row(Self.cleaned(g.title), g.counts, depth: g.depth, bold: false) { review(g.blockID) } }
             }
-            .padding(Space.s)
         }
-        .frame(maxWidth: 420, maxHeight: 360)
-        .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(ThemeColor.field))
-        .overlay(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).stroke(ThemeColor.line))
+        .frame(maxWidth: 420 - Space.s * 2, maxHeight: 360 - Space.s * 2)
+        .insetSurface(compact: true)
     }
 
     private func row(_ title: String, _ c: CardCounts, depth: Int, bold: Bool, action: @escaping () -> Void) -> some View {
