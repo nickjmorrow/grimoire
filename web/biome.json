@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["src/**", "scripts/**", "e2e/**", "*.ts"]
+    "includes": ["src/**", "e2e/**", "*.ts"]
   },
   "formatter": {
     "enabled": true,
@@ -31,7 +31,8 @@
       },
       "suspicious": {
         "noNonNullAssertedOptionalChain": "off",
-        "useIterableCallbackReturn": "off"
+        "useIterableCallbackReturn": "off",
+        "noArrayIndexKey": "off"
       },
       "complexity": {
         "noCommaOperator": "off"

@@ -26,6 +26,13 @@ jobs:
           restore-keys: spm-${{ runner.os }}-
       - run: brew install swiftformat swiftlint
       - run: swift --version
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: pnpm --dir web install --frozen-lockfile && pnpm --dir web exec playwright install chromium
       - run: scripts/check
 
   performance:

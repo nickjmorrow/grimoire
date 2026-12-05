@@ -67,7 +67,7 @@ Standard inline Markdown inside `text` spans (bold, italic, code, links, heading
 | `POST /api/favorite` `{title, on}` | Favorite |
 | `POST /api/auth/login/options`, `/verify`, `POST /api/auth/logout`, `GET /api/auth/session` | Passkey login |
 
-Writes answer with the fresh page so the client redraws from the truth.
+Writes go through one queue in the client; when it empties, everything on screen is refetched, so the page is redrawn from the truth.
 
 ### Login and exposure
 

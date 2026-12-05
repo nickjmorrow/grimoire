@@ -19,8 +19,7 @@ export const SESSION_IDLE_MS = 30 * 60_000
 const CHALLENGE_MS = 5 * 60_000
 const LOGIN_TRIES_PER_MINUTE = 10
 
-type Transport = NonNullable<AuthenticationResponseJSON['response']['authenticatorAttachment']> | string
-type Stored = { id: string; publicKey: string; counter: number; transports?: Transport[]; name: string; createdAt: number }
+type Stored = { id: string; publicKey: string; counter: number; transports?: string[]; name: string; createdAt: number }
 
 export class Sessions {
   private live = new Map<string, { started: number; seen: number }>()

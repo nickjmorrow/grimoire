@@ -18,7 +18,7 @@ Grimoire is a personal, single-user knowledge app for macOS and iOS that replace
 
 ### Non-goals
 
-- Sharing, publishing, collaboration, multiple users, a web app.
+- Sharing, publishing, collaboration, multiple users, a web app. (Reversed in part on 2026-12-05: a small browser view of the hub's graph, see `2026-12-05-web-view-design.md`.)
 - Logseq feature parity: no whiteboards, PDF annotation, plugins, Org mode, query DSL, or document-mode pages.
 - An in-app AI assistant.
 - Android, Windows, Linux clients.

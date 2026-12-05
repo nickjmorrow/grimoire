@@ -38,7 +38,12 @@ describe('sessions', () => {
 })
 
 describe('config', () => {
-  const env = { GRIMOIRE_GRAPH: '/g', GRIMOIRE_WEB_RP_ID: 'notes.test', GRIMOIRE_WEB_ORIGIN: 'https://notes.test:8443', GRIMOIRE_WEB_ENROLL_ORIGIN: 'https://notes.test:9000' }
+  const env = {
+    GRIMOIRE_GRAPH: '/g',
+    GRIMOIRE_WEB_RP_ID: 'notes.test',
+    GRIMOIRE_WEB_ORIGIN: 'https://notes.test:8443',
+    GRIMOIRE_WEB_ENROLL_ORIGIN: 'https://notes.test:9000',
+  }
   it('reads the environment', () => {
     expect(serverConfig(env)).toMatchObject({ port: 8795, enrollPort: 8796, graph: '/g', origin: 'https://notes.test:8443' })
   })

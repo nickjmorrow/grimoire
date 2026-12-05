@@ -32,4 +32,11 @@ step "MCP server tests (against this checkout's release grim)"
 swift build -c release --product grim --package-path CLI
 GRIM_BIN="$PWD/CLI/.build/release/grim" python3 -m unittest discover -s mcp
 
+if command -v pnpm >/dev/null 2>&1; then
+    step "Web view (web/scripts/check)"
+    (cd web && pnpm install --frozen-lockfile >/dev/null && scripts/check)
+else
+    printf '\n==> Web view skipped: pnpm is not installed\n'
+fi
+
 printf '\nAll checks passed.\n'

@@ -1,0 +1,27 @@
+#!/bin/sh
+# Everything a change to the web view must pass: format, lint, types, unit tests, then the browser checks
+# against a fresh build. Server tests and browser checks run this checkout's release grim on a throwaway graph,
+# so build it first: swift build -c release --product grim --package-path ../CLI
+# Usage: scripts/check          (about 40 seconds)
+#        scripts/check --fast   (format, lint and types only)
+set -e
+cd "$(dirname "$0")/.."
+
+step() { printf '\n==> %s\n' "$1"; }
+
+step "Format and lint (Biome; 'pnpm fix' fixes what it safely can)"
+pnpm exec biome check .
+
+step "Types"
+pnpm exec tsc --noEmit
+
+[ "$1" = "--fast" ] && { printf '\nFormat, lint and types passed.\n'; exit 0; }
+
+step "Unit and integration tests"
+pnpm exec vitest run
+
+step "Browser checks (Playwright, against a fresh build)"
+pnpm exec vite build --logLevel warn
+pnpm exec playwright test
+
+printf '\nAll web checks passed.\n'

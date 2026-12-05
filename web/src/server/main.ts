@@ -31,6 +31,4 @@ const app = createApp({
 const enroll = createEnrollApp({ passkeys, clientDir, origin: cfg.enrollOrigin })
 
 serve({ fetch: app.fetch, hostname: '127.0.0.1', port: cfg.port }, (info) => console.log(`grimoire-web listening on http://127.0.0.1:${info.port}`))
-serve({ fetch: enroll.fetch, hostname: '127.0.0.1', port: cfg.enrollPort }, (info) =>
-  console.log(`grimoire-web enrollment on http://127.0.0.1:${info.port}`),
-)
+serve({ fetch: enroll.fetch, hostname: '127.0.0.1', port: cfg.enrollPort }, (info) => console.log(`grimoire-web enrollment on http://127.0.0.1:${info.port}`))
