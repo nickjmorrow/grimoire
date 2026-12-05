@@ -18,8 +18,8 @@ async function addAuthenticator(page: Page) {
   })
 }
 
-const blocks = (page: Page) => page.locator('.content .outline:not(.read-only) > .block[data-block] > .row .text')
-const allBlocks = (page: Page) => page.locator('.content .outline:not(.read-only) .block[data-block] > .row .text')
+const blocks = (page: Page) => page.locator('.content .outline:not(.read-only) > .block[data-block] > .block-row .text')
+const allBlocks = (page: Page) => page.locator('.content .outline:not(.read-only) .block[data-block] > .block-row .text')
 const saved = (page: Page) => expect(page.locator('.save-badge')).toHaveCount(0)
 
 test.describe.configure({ mode: 'serial' })

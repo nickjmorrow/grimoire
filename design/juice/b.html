@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en" data-direction="quiet-paper" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grimoire — Mac App Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Grimoire SharedUI Color Roles (Light default - Quiet Paper) */
+    --color-background: #F3F5F9;
+    --color-bar: #FFFFFF;
+    --color-card: #FFFFFF;
+    --color-field: #E6EAF2;
+    --color-raised: #E6EAF2;
+    --color-line: #D3D9E6;
+    --color-text: #131B2E;
+    --color-dim: #4A5670;
+    --color-faint: #6B7A96;
+    --color-accent: #007AFF;
+    --color-accent-bright: #3395FF;
+    --color-on-accent: #FFFFFF;
+    --color-done: #1D7A45;
+    --color-danger: #C23030;
+    --color-warning: #8A5D00;
+    --color-info: #1F5FC4;
+    --color-record: #007AFF;
+    --color-code: #A24A00;
+    --color-code-background: #E9EDF5;
+    --color-tag: #7A3FC4;
+
+    /* SharedUI Spacing Scale */
+    --space-xxs: 2px;
+    --space-xs: 4px;
+    --space-s: 8px;
+    --space-m: 12px;
+    --space-l: 16px;
+    --space-xl: 24px;
+    --space-xxl: 32px;
+
+    /* SharedUI Radii */
+    --radius-xxs: 2px;
+    --radius-xs: 4px;
+    --radius-small: 6px;
+    --radius-control: 10px;
+    --radius-card: 12px;
+    --radius-sheet: 20px;
+
+    /* Typography */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-mono: 'Roboto Mono', ui-monospace, monospace;
+    --font-note: var(--font-sans);
+    --font-title: var(--font-sans);
+
+    /* Motion */
+    --motion-press: 150ms cubic-bezier(0.2, 0, 0, 1);
+    --motion-standard: 280ms cubic-bezier(0.2, 0, 0, 1);
+    --motion-settle: 400ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Direction 1: Quiet Paper (Dark) */
+  [data-direction="quiet-paper"][data-theme="dark"] {
+    --color-background: #0E1117;
+    --color-bar: #141923;
+    --color-card: #161C28;
+    --color-field: #1E2636;
+    --color-raised: #263044;
+    --color-line: #263044;
+    --color-text: #E6EAF2;
+    --color-dim: #9AA6BC;
+    --color-faint: #6B7A96;
+    --color-accent: #4DA3FF;
+    --color-accent-bright: #7AB8FF;
+    --color-on-accent: #0E1117;
+    --color-done: #4CD97B;
+    --color-danger: #FF6B6B;
+    --color-warning: #FFD166;
+    --color-info: #6EA8FF;
+    --color-record: #4DA3FF;
+    --color-code: #FFA657;
+    --color-code-background: #1E2636;
+    --color-tag: #C792EA;
+  }
+
+  /* Direction 2: Midnight Ink (Light) */
+  [data-direction="midnight-ink"][data-theme="light"] {
+    --color-background: #F3F5F9;
+    --color-bar: #FFFFFF;
+    --color-card: #FFFFFF;
+    --color-field: #E6EAF2;
+    --color-raised: #E6EAF2;
+    --color-line: #D3D9E6;
+    --color-text: #131B2E;
+    --color-dim: #4A5670;
+    --color-faint: #6B7A96;
+    --color-accent: #8A5D00;
+    --color-accent-bright: #A06C00;
+    --color-on-accent: #FFFFFF;
+    --color-done: #1D7A45;
+    --color-danger: #C23030;
+    --color-warning: #8A5D00;
+    --color-info: #1F5FC4;
+    --color-record: #8A5D00;
+    --color-code: #A24A00;
+    --color-code-background: #E9EDF5;
+    --color-tag: #7A3FC4;
+  }
+
+  /* Direction 2: Midnight Ink (Dark - Grimoire signature) */
+  [data-direction="midnight-ink"][data-theme="dark"] {
+    --color-background: #0B1120;
+    --color-bar: #0F172A;
+    --color-card: #131D33;
+    --color-field: #18233D;
+    --color-raised: #22304F;
+    --color-line: #22304F;
+    --color-text: #E3E8F2;
+    --color-dim: #9AA8C2;
+    --color-faint: #6B7A96;
+    --color-accent: #FFCC33;
+    --color-accent-bright: #FFD95C;
+    --color-on-accent: #0B1120;
+    --color-done: #7EE0A1;
+    --color-danger: #FF6B6B;
+    --color-warning: #FFCC33;
+    --color-info: #6EA8FF;
+    --color-record: #FFD95C;
+    --color-code: #FFA657;
+    --color-code-background: #131D33;
+    --color-tag: #C792EA;
+  }
+
+  /* Direction 3: Editorial Studio (Light) */
+  [data-direction="editorial-studio"][data-theme="light"] {
+    --color-background: #F6F5F1;
+    --color-bar: #FAF9F6;
+    --color-card: #FFFFFF;
+    --color-field: #ECEAE3;
+    --color-raised: #E4E1D8;
+    --color-line: #DCD8CE;
+    --color-text: #1D1D1F;
+    --color-dim: #5A5852;
+    --color-faint: #848178;
+    --color-accent: #1F5FC4;
+    --color-accent-bright: #3A78DB;
+    --color-on-accent: #FFFFFF;
+    --color-done: #1D7A45;
+    --color-danger: #C23030;
+    --color-warning: #8A5D00;
+    --color-info: #1F5FC4;
+    --color-record: #1F5FC4;
+    --color-code: #9E4700;
+    --color-code-background: #ECEAE3;
+    --color-tag: #7A3FC4;
+    --font-note: var(--font-serif);
+    --font-title: var(--font-serif);
+  }
+
+  /* Direction 3: Editorial Studio (Dark) */
+  [data-direction="editorial-studio"][data-theme="dark"] {
+    --color-background: #141413;
+    --color-bar: #1A1A18;
+    --color-card: #1F1F1D;
+    --color-field: #292926;
+    --color-raised: #33332F;
+    --color-line: #33332F;
+    --color-text: #F0EFEA;
+    --color-dim: #A8A69E;
+    --color-faint: #78766E;
+    --color-accent: #6EA8FF;
+    --color-accent-bright: #91BEFF;
+    --color-on-accent: #141413;
+    --color-done: #7EE0A1;
+    --color-danger: #FF6B6B;
+    --color-warning: #FFD166;
+    --color-info: #6EA8FF;
+    --color-record: #6EA8FF;
+    --color-code: #FFA657;
+    --color-code-background: #292926;
+    --color-tag: #C792EA;
+    --font-note: var(--font-serif);
+    --font-title: var(--font-serif);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: var(--color-text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    padding: var(--space-l) var(--space-l) var(--space-xxl);
+    transition: background-color var(--motion-standard), color var(--motion-standard);
+  }
+
+  /* Top Studio Bar (outside the Mac window) */
+  .studio-bar {
+    max-width: 1240px;
+    margin: 0 auto var(--space-l);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    flex-wrap: wrap;
+  }
+
+  .studio-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    flex-wrap: wrap;
+  }
+
+  /* SharedUI SegmentedPill */
+  .segmented-pill {
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-field);
+    border-radius: 999px;
+    padding: 4px;
+    min-height: 44px;
+    gap: 2px;
+  }
+
+  .segmented-pill button {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-dim);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0 14px;
+    height: 36px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all var(--motion-press);
+    white-space: nowrap;
+  }
+
+  .segmented-pill button:hover {
+    color: var(--color-text);
+  }
+
+  .segmented-pill button.active {
+    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+    border-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  /* Secondary Button */
+  .btn-secondary {
+    appearance: none;
+    background: var(--color-field);
+    color: var(--color-accent);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    height: 44px;
+    padding: 0 var(--space-l);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
+    transition: background-color var(--motion-press), transform var(--motion-press);
+  }
+
+  .btn-secondary:hover {
+    background: var(--color-raised);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(1px);
+  }
+
+  /* Mac App Window (1240px wide) */
+  .mac-window {
+    max-width: 1240px;
+    width: 100%;
+    min-height: 760px;
+    margin: 0 auto;
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.10), 0 2px 8px rgba(0, 0, 0, 0.04);
+    display: grid;
+    grid-template-columns: 266px 1fr;
+    overflow: hidden;
+    position: relative;
+    transition: background-color var(--motion-standard), border-color var(--motion-standard);
+  }
+
+  [data-theme="dark"] .mac-window {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+
+  /* Left Sidebar */
+  .sidebar {
+    background: var(--color-bar);
+    border-right: 1px solid var(--color-line);
+    padding: var(--space-l) var(--space-m);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    user-select: none;
+  }
+
+  .window-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--space-xs);
+  }
+
+  .traffic-lights {
+    display: flex;
+    gap: 8px;
+  }
+
+  .traffic-light {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-line);
+  }
+
+  .app-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: 0 var(--space-xs);
+  }
+
+  .app-brand svg {
+    width: 20px;
+    height: 20px;
+    color: var(--color-text);
+    flex-shrink: 0;
+  }
+
+  .app-name {
+    font-family: var(--font-title);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--color-text);
+    letter-spacing: -0.2px;
+  }
+
+  /* Search Field */
+  .search-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    height: 36px;
+    padding: 0 var(--space-m);
+    color: var(--color-dim);
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color var(--motion-press), background-color var(--motion-press);
+  }
+
+  .search-trigger:hover {
+    border-color: var(--color-faint);
+    color: var(--color-text);
+  }
+
+  .search-trigger svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  .search-trigger span {
+    flex: 1;
+    text-align: left;
+  }
+
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-faint);
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xs);
+    padding: 1px 5px;
+  }
+
+  /* Sidebar Nav */
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    height: 34px;
+    padding: 0 var(--space-s);
+    border-radius: var(--radius-small);
+    color: var(--color-dim);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    font-family: var(--font-sans);
+    transition: background-color var(--motion-press), color var(--motion-press);
+  }
+
+  .nav-item:hover {
+    background: var(--color-field);
+    color: var(--color-text);
+  }
+
+  .nav-item.active {
+    background: var(--color-raised);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .nav-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--color-faint);
+  }
+
+  .nav-item.active svg {
+    color: var(--color-accent);
+  }
+
+  .nav-item .kbd {
+    margin-left: auto;
+  }
+
+  .sidebar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-faint);
+    padding: var(--space-xs) var(--space-s);
+  }
+
+  /* Main Column (comfortable reading width ~780px) */
+  .main-pane {
+    background: var(--color-card);
+    padding: var(--space-xxl) var(--space-xl);
+    overflow-y: auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  .reading-column {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+
+  /* Journal Day / Page Header */
+  .page-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding-bottom: var(--space-s);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .today-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-record);
+    flex-shrink: 0;
+  }
+
+  .page-title {
+    font-family: var(--font-title);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--color-text);
+    letter-spacing: -0.3px;
+  }
+
+  .page-badge {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Outliner Blocks */
+  .outline-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .outline-block {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-s);
+    padding: 4px var(--space-s);
+    border-radius: var(--radius-small);
+    font-family: var(--font-note);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--color-text);
+    transition: background-color var(--motion-press);
+  }
+
+  [data-direction="editorial-studio"] .outline-block {
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .outline-block:hover {
+    background: color-mix(in srgb, var(--color-field) 50%, transparent);
+  }
+
+  .outline-block.indent-1 {
+    margin-left: var(--space-xl);
+    position: relative;
+  }
+
+  .outline-block.indent-1::before {
+    content: "";
+    position: absolute;
+    left: -14px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-line);
+  }
+
+  .bullet {
+    width: 18px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--color-faint);
+  }
+
+  .bullet-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-faint);
+  }
+
+  /* Task Checkboxes */
+  .task-check {
+    width: 16px;
+    height: 16px;
+    margin-top: 4px;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-faint);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all var(--motion-press);
+  }
+
+  .task-check.done {
+    background: var(--color-done);
+    border-color: var(--color-done);
+    color: #FFFFFF;
+  }
+
+  .task-text.done {
+    color: var(--color-dim);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-faint);
+  }
+
+  /* Inline Semantics: Links, Tags, Properties */
+  .wiki-link {
+    color: var(--color-accent);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+    cursor: pointer;
+    transition: border-color var(--motion-press);
+  }
+
+  .wiki-link:hover {
+    border-bottom-color: var(--color-accent);
+  }
+
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-tag);
+    background: color-mix(in srgb, var(--color-tag) 12%, transparent);
+    padding: 1px 8px;
+    border-radius: 999px;
+    vertical-align: baseline;
+  }
+
+  .prop-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--color-code-background);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-small);
+    padding: 2px 8px;
+    color: var(--color-dim);
+  }
+
+  .prop-key {
+    color: var(--color-code);
+    font-weight: 500;
+  }
+
+  /* In-place Editing Block */
+  .outline-block.editing {
+    background: var(--color-field);
+    outline: 1.5px solid var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--color-text);
+  }
+
+  .caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: var(--color-accent);
+    vertical-align: text-bottom;
+    margin-left: 1px;
+    animation: blink 1.1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Linked References */
+  .linked-refs {
+    margin-top: var(--space-l);
+    padding-top: var(--space-l);
+    border-top: 1px solid var(--color-line);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .ref-card {
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    padding: var(--space-m) var(--space-l);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .ref-source {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-dim);
+  }
+
+  .ref-snippet {
+    font-family: var(--font-note);
+    font-size: 15px;
+    color: var(--color-text);
+  }
+
+  /* ⌘K Page Palette Overlay */
+  .palette-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 17, 32, 0.28);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 96px;
+    z-index: 20;
+  }
+
+  .palette-backdrop.open {
+    display: flex;
+  }
+
+  .palette-modal {
+    width: 100%;
+    max-width: 520px;
+    background: var(--color-bar);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sheet);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .palette-input-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .palette-input-row svg {
+    width: 18px;
+    height: 18px;
+    color: var(--color-accent);
+  }
+
+  .palette-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    color: var(--color-text);
+    outline: none;
+  }
+
+  .palette-list {
+    padding: var(--space-s);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .palette-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-control);
+    font-size: 14px;
+    color: var(--color-dim);
+    cursor: pointer;
+  }
+
+  .palette-item.highlighted {
+    background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .palette-item .kbd {
+    font-size: 11px;
+  }
+
+  @media (max-width: 900px) {
+    .mac-window {
+      grid-template-columns: 1fr;
+    }
+    .sidebar {
+      border-right: none;
+      border-bottom: 1px solid var(--color-line);
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Controls: 3 Directions, Light/Dark, View, ⌘K -->
+  <div class="studio-bar">
+    <div class="studio-controls">
+      <div class="segmented-pill" role="tablist" aria-label="Design Direction">
+        <button class="active" data-dir="quiet-paper">1. Quiet Paper</button>
+        <button data-dir="midnight-ink">2. Midnight Ink</button>
+        <button data-dir="editorial-studio">3. Editorial Studio</button>
+      </div>
+
+      <div class="segmented-pill" role="tablist" aria-label="Appearance">
+        <button class="active" data-theme-btn="light">Light</button>
+        <button data-theme-btn="dark">Dark</button>
+      </div>
+    </div>
+
+    <div class="studio-controls">
+      <div class="segmented-pill" role="tablist" aria-label="View">
+        <button class="active" data-view-btn="journals">Journals</button>
+        <button data-view-btn="garden">Garden Page</button>
+      </div>
+      <button class="btn-secondary" id="toggle-palette-btn">
+        <span>⌘K Palette</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mac App Window (~1240px) -->
+  <main class="mac-window" aria-label="Grimoire Mac App">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="window-header">
+        <div class="traffic-lights" aria-hidden="true">
+          <span class="traffic-light"></span>
+          <span class="traffic-light"></span>
+          <span class="traffic-light"></span>
+        </div>
+      </div>
+
+      <div class="app-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+          <path d="M12 7a5 5 0 1 1-5 5 3 3 0 0 1 3-3 1.5 1.5 0 0 1 1.5 1.5"></path>
+        </svg>
+        <span class="app-name">Grimoire</span>
+      </div>
+
+      <button class="search-trigger" id="sidebar-search-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>Search</span>
+        <span class="kbd">⌘F</span>
+      </button>
+
+      <nav class="sidebar-nav" aria-label="Primary">
+        <button class="nav-item active" data-nav="journals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>Journals</span>
+        </button>
+        <button class="nav-item" id="sidebar-goto-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Go to page…</span>
+          <span class="kbd">⌘K</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-label">Favorites</div>
+        <button class="nav-item" data-nav="garden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>Garden</span>
+        </button>
+        <button class="nav-item" data-nav="reading">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>Reading list</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-label">Recent</div>
+        <button class="nav-item" data-nav="tomatoes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>Tomatoes</span>
+        </button>
+        <button class="nav-item" data-nav="garden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>Garden</span>
+        </button>
+        <button class="nav-item" data-nav="ddia">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>Designing Data-Intensive Applications</span>
+        </button>
+        <button class="nav-item" data-nav="reading">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>Reading list</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column (~780px) -->
+    <section class="main-pane">
+      <!-- View 1: Journals (Today + Yesterday) -->
+      <div class="reading-column" id="view-journals">
+        <!-- Today -->
+        <article class="page-block">
+          <header class="page-header">
+            <span class="today-dot" aria-hidden="true"></span>
+            <h1 class="page-title">Saturday, December 5, 2026</h1>
+            <span class="page-badge">Today</span>
+          </header>
+
+          <div class="outline-list">
+            <div class="outline-block">
+              <span class="bullet"><span class="bullet-dot"></span></span>
+              <span>Rain all day, good for reading</span>
+            </div>
+
+            <!-- Block being edited in place (raw text + caret) -->
+            <div class="outline-block editing" aria-label="Editing block">
+              <span class="bullet"><span class="bullet-dot"></span></span>
+              <span>TODO water the [[Tomatoes]] #garden<span class="caret"></span></span>
+            </div>
+
+            <div class="outline-block">
+              <span class="bullet"><span class="bullet-dot"></span></span>
+              <span>Finished chapter 3 of <a class="wiki-link">Designing Data-Intensive Applications</a> <span class="tag-chip">#reading</span></span>
+            </div>
+
+            <div class="outline-block indent-1">
+              <span class="bullet"><span class="bullet-dot"></span></span>
+              <span>Replication: leader, follower, lag</span>
+            </div>
+
+            <div class="outline-block">
+              <span class="bullet"><span class="bullet-dot"></span></span>
+              <span>Call about the bike tune-up</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Yesterday -->
+        <article class="page-block">
+          <header class="page-header">
+            <h2 class="page-title">Friday, December 4, 2026</h2>
+          </header>
+
+          <div class="outline-list">
+            <div class="outline-block">
+              <span class="bullet"><span class="bullet-dot"></span></span>
+              <span>Walked to the <a class="wiki-link" data-jump="garden">Garden</a></span>
+            </div>
+
+            <div class="outline-block">
+              <span class="task-check done" aria-label="Done">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+              <span class="task-text done">order seed packets</span>
+            </div>
+
+            <div class="outline-block">
+              <span class="bullet"><span class="bullet-dot"></span></span>
+              <span>Idea: a shelf for the hallway <span class="tag-chip">#home</span></span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- View 2: Regular Page ("Garden") -->
+      <div class="reading-column" id="view-garden" style="display: none;">
+        <article class="page-block">
+          <header class="page-header">
+            <h1 class="page-title">Garden</h1>
+          </header>
+
+          <div class="outline-list">
+            <div class="outline-block">
+              <span class="bullet"><span class="bullet-dot"></span></span>
+              <span>Beds</span>
+            </div>
+
+            <div class="outline-block indent-1">
+              <span class="task-check" aria-label="Todo"></span>
+              <span>water the <a class="wiki-link">Tomatoes</a> <span class="tag-chip">#garden</span></span>
+            </div>
+
+            <div class="outline-block indent-1">
+              <span class="bullet"><span class="bullet-dot"></span></span>
+              <span>Compost</span>
+            </div>
+
+            <div class="outline-block">
+              <span class="bullet"><span class="bullet-dot"></span></span>
+              <span>Tools</span>
+            </div>
+
+            <div class="outline-block indent-1">
+              <span class="bullet"><span class="bullet-dot"></span></span>
+              <span class="prop-pill"><span class="prop-key">kind::</span> shed</span>
+            </div>
+          </div>
+
+          <section class="linked-refs" aria-label="Linked references">
+            <div class="section-label">Linked references</div>
+            <div class="ref-card">
+              <div class="ref-source">Friday, December 4, 2026</div>
+              <div class="ref-snippet">Walked to the <a class="wiki-link">Garden</a></div>
+            </div>
+          </section>
+        </article>
+      </div>
+    </section>
+
+    <!-- ⌘K Page Palette Overlay -->
+    <div class="palette-backdrop" id="palette-backdrop" role="dialog" aria-modal="true" aria-label="Go to page">
+      <div class="palette-modal">
+        <div class="palette-input-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input class="palette-input" type="text" value="Gar" aria-label="Search pages" readonly>
+          <span class="kbd">ESC</span>
+        </div>
+        <div class="palette-list">
+          <div class="palette-item highlighted">
+            <span>Garden</span>
+            <span class="kbd">↵</span>
+          </div>
+          <div class="palette-item">
+            <span>Tomatoes</span>
+          </div>
+          <div class="palette-item">
+            <span>Reading list</span>
+          </div>
+          <div class="palette-item">
+            <span>Designing Data-Intensive Applications</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const dirButtons = document.querySelectorAll('[data-dir]');
+      const themeButtons = document.querySelectorAll('[data-theme-btn]');
+      const viewButtons = document.querySelectorAll('[data-view-btn]');
+      const journalsView = document.getElementById('view-journals');
+      const gardenView = document.getElementById('view-garden');
+      const paletteBackdrop = document.getElementById('palette-backdrop');
+      const togglePaletteBtn = document.getElementById('toggle-palette-btn');
+      const sidebarGotoBtn = document.getElementById('sidebar-goto-btn');
+      const sidebarSearchBtn = document.getElementById('sidebar-search-btn');
+
+      dirButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          dirButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          root.setAttribute('data-direction', btn.getAttribute('data-dir'));
+        });
+      });
+
+      themeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          themeButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          root.setAttribute('data-theme', btn.getAttribute('data-theme-btn'));
+        });
+      });
+
+      function setView(view) {
+        viewButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-view-btn') === view));
+        journalsView.style.display = view === 'journals' ? 'flex' : 'none';
+        gardenView.style.display = view === 'garden' ? 'flex' : 'none';
+        document.querySelectorAll('.sidebar-nav .nav-item[data-nav]').forEach(n => {
+          n.classList.toggle('active', n.getAttribute('data-nav') === view);
+        });
+      }
+
+      viewButtons.forEach(btn => {
+        btn.addEventListener('click', () => setView(btn.getAttribute('data-view-btn')));
+      });
+
+      document.querySelectorAll('[data-nav="journals"]').forEach(el => {
+        el.addEventListener('click', () => setView('journals'));
+      });
+      document.querySelectorAll('[data-nav="garden"], [data-jump="garden"]').forEach(el => {
+        el.addEventListener('click', () => setView('garden'));
+      });
+
+      function togglePalette(force) {
+        const isOpen = typeof force === 'boolean' ? force : !paletteBackdrop.classList.contains('open');
+        paletteBackdrop.classList.toggle('open', isOpen);
+      }
+
+      togglePaletteBtn.addEventListener('click', () => togglePalette());
+      sidebarGotoBtn.addEventListener('click', () => togglePalette(true));
+      sidebarSearchBtn.addEventListener('click', () => togglePalette(true));
+      paletteBackdrop.addEventListener('click', (e) => {
+        if (e.target === paletteBackdrop) togglePalette(false);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          togglePalette();
+        } else if (e.key === 'Escape') {
+          togglePalette(false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

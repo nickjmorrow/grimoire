@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="en" data-direction="midnight">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grimoire — Mac App Redesign (Three Directions)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ==========================================================================
+     SharedUI Grimoire Theme Tokens — Direction 1: Midnight Ink (Default)
+     Declared on :root as --color-<role> per SharedUI specification
+     ========================================================================== */
+  :root {
+    /* Dark appearance (default :root) */
+    --color-background: #0B1120;
+    --color-bar: #0F172A;
+    --color-card: #131D33;
+    --color-field: #18233D;
+    --color-raised: #22304F;
+    --color-line: #22304F;
+    --color-text: #E3E8F2;
+    --color-dim: #9AA8C2;
+    --color-faint: #6B7A96;
+    --color-accent: #FFCC33;
+    --color-accent-bright: #FFD95C;
+    --color-on-accent: #0B1120;
+    --color-done: #7EE0A1;
+    --color-danger: #FF6B6B;
+    --color-warning: #FFCC33;
+    --color-info: #6EA8FF;
+    --color-record: #FFD95C;
+    --color-code: #FFA657;
+    --color-code-background: #131D33;
+    --color-tag: #C792EA;
+
+    /* Light appearance tokens for Direction 1 */
+    --light-background: #F3F5F9;
+    --light-bar: #FFFFFF;
+    --light-card: #FFFFFF;
+    --light-field: #E6EAF2;
+    --light-raised: #E6EAF2;
+    --light-line: #D3D9E6;
+    --light-text: #131B2E;
+    --light-dim: #4A5670;
+    --light-faint: #6B7A96;
+    --light-accent: #8A5D00;
+    --light-accent-bright: #A06C00;
+    --light-on-accent: #FFFFFF;
+    --light-done: #1D7A45;
+    --light-danger: #C23030;
+    --light-warning: #8A5D00;
+    --light-info: #1F5FC4;
+    --light-record: #8A5D00;
+    --light-code: #A24A00;
+    --light-code-background: #E9EDF5;
+    --light-tag: #7A3FC4;
+
+    /* Typography */
+    --font-title: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --title-tracking: -0.02em;
+
+    /* SharedUI Spacing Scale (pt/px) */
+    --sp-xxs: 2px;
+    --sp-xs: 4px;
+    --sp-s: 8px;
+    --sp-m: 12px;
+    --sp-l: 16px;
+    --sp-xl: 24px;
+    --sp-xxl: 32px;
+
+    /* SharedUI Corner Radii (pt/px) */
+    --r-xxs: 2px;
+    --r-xs: 4px;
+    --r-small: 6px;
+    --r-control: 10px;
+    --r-card: 12px;
+    --r-sheet: 20px;
+
+    /* SharedUI Motion (quick, never bouncy) */
+    --dur-press: 150ms;
+    --dur-std: 280ms;
+    --dur-settle: 400ms;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Direction-specific surface accents */
+    --window-shadow-dark: 0 24px 60px rgba(4, 8, 18, 0.72);
+    --window-shadow-light: 0 20px 50px rgba(19, 27, 46, 0.14);
+    --bullet-size: 6px;
+  }
+
+  /* ==========================================================================
+     Direction 2: Literary Folio (Warm Editorial, Serif Titles, Vellum Light)
+     ========================================================================== */
+  html[data-direction="folio"] {
+    --color-background: #141210;
+    --color-bar: #1A1714;
+    --color-card: #211D19;
+    --color-field: #29241F;
+    --color-raised: #332D27;
+    --color-line: #332D27;
+    --color-text: #EFEAE2;
+    --color-dim: #B5AA9C;
+    --color-faint: #84796B;
+    --color-accent: #E8A254;
+    --color-accent-bright: #F2B570;
+    --color-on-accent: #141210;
+    --color-done: #7BD49A;
+    --color-danger: #F07171;
+    --color-warning: #E8A254;
+    --color-info: #7DB4F5;
+    --color-record: #F2B570;
+    --color-code: #E89668;
+    --color-code-background: #29241F;
+    --color-tag: #D29BE8;
+
+    --light-background: #F6F2EA;
+    --light-bar: #FCF9F4;
+    --light-card: #FCF9F4;
+    --light-field: #ECE6DA;
+    --light-raised: #E5DEC9;
+    --light-line: #DDD5C5;
+    --light-text: #1F1B16;
+    --light-dim: #5C5347;
+    --light-faint: #7D7264;
+    --light-accent: #964B14;
+    --light-accent-bright: #AD5818;
+    --light-on-accent: #FFFFFF;
+    --light-done: #1E7543;
+    --light-danger: #B8322A;
+    --light-warning: #964B14;
+    --light-info: #1E5AA8;
+    --light-record: #964B14;
+    --light-code: #9C4210;
+    --light-code-background: #EFE9DD;
+    --light-tag: #7A3CA6;
+
+    --font-title: 'Newsreader', Georgia, serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --title-tracking: -0.015em;
+    --window-shadow-dark: 0 24px 60px rgba(8, 6, 4, 0.74);
+    --window-shadow-light: 0 20px 50px rgba(31, 27, 22, 0.12);
+    --bullet-size: 5px;
+  }
+
+  /* ==========================================================================
+     Direction 3: Nordic Slate (Cool Swiss Clarity, Geometric Sans, Cerulean)
+     ========================================================================== */
+  html[data-direction="slate"] {
+    --color-background: #0D1117;
+    --color-bar: #121720;
+    --color-card: #161C26;
+    --color-field: #1D2532;
+    --color-raised: #263041;
+    --color-line: #263041;
+    --color-text: #E6EDF3;
+    --color-dim: #9BA7B8;
+    --color-faint: #6D798A;
+    --color-accent: #5CA4FF;
+    --color-accent-bright: #7AB6FF;
+    --color-on-accent: #0D1117;
+    --color-done: #6EE0A8;
+    --color-danger: #FF7373;
+    --color-warning: #F2C14E;
+    --color-info: #5CA4FF;
+    --color-record: #7AB6FF;
+    --color-code: #F2A663;
+    --color-code-background: #1D2532;
+    --color-tag: #C49BFF;
+
+    --light-background: #F4F6F9;
+    --light-bar: #FFFFFF;
+    --light-card: #FFFFFF;
+    --light-field: #E8ECF2;
+    --light-raised: #E2E7F0;
+    --light-line: #D4DBE6;
+    --light-text: #111824;
+    --light-dim: #49566B;
+    --light-faint: #68758A;
+    --light-accent: #1459B8;
+    --light-accent-bright: #1B6AD6;
+    --light-on-accent: #FFFFFF;
+    --light-done: #167847;
+    --light-danger: #C22D2D;
+    --light-warning: #8F5B00;
+    --light-info: #1459B8;
+    --light-record: #1459B8;
+    --light-code: #9E4A00;
+    --light-code-background: #EBF0F6;
+    --light-tag: #6E3AC2;
+
+    --font-title: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --title-tracking: -0.025em;
+    --window-shadow-dark: 0 24px 60px rgba(4, 7, 12, 0.76);
+    --window-shadow-light: 0 20px 50px rgba(17, 24, 36, 0.12);
+    --bullet-size: 6px;
+  }
+
+  /* ==========================================================================
+     Base Reset & Canvas
+     ========================================================================== */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color var(--dur-std) var(--ease), color var(--dur-std) var(--ease);
+  }
+
+  body {
+    min-height: 100vh;
+    padding-bottom: 64px;
+    background:
+      radial-gradient(640px 220px at 50% 0%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 72%),
+      var(--color-background);
+  }
+
+  /* ==========================================================================
+     Top Review Bar (Quiet Direction Switcher — SharedUI SegmentedPill)
+     ========================================================================== */
+  .review-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--color-bar) 88%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--color-line);
+    padding: var(--sp-m) var(--sp-l);
+  }
+
+  .review-bar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-l);
+    flex-wrap: wrap;
+  }
+
+  .review-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-s);
+  }
+
+  .app-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--r-small);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color var(--dur-std) var(--ease), color var(--dur-std) var(--ease);
+  }
+
+  .review-title {
+    font-family: var(--font-title);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: var(--title-tracking);
+    color: var(--color-text);
+  }
+
+  .review-sub {
+    font-size: 13px;
+    color: var(--color-dim);
+    margin-left: var(--sp-xs);
+  }
+
+  /* SharedUI SegmentedPill (44px tall, field capsule, accent 18% thumb + 1px accent outline) */
+  .segmented-pill {
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-field);
+    border-radius: 999px;
+    padding: var(--sp-xs);
+    min-height: 44px;
+    gap: var(--sp-xxs);
+  }
+
+  .segmented-pill button {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-dim);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    height: 36px;
+    padding: 0 var(--sp-l);
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-press) var(--ease),
+      border-color var(--dur-press) var(--ease),
+      color var(--dur-press) var(--ease);
+    white-space: nowrap;
+  }
+
+  .segmented-pill button:hover {
+    color: var(--color-text);
+  }
+
+  .segmented-pill button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+    border-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .palette-strip {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-xs);
+  }
+
+  .swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent);
+  }
+
+  /* ==========================================================================
+     Showcase Stage (1240px Mac Windows)
+     ========================================================================== */
+  .stage {
+    max-width: 1272px;
+    margin: 0 auto;
+    padding: var(--sp-xl) var(--sp-l) 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-xxl);
+  }
+
+  .window-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-m);
+  }
+
+  .window-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-l);
+    padding: 0 var(--sp-xs);
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .section-note {
+    font-size: 13px;
+    color: var(--color-faint);
+  }
+
+  /* ==========================================================================
+     Mac App Window (1240px wide, SharedUI Card 12px radius)
+     ========================================================================== */
+  .mac-window {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    border-radius: var(--r-card);
+    overflow: hidden;
+    border: 1px solid var(--w-line);
+    background: var(--w-card);
+    color: var(--w-text);
+    box-shadow: var(--w-shadow);
+    position: relative;
+    transition:
+      background-color var(--dur-std) var(--ease),
+      border-color var(--dur-std) var(--ease),
+      box-shadow var(--dur-std) var(--ease);
+  }
+
+  /* Dark window surface mapping */
+  .mac-window.theme-dark {
+    --w-bg: var(--color-background);
+    --w-bar: var(--color-bar);
+    --w-card: var(--color-card);
+    --w-field: var(--color-field);
+    --w-raised: var(--color-raised);
+    --w-line: var(--color-line);
+    --w-text: var(--color-text);
+    --w-dim: var(--color-dim);
+    --w-faint: var(--color-faint);
+    --w-accent: var(--color-accent);
+    --w-accent-bright: var(--color-accent-bright);
+    --w-on-accent: var(--color-on-accent);
+    --w-done: var(--color-done);
+    --w-danger: var(--color-danger);
+    --w-info: var(--color-info);
+    --w-code: var(--color-code);
+    --w-code-bg: var(--color-code-background);
+    --w-tag: var(--color-tag);
+    --w-shadow: var(--window-shadow-dark);
+  }
+
+  /* Light window surface mapping */
+  .mac-window.theme-light {
+    --w-bg: var(--light-background);
+    --w-bar: var(--light-bar);
+    --w-card: var(--light-card);
+    --w-field: var(--light-field);
+    --w-raised: var(--light-raised);
+    --w-line: var(--light-line);
+    --w-text: var(--light-text);
+    --w-dim: var(--light-dim);
+    --w-faint: var(--light-faint);
+    --w-accent: var(--light-accent);
+    --w-accent-bright: var(--light-accent-bright);
+    --w-on-accent: var(--light-on-accent);
+    --w-done: var(--light-done);
+    --w-danger: var(--light-danger);
+    --w-info: var(--light-info);
+    --w-code: var(--light-code);
+    --w-code-bg: var(--light-code-background);
+    --w-tag: var(--light-tag);
+    --w-shadow: var(--window-shadow-light);
+  }
+
+  /* Title Bar (48px) */
+  .titlebar {
+    height: 48px;
+    background: var(--w-bg);
+    border-bottom: 1px solid var(--w-line);
+    display: grid;
+    grid-template-columns: 120px 1fr 120px;
+    align-items: center;
+    padding: 0 var(--sp-l);
+    user-select: none;
+  }
+
+  .traffic-lights {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-s);
+  }
+
+  .tl {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--w-raised);
+    border: 1px solid color-mix(in srgb, var(--w-text) 10%, transparent);
+  }
+
+  .titlebar-name {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--w-dim);
+  }
+
+  .titlebar-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--sp-s);
+    color: var(--w-faint);
+  }
+
+  /* Window Body: 280px Sidebar + Main Column */
+  .window-body {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 620px;
+  }
+
+  /* ==========================================================================
+     Left Sidebar (280px)
+     ========================================================================== */
+  .sidebar {
+    background: var(--w-bar);
+    border-right: 1px solid var(--w-line);
+    padding: var(--sp-l);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-l);
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-m);
+    padding: var(--sp-xs) var(--sp-xs);
+  }
+
+  .sidebar-brand .app-mark {
+    background: var(--w-accent);
+    color: var(--w-on-accent);
+  }
+
+  .sidebar-brand-name {
+    font-family: var(--font-title);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: var(--title-tracking);
+    color: var(--w-text);
+  }
+
+  /* Search Field (radius 10, field color) */
+  .sidebar-search {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-s);
+    background: var(--w-field);
+    border: 1px solid transparent;
+    border-radius: var(--r-control);
+    padding: var(--sp-s) var(--sp-m);
+    color: var(--w-faint);
+    font-size: 14px;
+    min-height: 36px;
+  }
+
+  .sidebar-search svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-xxs);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-s);
+    padding: var(--sp-s) var(--sp-m);
+    border-radius: var(--r-small);
+    color: var(--w-dim);
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    font-family: var(--font-body);
+    transition: background-color var(--dur-press) var(--ease), color var(--dur-press) var(--ease);
+  }
+
+  .nav-item:hover {
+    background: color-mix(in srgb, var(--w-raised) 60%, transparent);
+    color: var(--w-text);
+  }
+
+  .nav-item.active {
+    background: var(--w-raised);
+    color: var(--w-text);
+    font-weight: 500;
+  }
+
+  .nav-item-left {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-s);
+    min-width: 0;
+  }
+
+  .nav-item-left span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nav-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--w-faint);
+  }
+
+  .nav-item.active svg {
+    color: var(--w-accent);
+  }
+
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--w-faint);
+    background: var(--w-field);
+    border: 1px solid var(--w-line);
+    border-radius: var(--r-xs);
+    padding: 2px 6px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: var(--w-line);
+  }
+
+  .sidebar-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-xs);
+  }
+
+  .sidebar-group-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--w-faint);
+    padding: 0 var(--sp-m);
+    margin-bottom: var(--sp-xxs);
+  }
+
+  /* ==========================================================================
+     Main Reading Column (780px comfortable reading width, centered)
+     ========================================================================== */
+  .main-pane {
+    background: var(--w-card);
+    padding: var(--sp-xxl) var(--sp-xl);
+    display: flex;
+    justify-content: center;
+    position: relative;
+  }
+
+  .reading-column {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-xxl);
+  }
+
+  .page-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-l);
+  }
+
+  .page-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-m);
+    padding-bottom: var(--sp-s);
+    border-bottom: 1px solid color-mix(in srgb, var(--w-line) 65%, transparent);
+  }
+
+  .page-title {
+    font-family: var(--font-title);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: var(--title-tracking);
+    color: var(--w-text);
+  }
+
+  .page-date-badge {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--w-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ==========================================================================
+     Outliner Blocks (Bullets, Nesting, Links, Tags, Tasks, Properties)
+     ========================================================================== */
+  .outline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-s);
+  }
+
+  .outline-children {
+    margin-left: 24px;
+    padding-left: var(--sp-l);
+    border-left: 1px solid var(--w-line);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-s);
+    margin-top: var(--sp-xs);
+  }
+
+  .block-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-m);
+    padding: var(--sp-xs) var(--sp-s);
+    border-radius: var(--r-small);
+    line-height: 1.55;
+    font-size: 15px;
+    color: var(--w-text);
+    transition: background-color var(--dur-press) var(--ease);
+  }
+
+  .block-row:hover {
+    background: color-mix(in srgb, var(--w-field) 50%, transparent);
+  }
+
+  /* Bullet dot */
+  .bullet {
+    width: 16px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .bullet::before {
+    content: "";
+    width: var(--bullet-size);
+    height: var(--bullet-size);
+    border-radius: 999px;
+    background: var(--w-faint);
+    transition: background-color var(--dur-press) var(--ease), transform var(--dur-press) var(--ease);
+  }
+
+  .block-row:hover .bullet::before {
+    background: var(--w-accent);
+  }
+
+  .block-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Editing-in-place block (raw text visible + caret) */
+  .block-row.is-editing {
+    background: var(--w-field);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w-accent) 45%, transparent);
+  }
+
+  .block-row.is-editing .bullet::before {
+    background: var(--w-accent);
+    transform: scale(1.25);
+  }
+
+  .raw-edit {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--w-text);
+    letter-spacing: -0.01em;
+    outline: none;
+  }
+
+  .caret {
+    display: inline-block;
+    width: 2px;
+    height: 16px;
+    background: var(--w-accent);
+    vertical-align: -3px;
+    margin-left: 1px;
+    animation: blink 1.05s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    0%, 55% { opacity: 1; }
+    56%, 100% { opacity: 0; }
+  }
+
+  /* Task Checkboxes (TODO / DONE) — easy to tell apart at a glance */
+  .task-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 6px;
+    vertical-align: middle;
+    cursor: pointer;
+    user-select: none;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-body);
+  }
+
+  .check-box {
+    width: 16px;
+    height: 16px;
+    border-radius: var(--r-xs);
+    border: 1.5px solid var(--w-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--w-on-accent);
+    transition: background-color var(--dur-press) var(--ease), border-color var(--dur-press) var(--ease);
+  }
+
+  .task-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--w-accent);
+  }
+
+  .task-check.is-done .check-box {
+    background: var(--w-done);
+    border-color: var(--w-done);
+    color: #0B1120;
+  }
+
+  .task-check.is-done .task-label {
+    color: var(--w-done);
+  }
+
+  .task-text.is-done {
+    color: var(--w-dim);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--w-dim) 55%, transparent);
+  }
+
+  /* [[Page Links]] — info color with subtle underline */
+  .page-link {
+    color: var(--w-info);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--w-info) 38%, transparent);
+    padding-bottom: 1px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--dur-press) var(--ease);
+  }
+
+  .page-link:hover {
+    border-bottom-color: var(--w-info);
+  }
+
+  .link-bracket {
+    color: color-mix(in srgb, var(--w-info) 45%, transparent);
+    font-weight: 400;
+    font-size: 13px;
+  }
+
+  /* #tags — SharedUI Chip (capsule, tag color on soft tint) */
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--w-tag);
+    background: color-mix(in srgb, var(--w-tag) 14%, transparent);
+    margin-left: 4px;
+    vertical-align: 1px;
+  }
+
+  /* Properties (key:: value) — distinct mono key-value inset surface */
+  .property-row {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-s);
+    background: var(--w-field);
+    border: 1px solid var(--w-line);
+    border-radius: var(--r-small);
+    padding: 3px 10px;
+    font-size: 13px;
+  }
+
+  .prop-key {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--w-code);
+  }
+
+  .prop-sep {
+    color: var(--w-faint);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .prop-val {
+    color: var(--w-text);
+    font-weight: 400;
+  }
+
+  /* ==========================================================================
+     Linked References Section (below page outline)
+     ========================================================================== */
+  .linked-refs {
+    margin-top: var(--sp-l);
+    padding-top: var(--sp-xl);
+    border-top: 1px solid var(--w-line);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-m);
+  }
+
+  .linked-refs-header {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-s);
+  }
+
+  .linked-refs-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--w-dim);
+  }
+
+  .count-pill {
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--w-dim);
+    background: var(--w-field);
+    border-radius: 999px;
+    padding: 1px 7px;
+  }
+
+  /* SharedUI Card (12 radius, 16 padding) for grouped linked references */
+  .ref-card {
+    background: var(--w-field);
+    border: 1px solid var(--w-line);
+    border-radius: var(--r-card);
+    padding: var(--sp-l);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-s);
+  }
+
+  .ref-source {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-s);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--w-accent);
+  }
+
+  .ref-source svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* ==========================================================================
+     ⌘K Command Palette Overlay (floating over main column)
+     ========================================================================== */
+  .palette-scrim {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--w-bg) 52%, transparent);
+    backdrop-filter: blur(2px);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 88px;
+    z-index: 10;
+  }
+
+  .command-palette {
+    width: 100%;
+    max-width: 520px;
+    background: var(--w-bar);
+    border: 1px solid var(--w-line);
+    border-radius: var(--r-card);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    animation: paletteIn 220ms var(--ease) both;
+  }
+
+  @keyframes paletteIn {
+    from { opacity: 0; transform: scale(0.97) translateY(-4px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .palette-input-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-m);
+    padding: var(--sp-m) var(--sp-l);
+    border-bottom: 1px solid var(--w-line);
+  }
+
+  .palette-input-row svg {
+    width: 16px;
+    height: 16px;
+    color: var(--w-accent);
+    flex-shrink: 0;
+  }
+
+  .palette-query {
+    flex: 1;
+    font-size: 16px;
+    color: var(--w-text);
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: var(--font-body);
+  }
+
+  .palette-list {
+    padding: var(--sp-s);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-xxs);
+  }
+
+  .palette-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-m);
+    padding: var(--sp-s) var(--sp-m);
+    border-radius: var(--r-small);
+    cursor: pointer;
+    transition: background-color var(--dur-press) var(--ease);
+  }
+
+  .palette-item.is-selected {
+    background: var(--w-raised);
+  }
+
+  .palette-item-left {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-m);
+    min-width: 0;
+  }
+
+  .palette-item-left svg {
+    width: 16px;
+    height: 16px;
+    color: var(--w-faint);
+    flex-shrink: 0;
+  }
+
+  .palette-item.is-selected .palette-item-left svg {
+    color: var(--w-accent);
+  }
+
+  .palette-item-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--w-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .palette-item-path {
+    font-size: 12px;
+    color: var(--w-faint);
+    flex-shrink: 0;
+  }
+
+  /* ==========================================================================
+     Responsive Adjustments
+     ========================================================================== */
+  @media (max-width: 900px) {
+    .window-body {
+      grid-template-columns: 220px 1fr;
+    }
+    .main-pane {
+      padding: var(--sp-xl) var(--sp-l);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .window-body {
+      grid-template-columns: 1fr;
+    }
+    .sidebar {
+      border-right: none;
+      border-bottom: 1px solid var(--w-line);
+    }
+    .palette-scrim {
+      padding: var(--sp-l);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .caret, .command-palette {
+      animation: none;
+    }
+    * {
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Quiet Design Direction Switcher -->
+  <header class="review-bar">
+    <div class="review-bar-inner">
+      <div class="review-brand">
+        <span class="app-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <line x1="12" y1="2" x2="12" y2="17"/>
+          </svg>
+        </span>
+        <span class="review-title">Grimoire</span>
+        <span class="review-sub" id="direction-desc">Midnight Ink · System Sans · Gold</span>
+      </div>
+
+      <div class="segmented-pill" role="group" aria-label="Design directions">
+        <button type="button" data-dir="midnight" aria-pressed="true">1 · Midnight Ink</button>
+        <button type="button" data-dir="folio" aria-pressed="false">2 · Literary Folio</button>
+        <button type="button" data-dir="slate" aria-pressed="false">3 · Nordic Slate</button>
+      </div>
+
+      <div class="palette-strip" aria-label="Active palette swatches">
+        <span class="swatch" style="background: var(--color-background);" title="background"></span>
+        <span class="swatch" style="background: var(--color-card);" title="card"></span>
+        <span class="swatch" style="background: var(--color-accent);" title="accent"></span>
+        <span class="swatch" style="background: var(--color-info);" title="info (links)"></span>
+        <span class="swatch" style="background: var(--color-tag);" title="tag"></span>
+        <span class="swatch" style="background: var(--color-done);" title="done"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- ======================================================================
+         WINDOW 1: Journals View — Dark Appearance (with in-place block edit)
+         ====================================================================== -->
+    <section class="window-section" aria-label="Journals view in dark appearance">
+      <div class="window-meta">
+        <span class="section-label">Journals · Dark Appearance</span>
+        <span class="section-note">1240 px Mac window · 780 px reading column · in-place block editing</span>
+      </div>
+
+      <div class="mac-window theme-dark">
+        <div class="titlebar">
+          <div class="traffic-lights" aria-hidden="true">
+            <span class="tl"></span><span class="tl"></span><span class="tl"></span>
+          </div>
+          <div class="titlebar-name">Grimoire — Journals</div>
+          <div class="titlebar-actions"></div>
+        </div>
+
+        <div class="window-body">
+          <!-- Left Sidebar -->
+          <aside class="sidebar">
+            <div class="sidebar-brand">
+              <span class="app-mark" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                  <line x1="12" y1="2" x2="12" y2="17"/>
+                </svg>
+              </span>
+              <span class="sidebar-brand-name">Grimoire</span>
+            </div>
+
+            <div class="sidebar-search" role="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/>
+              </svg>
+              <span>Search</span>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Primary">
+              <button class="nav-item active" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/>
+                  </svg>
+                  <span>Journals</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/>
+                  </svg>
+                  <span>Go to page…</span>
+                </span>
+                <span class="kbd">⌘K</span>
+              </button>
+            </nav>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-group">
+              <div class="sidebar-group-label">Favorites</div>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/>
+                  </svg>
+                  <span>Garden</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/>
+                  </svg>
+                  <span>Reading list</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="sidebar-group">
+              <div class="sidebar-group-label">Recent</div>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Tomatoes</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Garden</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Designing Data-Intensive Applications</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Reading list</span>
+                </span>
+              </button>
+            </div>
+          </aside>
+
+          <!-- Main Column -->
+          <div class="main-pane">
+            <div class="reading-column">
+              <!-- Today -->
+              <article class="page-block">
+                <div class="page-header">
+                  <h1 class="page-title">Saturday, December 5, 2026</h1>
+                  <span class="page-date-badge">Today</span>
+                </div>
+
+                <div class="outline">
+                  <div class="block-row">
+                    <span class="bullet" aria-hidden="true"></span>
+                    <div class="block-content">Rain all day, good for reading</div>
+                  </div>
+
+                  <div class="block-row">
+                    <span class="bullet" aria-hidden="true"></span>
+                    <div class="block-content">
+                      <button type="button" class="task-check" data-toggle-task aria-pressed="false">
+                        <span class="check-box" aria-hidden="true"></span>
+                        <span class="task-label">TODO</span>
+                      </button><span class="task-text">water the <a class="page-link"><span class="link-bracket">[[</span>Tomatoes<span class="link-bracket">]]</span></a> <span class="tag-chip">#garden</span></span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="block-row">
+                      <span class="bullet" aria-hidden="true"></span>
+                      <div class="block-content">
+                        Finished chapter 3 of <a class="page-link"><span class="link-bracket">[[</span>Designing Data-Intensive Applications<span class="link-bracket">]]</span></a> <span class="tag-chip">#reading</span>
+                      </div>
+                    </div>
+                    <!-- Nested child: actively being edited in place -->
+                    <div class="outline-children">
+                      <div class="block-row is-editing">
+                        <span class="bullet" aria-hidden="true"></span>
+                        <div class="block-content">
+                          <span class="raw-edit">Replication: leader, follower, lag<span class="caret" aria-hidden="true"></span></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="block-row">
+                    <span class="bullet" aria-hidden="true"></span>
+                    <div class="block-content">Call about the bike tune-up</div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Yesterday -->
+              <article class="page-block">
+                <div class="page-header">
+                  <h2 class="page-title">Friday, December 4, 2026</h2>
+                  <span class="page-date-badge">Yesterday</span>
+                </div>
+
+                <div class="outline">
+                  <div class="block-row">
+                    <span class="bullet" aria-hidden="true"></span>
+                    <div class="block-content">
+                      Walked to the <a class="page-link"><span class="link-bracket">[[</span>Garden<span class="link-bracket">]]</span></a>
+                    </div>
+                  </div>
+
+                  <div class="block-row">
+                    <span class="bullet" aria-hidden="true"></span>
+                    <div class="block-content">
+                      <button type="button" class="task-check is-done" data-toggle-task aria-pressed="true">
+                        <span class="check-box" aria-hidden="true">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"/>
+                          </svg>
+                        </span>
+                        <span class="task-label">DONE</span>
+                      </button><span class="task-text is-done">order seed packets</span>
+                    </div>
+                  </div>
+
+                  <div class="block-row">
+                    <span class="bullet" aria-hidden="true"></span>
+                    <div class="block-content">
+                      Idea: a shelf for the hallway <span class="tag-chip">#home</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         WINDOW 2: Regular Page "Garden" — Light Appearance
+         ====================================================================== -->
+    <section class="window-section" aria-label="Garden page in light appearance">
+      <div class="window-meta">
+        <span class="section-label">Page "Garden" · Light Appearance</span>
+        <span class="section-note">Properties, nested tasks, and linked references below the outline</span>
+      </div>
+
+      <div class="mac-window theme-light">
+        <div class="titlebar">
+          <div class="traffic-lights" aria-hidden="true">
+            <span class="tl"></span><span class="tl"></span><span class="tl"></span>
+          </div>
+          <div class="titlebar-name">Grimoire — Garden</div>
+          <div class="titlebar-actions"></div>
+        </div>
+
+        <div class="window-body">
+          <!-- Left Sidebar -->
+          <aside class="sidebar">
+            <div class="sidebar-brand">
+              <span class="app-mark" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                  <line x1="12" y1="2" x2="12" y2="17"/>
+                </svg>
+              </span>
+              <span class="sidebar-brand-name">Grimoire</span>
+            </div>
+
+            <div class="sidebar-search" role="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/>
+              </svg>
+              <span>Search</span>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Primary">
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/>
+                  </svg>
+                  <span>Journals</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/>
+                  </svg>
+                  <span>Go to page…</span>
+                </span>
+                <span class="kbd">⌘K</span>
+              </button>
+            </nav>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-group">
+              <div class="sidebar-group-label">Favorites</div>
+              <button class="nav-item active" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/>
+                  </svg>
+                  <span>Garden</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/>
+                  </svg>
+                  <span>Reading list</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="sidebar-group">
+              <div class="sidebar-group-label">Recent</div>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Tomatoes</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Garden</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Designing Data-Intensive Applications</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Reading list</span>
+                </span>
+              </button>
+            </div>
+          </aside>
+
+          <!-- Main Column -->
+          <div class="main-pane">
+            <div class="reading-column">
+              <article class="page-block">
+                <div class="page-header">
+                  <h1 class="page-title">Garden</h1>
+                </div>
+
+                <div class="outline">
+                  <div>
+                    <div class="block-row">
+                      <span class="bullet" aria-hidden="true"></span>
+                      <div class="block-content">Beds</div>
+                    </div>
+                    <div class="outline-children">
+                      <div class="block-row">
+                        <span class="bullet" aria-hidden="true"></span>
+                        <div class="block-content">
+                          <button type="button" class="task-check" data-toggle-task aria-pressed="false">
+                            <span class="check-box" aria-hidden="true"></span>
+                            <span class="task-label">TODO</span>
+                          </button><span class="task-text">water the <a class="page-link"><span class="link-bracket">[[</span>Tomatoes<span class="link-bracket">]]</span></a> <span class="tag-chip">#garden</span></span>
+                        </div>
+                      </div>
+                      <div class="block-row">
+                        <span class="bullet" aria-hidden="true"></span>
+                        <div class="block-content">Compost</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="block-row">
+                      <span class="bullet" aria-hidden="true"></span>
+                      <div class="block-content">Tools</div>
+                    </div>
+                    <div class="outline-children">
+                      <div class="block-row">
+                        <span class="bullet" aria-hidden="true"></span>
+                        <div class="block-content">
+                          <span class="property-row">
+                            <span class="prop-key">kind</span><span class="prop-sep">::</span><span class="prop-val">shed</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Linked References -->
+              <section class="linked-refs" aria-label="Linked references">
+                <div class="linked-refs-header">
+                  <span class="linked-refs-title">Linked references</span>
+                  <span class="count-pill">1</span>
+                </div>
+
+                <div class="ref-card">
+                  <div class="ref-source">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/>
+                    </svg>
+                    <span>Friday, December 4, 2026</span>
+                  </div>
+                  <div class="block-row">
+                    <span class="bullet" aria-hidden="true"></span>
+                    <div class="block-content">
+                      Walked to the <a class="page-link"><span class="link-bracket">[[</span>Garden<span class="link-bracket">]]</span></a>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         WINDOW 3: ⌘K Page Palette Open Over "Garden" — Dark Appearance
+         ====================================================================== -->
+    <section class="window-section" aria-label="Command palette over Garden page">
+      <div class="window-meta">
+        <span class="section-label">⌘K Page Palette · Dark Appearance</span>
+        <span class="section-note">Floating over the active page · current match highlighted</span>
+      </div>
+
+      <div class="mac-window theme-dark">
+        <div class="titlebar">
+          <div class="traffic-lights" aria-hidden="true">
+            <span class="tl"></span><span class="tl"></span><span class="tl"></span>
+          </div>
+          <div class="titlebar-name">Grimoire — Garden</div>
+          <div class="titlebar-actions"></div>
+        </div>
+
+        <div class="window-body">
+          <aside class="sidebar">
+            <div class="sidebar-brand">
+              <span class="app-mark" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                  <line x1="12" y1="2" x2="12" y2="17"/>
+                </svg>
+              </span>
+              <span class="sidebar-brand-name">Grimoire</span>
+            </div>
+
+            <div class="sidebar-search" role="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/>
+              </svg>
+              <span>Search</span>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Primary">
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/>
+                  </svg>
+                  <span>Journals</span>
+                </span>
+              </button>
+              <button class="nav-item active" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/>
+                  </svg>
+                  <span>Go to page…</span>
+                </span>
+                <span class="kbd">⌘K</span>
+              </button>
+            </nav>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-group">
+              <div class="sidebar-group-label">Favorites</div>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/>
+                  </svg>
+                  <span>Garden</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/>
+                  </svg>
+                  <span>Reading list</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="sidebar-group">
+              <div class="sidebar-group-label">Recent</div>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Tomatoes</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Garden</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Designing Data-Intensive Applications</span>
+                </span>
+              </button>
+              <button class="nav-item" type="button">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                  </svg>
+                  <span>Reading list</span>
+                </span>
+              </button>
+            </div>
+          </aside>
+
+          <!-- Main Column with ⌘K Palette Floating Over It -->
+          <div class="main-pane">
+            <div class="reading-column" aria-hidden="true">
+              <article class="page-block">
+                <div class="page-header">
+                  <h2 class="page-title">Garden</h2>
+                </div>
+                <div class="outline">
+                  <div>
+                    <div class="block-row">
+                      <span class="bullet"></span>
+                      <div class="block-content">Beds</div>
+                    </div>
+                    <div class="outline-children">
+                      <div class="block-row">
+                        <span class="bullet"></span>
+                        <div class="block-content">
+                          <span class="task-check"><span class="check-box"></span><span class="task-label">TODO</span></span>water the <span class="page-link">[[Tomatoes]]</span> <span class="tag-chip">#garden</span>
+                        </div>
+                      </div>
+                      <div class="block-row">
+                        <span class="bullet"></span>
+                        <div class="block-content">Compost</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="block-row">
+                      <span class="bullet"></span>
+                      <div class="block-content">Tools</div>
+                    </div>
+                    <div class="outline-children">
+                      <div class="block-row">
+                        <span class="bullet"></span>
+                        <div class="block-content">
+                          <span class="property-row"><span class="prop-key">kind</span><span class="prop-sep">::</span><span class="prop-val">shed</span></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Floating ⌘K Page Palette -->
+            <div class="palette-scrim">
+              <div class="command-palette" role="dialog" aria-label="Go to page">
+                <div class="palette-input-row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/>
+                  </svg>
+                  <input class="palette-query" type="text" value="garden" aria-label="Search pages" readonly>
+                  <span class="kbd">ESC</span>
+                </div>
+
+                <div class="palette-list" role="listbox">
+                  <div class="palette-item is-selected" role="option" aria-selected="true">
+                    <div class="palette-item-left">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/>
+                      </svg>
+                      <span class="palette-item-title">Garden</span>
+                    </div>
+                    <span class="palette-item-path">Favorites</span>
+                  </div>
+
+                  <div class="palette-item" role="option" aria-selected="false">
+                    <div class="palette-item-left">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                      </svg>
+                      <span class="palette-item-title">Tomatoes</span>
+                    </div>
+                    <span class="palette-item-path">Recent</span>
+                  </div>
+
+                  <div class="palette-item" role="option" aria-selected="false">
+                    <div class="palette-item-left">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>
+                      </svg>
+                      <span class="palette-item-title">Designing Data-Intensive Applications</span>
+                    </div>
+                    <span class="palette-item-path">Recent</span>
+                  </div>
+
+                  <div class="palette-item" role="option" aria-selected="false">
+                    <div class="palette-item-left">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/>
+                      </svg>
+                      <span class="palette-item-title">Reading list</span>
+                    </div>
+                    <span class="palette-item-path">Favorites</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+  (function () {
+    const descriptions = {
+      midnight: 'Midnight Ink · System Sans · Gold',
+      folio: 'Literary Folio · Serif Titles · Warm Vellum',
+      slate: 'Nordic Slate · Geometric Sans · Cerulean'
+    };
+
+    const buttons = document.querySelectorAll('[data-dir]');
+    const descEl = document.getElementById('direction-desc');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dir = btn.getAttribute('data-dir');
+        document.documentElement.setAttribute('data-direction', dir);
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (descEl && descriptions[dir]) {
+          descEl.textContent = descriptions[dir];
+        }
+      });
+    });
+
+    // Interactive TODO / DONE toggle
+    document.querySelectorAll('[data-toggle-task]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isDone = btn.classList.toggle('is-done');
+        btn.setAttribute('aria-pressed', String(isDone));
+        const label = btn.querySelector('.task-label');
+        const box = btn.querySelector('.check-box');
+        const text = btn.nextElementSibling;
+        if (label) label.textContent = isDone ? 'DONE' : 'TODO';
+        if (box) {
+          box.innerHTML = isDone
+            ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+            : '';
+        }
+        if (text && text.classList.contains('task-text')) {
+          text.classList.toggle('is-done', isDone);
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -75,7 +75,7 @@ function ReadOnlyBlocks({ blocks }: { blocks: Block[] }) {
     <ul className="outline read-only">
       {blocks.map((b) => (
         <li className="block" key={b.id}>
-          <div className="row">
+          <div className="block-row">
             <span className="bullet" />
             <div className="text">
               <BlockText block={b} />
@@ -92,11 +92,11 @@ function References({ refs }: { refs: Reference[] }) {
   const count = refs.reduce((n, r) => n + r.blocks.length, 0)
   return (
     <section className="references">
-      <h3 className="section-label">
+      <h3 className="section-label role-label">
         {count} linked reference{count === 1 ? '' : 's'}
       </h3>
       {refs.map((r) => (
-        <div className="reference" key={r.page.id}>
+        <div className="reference card compact" key={r.page.id}>
           <TitleLink title={r.page.title} label={r.page.journalDate ? longDate(r.page.journalDate) : undefined} className="reference-source" />
           <ReadOnlyBlocks blocks={r.blocks} />
         </div>

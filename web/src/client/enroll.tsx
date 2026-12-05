@@ -5,6 +5,8 @@ import { StrictMode, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { PasskeyInfo } from '../shared/types.ts'
 import { startTheme } from './theme.ts'
+import './shared-ui/tokens.css'
+import './shared-ui/grimoire.css'
 import './theme.css'
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -57,7 +59,7 @@ function Enroll() {
         {passkeys.length === 0 && <li className="status">No passkeys yet.</li>}
       </ul>
       <input aria-label="Name for this passkey" placeholder="Name, e.g. phone" value={name} onChange={(e) => setName(e.target.value)} />
-      <button type="button" className="primary" onClick={() => void add()}>
+      <button type="button" className="button-primary compact" onClick={() => void add()}>
         Add a passkey
       </button>
       {message && <p className="status">{message}</p>}

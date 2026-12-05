@@ -216,12 +216,12 @@ export function Outline({ blocks, target, emptyHint }: { blocks: Block[]; target
   const draftRow = (d: Draft): ReactNode => (
     <li className="block" key={`draft${d.key}`}>
       {d.sent.map((line, i) => (
-        <div className="row sent" key={`${i}${line}`}>
+        <div className="block-row sent" key={`${i}${line}`}>
           <span className="bullet" />
           <div className="text">{line}</div>
         </div>
       ))}
-      <div className="row">
+      <div className="block-row">
         <span className="bullet" />
         <div className="text">
           <Editor
@@ -266,7 +266,7 @@ export function Outline({ blocks, target, emptyHint }: { blocks: Block[]; target
     const childDraft = draft?.place.parent === block.id ? draft : null
     return [
       <li className="block" key={block.id} data-block={block.id}>
-        <div className="row">
+        <div className="block-row">
           <button
             type="button"
             className={`bullet${kids.length ? ' has-children' : ''}${isCollapsed ? ' collapsed' : ''}`}

@@ -22,7 +22,7 @@ export function Sidebar({ route, onSignOut, onPalette }: { route: Route; onSignO
   const list = (label: string, pages: Page[]) =>
     pages.length > 0 && (
       <nav aria-label={label}>
-        <h3 className="section-label">{label}</h3>
+        <h3 className="section-label role-label">{label}</h3>
         {pages.map((p) => (
           <a key={p.id} href={pagePath(p.title)} className={p.title.toLowerCase() === current ? 'current' : ''} onClick={go(pagePath(p.title))}>
             {p.journalDate ? longDate(p.journalDate) : p.title}

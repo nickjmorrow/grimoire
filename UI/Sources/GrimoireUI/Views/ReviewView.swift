@@ -42,7 +42,7 @@ struct ReviewView: View {
                 // Top-anchored and scrollable: the question stays put when the answer appears, and a long answer can be read on a phone.
                 ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text(card.pageTitle).appText(.meta, weight: .semibold).tracking(0.8).textCase(.uppercase).foregroundStyle(ThemeColor.faint)
+                    SectionLabel(card.pageTitle)
                     RenderedBlockText(text: card.front, store: store).appText(.question, weight: .semibold)
                     if m.revealed {
                         Divider().overlay(ThemeColor.line)
@@ -85,7 +85,7 @@ struct ReviewView: View {
             return .ignored
         }
         .onKeyPress("u") { m.undo(); return .handled }
-        .background(ThemeColor.background)
+        .screenSurface()
     }
 
     /// Space or return: show the answer, then (once it's showing) rate the card Good.

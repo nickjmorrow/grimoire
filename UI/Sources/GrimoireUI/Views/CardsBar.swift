@@ -25,13 +25,7 @@ struct CardsBar: View {
                     groups = (try? store.graph.cardGroups(pageID: pageID)) ?? []
                     if groups.isEmpty { review(nil) } else { showGroups.toggle() }
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "rectangle.stack").appText(.meta)
-                        Text(Self.summary(counts)).appText(.note, weight: .medium)
-                    }
-                    .padding(.horizontal, 10).frame(minHeight: 24)
-                    .background(Capsule().fill(ThemeColor.field))
-                    .foregroundStyle(counts.due + counts.new > 0 ? ThemeColor.info : ThemeColor.dim)
+                    Chip(Self.summary(counts), systemImage: "rectangle.stack", tone: counts.due + counts.new > 0 ? .info : .neutral)
                 }
                 .buttonStyle(.pressable)
                 .help("Review this page's flashcards")

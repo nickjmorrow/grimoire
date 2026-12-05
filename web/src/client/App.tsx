@@ -26,7 +26,7 @@ function SignIn({ onDone }: { onDone(): void }) {
   return (
     <main className="sign-in">
       <h1>Grimoire</h1>
-      <button type="button" className="primary" disabled={busy} onClick={() => void signIn()}>
+      <button type="button" className="button-primary compact" disabled={busy} onClick={() => void signIn()}>
         {busy ? 'Waiting for your passkey…' : 'Sign in with a passkey'}
       </button>
       {error && <p className="status error">{error}</p>}

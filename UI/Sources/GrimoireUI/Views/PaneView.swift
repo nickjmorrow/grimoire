@@ -12,7 +12,7 @@ struct PaneView: View {
             Divider().overlay(ThemeColor.line)
             content
         }
-        .background(ThemeColor.background)
+        .screenSurface()
         .overlay(alignment: .top) {
             if store.panes.count > 1 && store.focusedPaneID == pane.id {
                 Rectangle().fill(ThemeColor.accent).frame(height: 2)

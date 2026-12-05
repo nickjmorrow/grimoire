@@ -9,6 +9,12 @@ cd "$(dirname "$0")/.."
 
 step() { printf '\n==> %s\n' "$1"; }
 
+step "SharedUI web tokens match the apps' SharedUI version"
+want=$(grep -A6 '"identity" : "shared-ui"' ../UI/Package.resolved | sed -n 's/.*"version" : "\(.*\)".*/\1/p')
+have=$(sed -n 's/^shared-ui: //p' src/client/shared-ui/VERSION)
+[ "$want" = "$have" ] || { echo "src/client/shared-ui is $have but the apps use $want: node scripts/sync-shared-ui.ts <shared-ui checkout at $want>"; exit 1; }
+echo "shared-ui $have"
+
 step "Format and lint (Biome; 'pnpm fix' fixes what it safely can)"
 pnpm exec biome check .
 

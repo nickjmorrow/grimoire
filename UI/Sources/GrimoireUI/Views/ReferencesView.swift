@@ -19,8 +19,7 @@ struct ReferencesView: View {
                 Button { showUnlinked.toggle() } label: {
                     HStack(spacing: 6) {
                         Image(systemName: showUnlinked ? "chevron.down" : "chevron.right").appText(.glyph, weight: .bold)
-                        Text("Unlinked references").appText(.meta, weight: .semibold).tracking(0.6)
-                        Text("\(unlinked.reduce(0) { $0 + $1.blocks.count })").appText(.meta).foregroundStyle(ThemeColor.faint)
+                        SectionLabel("Unlinked references", count: unlinked.reduce(0) { $0 + $1.blocks.count })
                     }.foregroundStyle(ThemeColor.dim)
                 }.buttonStyle(.plain)
                 if showUnlinked { groupsView(unlinked) }
