@@ -14,6 +14,9 @@ swiftformat --lint .
 step "Lint (SwiftLint)"
 swiftlint lint --quiet
 
+step "SharedUI lint rules and suppressions"
+lint/shared-ui/shared-ui-lint UI/Sources App
+
 [ "$1" = "--fast" ] && { printf '\nFormat and lint passed.\n'; exit 0; }
 
 step "Core tests"

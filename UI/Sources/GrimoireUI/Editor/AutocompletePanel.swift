@@ -50,8 +50,8 @@ final class AutocompletePanel: NSView {
     }
 
     override func draw(_: NSRect) {
-        let ui = NSFont.systemFont(ofSize: 13)
-        let small = NSFont.systemFont(ofSize: 11)
+        let ui = NSFont.preferredFont(forTextStyle: .body)
+        let small = NSFont.preferredFont(forTextStyle: .subheadline)
         for (slot, i) in visibleRange.enumerated() {
             let item = items[i]
             let y = 4 + CGFloat(slot) * Self.rowHeight

@@ -203,22 +203,16 @@ public final class GraphStore {
             })
     }
 
-    // swiftlint:disable:next force_try - a constant pattern: if it were invalid, every launch would crash in testing
-    private static let blockRefPattern = try! NSRegularExpression(pattern: #"\(\(([0-9a-fA-F-]{36})\)\)"#)
-
     /// Replaces `((block-id))` references with the text of the block they point to (for read-only display; the editor keeps the raw reference).
     public func expandBlockRefs(_ text: String) -> String {
         guard text.contains("((") else { return text }
-        var out = text
-        for m in Self.blockRefPattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).reversed() {
-            guard let idRange = Range(m.range(at: 1), in: text), let whole = Range(m.range, in: out) else { continue }
-            let id = String(text[idRange]).lowercased()
+        return text.replacing(#/\(\(([0-9a-fA-F-]{36})\)\)/#) { match in
+            let id = String(match.1).lowercased()
             var snippet = (try? graph.db.read { try String.fetchOne($0, sql: "SELECT text FROM blocks WHERE id = ?", arguments: [id]) }) ?? nil
             snippet = snippet?.components(separatedBy: "\n").first
             let short = snippet.map { $0.count > 120 ? String($0.prefix(120)) + "…" : $0 } ?? "(missing block)"
-            out.replaceSubrange(whole, with: "“\(short)”")
+            return "“\(short)”"
         }
-        return out
     }
 
     public func register(_ model: PageEditorModel) {
@@ -411,7 +405,7 @@ public final class GraphStore {
 
     public func show(_ message: String) {
         toast = message
-        Task { @MainActor in try? await Task.sleep(nanoseconds: 2_500_000_000); if self.toast == message { self.toast = nil } }
+        Task { @MainActor in try? await Task.sleep(for: .seconds(2.5)); if self.toast == message { self.toast = nil } }
     }
 
     // MARK: persistence of the window layout

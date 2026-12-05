@@ -14,24 +14,22 @@ struct SyncSettingsView: View {
         ZStack {
             Color.black.opacity(0.35).ignoresSafeArea().onTapGesture { store.settingsVisible = false }
             VStack(alignment: .leading, spacing: 14) {
-                Text("Sync").font(.system(size: 17, weight: .semibold)).foregroundStyle(ThemeColor.text)
+                Text("Sync").appText(.heading, weight: .semibold).foregroundStyle(ThemeColor.text)
                 Text("Your sync hub keeps every device in step. Get the address and a token for this device from `grim-sync`.")
-                    .font(.system(size: 12)).foregroundStyle(ThemeColor.dim)
+                    .appText(.note).foregroundStyle(ThemeColor.dim)
                 field("Hub address", "https://…:8447", text: $url)
                 secure("Token", text: $token)
                 field("This device's name", "iphone", text: $device)
-                if let message { Text(message).font(.system(size: 12)).foregroundStyle(ThemeColor.warning) }
+                if let message { Text(message).appText(.note).foregroundStyle(ThemeColor.warning) }
                 HStack {
                     Spacer()
-                    Button("Cancel") { store.settingsVisible = false }.buttonStyle(.plain).foregroundStyle(ThemeColor.dim)
-                    Button("Save & sync") { save() }.buttonStyle(.plain)
-                        .padding(.horizontal, 14).padding(.vertical, 7)
-                        .background(RoundedRectangle(cornerRadius: 7).fill(ThemeColor.accent)).foregroundStyle(ThemeColor.background)
+                    Button("Cancel") { store.settingsVisible = false }.buttonStyle(.secondary(fills: false))
+                    Button("Save & sync") { save() }.buttonStyle(.primary(compact: true))
                 }
             }
             .padding(20).frame(maxWidth: 420)
-            .background(RoundedRectangle(cornerRadius: 12).fill(ThemeColor.field))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(ThemeColor.line, lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(ThemeColor.field))
+            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(ThemeColor.line, lineWidth: 1))
             .padding(20)
         }
         .onAppear {
@@ -40,10 +38,10 @@ struct SyncSettingsView: View {
     }
 
     private func field(_ label: String, _ prompt: String, text: Binding<String>) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.system(size: 11)).foregroundStyle(ThemeColor.faint)
-            TextField(prompt, text: text).textFieldStyle(.plain).padding(8)
-                .background(RoundedRectangle(cornerRadius: 6).fill(ThemeColor.background)).foregroundStyle(ThemeColor.text)
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(label).appText(.meta).foregroundStyle(ThemeColor.faint)
+            TextField(prompt, text: text).textFieldStyle(.plain).padding(Space.s)
+                .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(ThemeColor.background)).foregroundStyle(ThemeColor.text)
                 #if os(iOS)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 #endif
@@ -51,10 +49,10 @@ struct SyncSettingsView: View {
     }
 
     private func secure(_ label: String, text: Binding<String>) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.system(size: 11)).foregroundStyle(ThemeColor.faint)
-            SecureField("", text: text).textFieldStyle(.plain).padding(8)
-                .background(RoundedRectangle(cornerRadius: 6).fill(ThemeColor.background)).foregroundStyle(ThemeColor.text)
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(label).appText(.meta).foregroundStyle(ThemeColor.faint)
+            SecureField("", text: text).textFieldStyle(.plain).padding(Space.s)
+                .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(ThemeColor.background)).foregroundStyle(ThemeColor.text)
         }
     }
 

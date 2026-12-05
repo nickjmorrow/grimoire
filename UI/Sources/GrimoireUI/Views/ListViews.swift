@@ -17,7 +17,7 @@ struct AllPagesView: View {
                     #if os(iOS)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     #endif
-                    .padding(8).background(RoundedRectangle(cornerRadius: 8).fill(ThemeColor.bar))
+                    .padding(Space.s).background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(ThemeColor.bar))
                 Picker("", selection: $sortByTitle) { Text("Recent").tag(false); Text("A–Z").tag(true) }
                     .pickerStyle(.segmented).frame(width: 130).labelsHidden()
             }.padding(14)
@@ -27,14 +27,14 @@ struct AllPagesView: View {
                         HStack {
                             Text(p.title).foregroundStyle(ThemeColor.text)
                             Spacer()
-                            Text(Date(timeIntervalSince1970: TimeInterval(p.updatedAt) / 1000), style: .date)
-                                .font(.system(size: 11)).foregroundStyle(ThemeColor.faint)
+                            Text(DisplayFormat.day(Date(timeIntervalSince1970: TimeInterval(p.updatedAt) / 1000)))
+                                .appText(.meta).foregroundStyle(ThemeColor.faint)
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain).listRowBackground(Color.clear)
                     .contextMenu { Button("Delete Page…", role: .destructive) { store.requestDeletePage(p.id) } }
-                    .swipeActions { Button("Delete") { store.requestDeletePage(p.id) }.tint(.red) }
+                    .swipeActions { Button("Delete") { store.requestDeletePage(p.id) }.tint(ThemeColor.danger) }
                 }
-            }.listStyle(.plain).scrollContentBackground(.hidden).calmScroll()
+            }.listStyle(.plain).listSurface().calmScroll()
         }
         .task(id: store.revision) {
             pages = (try? store.graph.db.read { try Page.fetchAll($0, sql: "SELECT * FROM pages WHERE kind = 'page' AND EXISTS (SELECT 1 FROM blocks WHERE page_id = pages.id) ORDER BY updated_at DESC") }) ?? []
@@ -61,12 +61,12 @@ struct TagsView: View {
                     HStack {
                         Text("#" + t.name).foregroundStyle(ThemeExtra.tag)
                         Spacer()
-                        Text("\(t.count)").font(.system(size: 12)).monospacedDigit().foregroundStyle(ThemeColor.faint)
+                        Text("\(t.count)").appText(.note).monospacedDigit().foregroundStyle(ThemeColor.faint)
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain).listRowBackground(Color.clear)
             }
         }
-        .listStyle(.plain).scrollContentBackground(.hidden).calmScroll()
+        .listStyle(.plain).listSurface().calmScroll()
         .task(id: store.revision) {
             tags = (try? store.graph.db.read { db in
                 try Row.fetchAll(db, sql: "SELECT t.name AS name, t.page_id AS page_id, COUNT(bt.block_id) AS n FROM tags t LEFT JOIN block_tags bt ON bt.tag_id = t.id GROUP BY t.id ORDER BY n DESC, t.name_lower")
@@ -91,22 +91,30 @@ struct SearchResultsView: View {
     }
 
     var body: some View {
-        List {
+        Group {
             if hits.isEmpty {
-                Text(query.isEmpty ? Self.emptyHint : "No results.").foregroundStyle(ThemeColor.dim)
-                    .listRowBackground(Color.clear)
+                EmptyState(query.isEmpty ? "Search your notes" : "No results", systemImage: "magnifyingglass",
+                           message: query.isEmpty ? Self.emptyHint : "Nothing matches “\(query)”.")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                results
             }
+        }
+        .task(id: query) { hits = (try? store.graph.search(query, limit: 100)) ?? [] }
+    }
+
+    private var results: some View {
+        List {
             ForEach(Array(hits.enumerated()), id: \.offset) { _, h in
                 Button { store.open(.page(h.pageID), in: paneID) } label: {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(store.page(id: h.pageID)?.title ?? "").font(.system(size: 12, weight: .semibold)).foregroundStyle(ThemeColor.info)
+                        Text(store.page(id: h.pageID)?.title ?? "").appText(.note, weight: .semibold).foregroundStyle(ThemeColor.info)
                         Text(h.snippet.replacingOccurrences(of: "[", with: "").replacingOccurrences(of: "]", with: ""))
-                            .font(.system(size: 13)).foregroundStyle(ThemeColor.text).lineLimit(3)
+                            .appText(.row).foregroundStyle(ThemeColor.text).lineLimit(3)
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain).listRowBackground(Color.clear)
             }
         }
-        .listStyle(.plain).scrollContentBackground(.hidden).calmScroll()
-        .task(id: query) { hits = (try? store.graph.search(query, limit: 100)) ?? [] }
+        .listStyle(.plain).listSurface().calmScroll()
     }
 }

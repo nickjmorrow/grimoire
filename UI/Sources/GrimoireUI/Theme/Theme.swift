@@ -132,7 +132,8 @@ extension Theme {
 
     private func font(family: String?, size: Double, weight: PlatformFont.Weight, mono: Bool) -> PlatformFont {
         if let family, let custom = PlatformFont(name: family, size: size) { return custom }
-        return mono ? PlatformFont.monospacedSystemFont(ofSize: size, weight: weight)
-                    : PlatformFont.systemFont(ofSize: size, weight: weight)
+        if mono { return PlatformFont.monospacedSystemFont(ofSize: size, weight: weight) }
+        // swiftlint:disable:next shared_ui_fixed_font_size
+        return PlatformFont.systemFont(ofSize: size, weight: weight)
     }
 }

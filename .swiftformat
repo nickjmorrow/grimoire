@@ -5,7 +5,7 @@
 --indentstrings false
 --ifdef no-indent
 --maxwidth none
---exclude **/.build,**/*.noindex,App/Grimoire.xcodeproj,tools
+--exclude **/.build,**/*.noindex,App/Grimoire.xcodeproj,tools,lint/shared-ui
 --disable wrapIfStatementBodies,wrapFunctionBodies,wrapPropertyBodies,wrapLoopBodies,wrapIfExpressionBodies,wrapMultilineStatementBraces,wrapArguments
 --disable consecutiveSpaces,blankLinesBetweenScopes,hoistTry,hoistAwait,hoistPatternLet,extensionAccessControl,redundantSwiftTestingSuite
 --disable indent,numberFormatting,noForceUnwrapInTests,preferKeyPath,opaqueGenericParameters,andOperator,conditionalAssignment,redundantReturn

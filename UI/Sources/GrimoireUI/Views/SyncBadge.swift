@@ -10,14 +10,15 @@ struct SyncBadge: View {
         if store.syncStatus != .off {
             Button(action: tap) {
                 HStack(spacing: 5) {
-                    Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(tint)
+                    Image(systemName: symbol).appText(.row, weight: .semibold).foregroundStyle(tint)
                         .symbolEffect(.pulse, isActive: store.syncStatus == .syncing)
-                    if !store.compact { Text(label).font(.system(size: 11.5)).foregroundStyle(ThemeColor.faint) }
+                    if !store.compact { Text(label).appText(.badge).foregroundStyle(ThemeColor.faint) }
                 }
                 .padding(.horizontal, 6).frame(height: 24)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(label)
             .help(detail)
         }
     }
@@ -59,9 +60,9 @@ struct SyncBadge: View {
         var parts = [label]
         if waiting > 0 { parts.append("\(waiting) change\(waiting == 1 ? "" : "s") waiting to send") }
         if store.typingUnsaved { parts.append("typing not saved yet") }
-        if let t = store.lastSyncedAt { parts.append("last synced \(t.formatted(.relative(presentation: .named)))") }
+        if let t = store.lastSyncedAt { parts.append("last synced \(DisplayFormat.ago(t))") }
         if let e = store.lastSyncError { parts.append(e) }
-        return parts.joined(separator: " · ")
+        return DisplayFormat.summary(parts)
     }
 
     private func tap() {

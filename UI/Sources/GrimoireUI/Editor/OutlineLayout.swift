@@ -116,7 +116,7 @@ extension OutlineLayoutFragment {
             let size = Self.diagramSize(image)
             image.draw(in: NSRect(x: x, y: y, width: size.width, height: size.height), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
         } else if let message = diagramError {
-            NSAttributedString(string: "Diagram error: " + message, attributes: [.font: NSFont.systemFont(ofSize: 12), .foregroundColor: metrics.danger]).draw(at: NSPoint(x: x, y: y))
+            NSAttributedString(string: "Diagram error: " + message, attributes: [.font: NSFont.preferredFont(forTextStyle: .callout), .foregroundColor: metrics.danger]).draw(at: NSPoint(x: x, y: y))
         }
         #else
         UIGraphicsPushContext(context)
@@ -125,7 +125,7 @@ extension OutlineLayoutFragment {
             let size = Self.diagramSize(image)
             image.draw(in: CGRect(x: x, y: y, width: size.width, height: size.height))
         } else if let message = diagramError {
-            NSAttributedString(string: "Diagram error: " + message, attributes: [.font: UIFont.systemFont(ofSize: 12), .foregroundColor: metrics.danger]).draw(at: CGPoint(x: x, y: y))
+            NSAttributedString(string: "Diagram error: " + message, attributes: [.font: UIFont.preferredFont(forTextStyle: .caption1), .foregroundColor: metrics.danger]).draw(at: CGPoint(x: x, y: y))
         }
         #endif
     }

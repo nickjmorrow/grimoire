@@ -18,9 +18,9 @@ struct ReferencesView: View {
             if !unlinked.isEmpty {
                 Button { showUnlinked.toggle() } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: showUnlinked ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .bold))
-                        Text("Unlinked references").font(.system(size: 11, weight: .semibold)).tracking(0.6)
-                        Text("\(unlinked.reduce(0) { $0 + $1.blocks.count })").font(.system(size: 11)).foregroundStyle(ThemeColor.faint)
+                        Image(systemName: showUnlinked ? "chevron.down" : "chevron.right").appText(.glyph, weight: .bold)
+                        Text("Unlinked references").appText(.meta, weight: .semibold).tracking(0.6)
+                        Text("\(unlinked.reduce(0) { $0 + $1.blocks.count })").appText(.meta).foregroundStyle(ThemeColor.faint)
                     }.foregroundStyle(ThemeColor.dim)
                 }.buttonStyle(.plain)
                 if showUnlinked { groupsView(unlinked) }
@@ -32,10 +32,7 @@ struct ReferencesView: View {
 
     private func section(_ title: String, count: Int, groups: [Reference]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text(title.uppercased()).font(.system(size: 11, weight: .semibold)).tracking(0.9)
-                Text("\(count)").font(.system(size: 11)).foregroundStyle(ThemeColor.faint)
-            }.foregroundStyle(ThemeColor.dim)
+            SectionLabel(title, count: count)
             groupsView(groups)
         }
     }
@@ -45,19 +42,19 @@ struct ReferencesView: View {
             ForEach(groups, id: \.page.id) { g in
                 VStack(alignment: .leading, spacing: 6) {
                     Button { store.open(.page(g.page.id)) } label: {
-                        Text(title(of: g.page)).font(.system(size: 13, weight: .semibold)).foregroundStyle(ThemeColor.info)
+                        Text(title(of: g.page)).appText(.row, weight: .semibold).foregroundStyle(ThemeColor.info)
                     }.buttonStyle(.plain)
                     ForEach(g.blocks, id: \.id) { b in
-                        HStack(alignment: .top, spacing: 8) {
-                            Circle().fill(ThemeExtra.bullet).frame(width: 5, height: 5).padding(.top, 8)
+                        HStack(alignment: .top, spacing: Space.s) {
+                            Circle().fill(ThemeExtra.bullet).frame(width: 5, height: 5).padding(.top, Space.s)
                             RenderedBlockText(text: b.text, store: store)
                         }
                         .contentShape(Rectangle())
                         .onTapGesture { store.open(.page(g.page.id), newPane: NSEventModifier.shiftHeld) }
                     }
                 }
-                .padding(12)
-                .background(RoundedRectangle(cornerRadius: CGFloat(store.theme.radius)).fill(ThemeColor.bar))
+                .padding(Space.m)
+                .background(RoundedRectangle(cornerRadius: CGFloat(store.theme.radius), style: .continuous).fill(ThemeColor.bar))
             }
         }
     }

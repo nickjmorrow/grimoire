@@ -37,7 +37,7 @@ struct PageView: View {
                     PageEditor(store: store, pageID: pageID, journal: page.journalDate.flatMap(JournalDate.init(iso:)))
                     ReferencesView(store: store, pageID: pageID)
                 } else {
-                    Text("This page no longer exists.").foregroundStyle(ThemeColor.dim).padding(40)
+                    EmptyState("This page no longer exists", systemImage: "doc.questionmark", message: "It was deleted here or on another device.").padding(.top, 40)
                 }
             }
             .padding(.bottom, 80)

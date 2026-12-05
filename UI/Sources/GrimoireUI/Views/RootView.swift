@@ -18,7 +18,7 @@ struct RootView: View {
             if store.issuesVisible { SyncIssuesView(store: store).transition(.opacity) }
             if store.paletteVisible { PaletteView(store: store).transition(.opacity) }
             if let toast = store.toast {
-                VStack { Spacer(); Text(toast).font(.system(size: 13)).padding(.horizontal, 14).padding(.vertical, 9)
+                VStack { Spacer(); Text(toast).appText(.row).padding(.horizontal, 14).padding(.vertical, 9)
                     .background(Capsule().fill(ThemeColor.field)).foregroundStyle(ThemeColor.text).padding(.bottom, 28)
                 }
                     .transition(.opacity)
@@ -80,10 +80,10 @@ struct RootView: View {
             if store.sidebarVisible {
                 Color.black.opacity(0.35).ignoresSafeArea().onTapGesture { store.sidebarVisible = false }
                 HStack(spacing: 0) { Sidebar(store: store).frame(width: 290); Divider().overlay(ThemeColor.line) }
-                    .transition(.move(edge: .leading))
+                    .enters(from: .leading)
             }
         }
-        .animation(.easeOut(duration: 0.18), value: store.sidebarVisible)
+        .animate(Motion.standard, value: store.sidebarVisible)
         #if os(iOS)
         .onChange(of: store.sidebarVisible) { _, visible in
             // The editor's keyboard and toolbar would otherwise stay up over the lower half of the sidebar.

@@ -31,22 +31,22 @@ struct ReviewView: View {
     private func content(_ m: ReviewModel) -> some View {
         VStack(spacing: 0) {
             HStack {
-                Text("\(m.counts.due) due · \(m.counts.new) new").font(.system(size: 12)).foregroundStyle(ThemeColor.dim)
-                if let scopeTitle { Text("· \(scopeTitle)").font(.system(size: 12)).foregroundStyle(ThemeColor.faint).lineLimit(1) }
+                Text("\(m.counts.due) due · \(m.counts.new) new").appText(.note).foregroundStyle(ThemeColor.dim)
+                if let scopeTitle { Text("· \(scopeTitle)").appText(.note).foregroundStyle(ThemeColor.faint).lineLimit(1) }
                 Spacer()
-                Text("\(m.answered) done").font(.system(size: 12)).foregroundStyle(ThemeColor.faint)
-                if m.canUndo { Button("Undo") { m.undo() }.buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(ThemeColor.info) }
+                Text("\(m.answered) done").appText(.note).foregroundStyle(ThemeColor.faint)
+                if m.canUndo { Button("Undo") { m.undo() }.buttonStyle(.plain).appText(.note).foregroundStyle(ThemeColor.info) }
             }
-            .padding(.horizontal, 24).padding(.top, 14)
+            .padding(.horizontal, Space.xl).padding(.top, 14)
             if let card = m.current {
                 // Top-anchored and scrollable: the question stays put when the answer appears, and a long answer can be read on a phone.
                 ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text(card.pageTitle).font(.system(size: 11, weight: .semibold)).tracking(0.8).textCase(.uppercase).foregroundStyle(ThemeColor.faint)
-                    RenderedBlockText(text: card.front, store: store).font(.system(size: 22, weight: .semibold))
+                    Text(card.pageTitle).appText(.meta, weight: .semibold).tracking(0.8).textCase(.uppercase).foregroundStyle(ThemeColor.faint)
+                    RenderedBlockText(text: card.front, store: store).appText(.question, weight: .semibold)
                     if m.revealed {
                         Divider().overlay(ThemeColor.line)
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: Space.s) {
                             ForEach(Array(card.back.enumerated()), id: \.offset) { _, line in
                                 let depth = line.prefix(while: { $0 == " " }).count / 2
                                 RenderedBlockText(text: String(line.drop(while: { $0 == " " })), store: store).padding(.leading, CGFloat(depth) * 18)
@@ -55,23 +55,20 @@ struct ReviewView: View {
                         }
                     }
                 }
-                .frame(maxWidth: 680, alignment: .leading).padding(.horizontal, 32).padding(.top, 40).padding(.bottom, 24)
+                .frame(maxWidth: 680, alignment: .leading).padding(.horizontal, Space.xxl).padding(.top, 40).padding(.bottom, Space.xl)
                 .frame(maxWidth: .infinity)
                 }
                 .calmScroll()
             } else {
-                Spacer(minLength: 12)
-                VStack(spacing: 8) {
-                    Image(systemName: "checkmark.circle").font(.system(size: 34)).foregroundStyle(ThemeColor.done)
-                    Text(m.answered > 0 ? "Done for now — \(m.answered) reviewed" : "Nothing due").font(.system(size: 16, weight: .medium)).foregroundStyle(ThemeColor.text)
-                }
-                Spacer(minLength: 12)
+                EmptyState(m.answered > 0 ? "Done for now" : "Nothing due", systemImage: "checkmark.circle",
+                           message: m.answered > 0 ? "\(m.answered) reviewed." : "Cards you add with #card show up here when they're due.")
+                    .frame(maxHeight: .infinity)
             }
             if m.current != nil {
                 controls(m)
                 #if os(macOS)
                 Text("space show answer, then Good  ·  1 Again  2 Hard  3 Good  4 Easy  ·  u undo  ·  esc leave")
-                    .font(.system(size: 11)).foregroundStyle(ThemeColor.faint).padding(.top, 10).padding(.bottom, 20)
+                    .appText(.meta).foregroundStyle(ThemeColor.faint).padding(.top, 10).padding(.bottom, 20)
                 #else
                 Color.clear.frame(height: 20)
                 #endif
@@ -102,22 +99,19 @@ struct ReviewView: View {
             HStack(spacing: 10) {
                 ForEach(Rating.allCases, id: \.self) { r in
                     Button { m.rate(r) } label: {
-                        VStack(spacing: 2) {
-                            Text(name(r)).font(.system(size: 13, weight: .semibold))
-                            Text(m.intervalLabels[r] ?? "").font(.system(size: 11)).foregroundStyle(ThemeColor.faint)
-                        }.frame(maxWidth: 96, minHeight: 44)
+                        VStack(spacing: Space.xxs) {
+                            Text(name(r)).appText(.row, weight: .semibold)
+                            Text(m.intervalLabels[r] ?? "").appText(.meta).foregroundStyle(ThemeColor.faint)
+                        }.frame(maxWidth: 96, minHeight: Target.minimum)
                     }
-                    .buttonStyle(.plain)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(ThemeColor.field))
+                    .buttonStyle(.pressable)
+                    .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(ThemeColor.field))
                     .foregroundStyle(r == .again ? ThemeColor.danger : r == .easy ? ThemeColor.done : ThemeColor.text)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.l)
         } else {
-            Button("Show answer") { m.reveal() }.buttonStyle(.plain)
-                .padding(.horizontal, 22).frame(height: 38)
-                .background(RoundedRectangle(cornerRadius: 8).fill(ThemeColor.accent))
-                .foregroundStyle(ThemeColor.background)
+            Button("Show answer") { m.reveal() }.buttonStyle(.primary(compact: true))
         }
     }
 

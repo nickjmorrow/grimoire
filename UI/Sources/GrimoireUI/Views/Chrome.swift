@@ -24,6 +24,8 @@ extension View {
 /// A small circular toolbar button.
 struct IconButton: View {
     let symbol: String
+    /// What the button does, for VoiceOver and the hover tip: the glyph alone says nothing to someone who can't see it.
+    let label: String
     let store: GraphStore
     var enabled = true
     let action: () -> Void
@@ -39,7 +41,7 @@ struct IconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .semibold))
+                .appText(.note, weight: .semibold)
                 .frame(width: 24, height: 24)
                 .foregroundStyle(enabled ? ThemeColor.dim : ThemeColor.faint).opacity(enabled ? 1 : 0.5)
                 .background(Circle().fill(ThemeColor.field.opacity(hover && enabled ? 1 : 0)))
@@ -47,6 +49,8 @@ struct IconButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .help(label)
         .disabled(!enabled)
         .onHover { hover = $0 }
     }

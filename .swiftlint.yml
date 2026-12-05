@@ -1,6 +1,6 @@
 # Lint for mistakes, not style: SwiftFormat owns layout. Short names (db, op, w) and long lines are this codebase's style.
 included: [Core, UI, CLI, App]
-excluded: ["**/.build", "**/*.noindex", App/Grimoire.xcodeproj, tools]
+excluded: ["**/.build", "**/*.noindex", App/Grimoire.xcodeproj, tools, lint/shared-ui]
 disabled_rules:
   - identifier_name
   - line_length
@@ -15,6 +15,8 @@ disabled_rules:
   - switch_case_alignment
   - implicit_optional_initialization
   - optional_data_string_conversion
+  # Theme.swift turns off a SharedUI rule that only lint/shared-ui knows; lint/suppressions.allow is what polices disables.
+  - superfluous_disable_command
 # Size limits warn and never fail the check: they mark files worth splitting.
 file_length: { warning: 800, error: 100000 }
 type_body_length: { warning: 600, error: 100000 }

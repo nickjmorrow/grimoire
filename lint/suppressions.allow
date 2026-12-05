@@ -1,0 +1,5 @@
+# Lint and format suppressions this app permits, one per line:
+#   file | directive | reason
+# lint/shared-ui/shared-ui-lint fails on any swiftlint:disable or swiftformat:disable in app code that is not listed here,
+# and on any line here that is no longer in the code.
+UI/Sources/GrimoireUI/Theme/Theme.swift | swiftlint:disable:next shared_ui_fixed_font_size | The outline's type size is a number in the reader's theme file (Theme.Fonts), applied to AppKit and UIKit text views; a text style can't carry a size the reader chose

@@ -69,7 +69,7 @@ public final class MermaidRenderer {
             let w = max(40, d["w"] as? Double ?? 300), h = max(30, d["h"] as? Double ?? 200)
             web.frame = NSRect(x: 0, y: 0, width: w, height: h)
             window?.setContentSize(NSSize(width: w, height: h))
-            try? await Task.sleep(nanoseconds: 60_000_000)
+            try? await Task.sleep(for: .milliseconds(60))
             let cfg = WKSnapshotConfiguration(); cfg.rect = NSRect(x: 0, y: 0, width: w, height: h); cfg.afterScreenUpdates = true
             let img = try await web.takeSnapshot(configuration: cfg)
             memory[key] = img

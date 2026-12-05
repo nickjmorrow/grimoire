@@ -18,7 +18,7 @@ struct PaletteView: View {
                 HStack(spacing: 10) {
                     Image(systemName: store.paletteMode == .search ? "text.magnifyingglass" : store.paletteMode == .commands ? "command" : "magnifyingglass").foregroundStyle(ThemeColor.faint)
                     TextField(placeholder, text: $query)
-                        .textFieldStyle(.plain).font(.system(size: 16)).foregroundStyle(ThemeColor.text)
+                        .textFieldStyle(.plain).appText(.input).foregroundStyle(ThemeColor.text)
                         #if os(iOS)
                         .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.go)
                         #endif
@@ -26,11 +26,11 @@ struct PaletteView: View {
                         .onSubmit { run(newPane: false) }
                         .accessibilityIdentifier("palette-field")
                 }
-                .padding(.horizontal, 16).frame(height: 50)
+                .padding(.horizontal, Space.l).frame(height: 50)
                 Divider().overlay(ThemeColor.line)
                 ScrollViewReader { proxy in
                     ScrollView {
-                        LazyVStack(spacing: 2) {
+                        LazyVStack(spacing: Space.xxs) {
                             ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
                                 row(item, selected: i == selection)
                                     .id(item.id)
@@ -44,9 +44,9 @@ struct PaletteView: View {
                 }
             }
             .frame(maxWidth: 580)
-            .padding(.horizontal, 12)
-            .background(RoundedRectangle(cornerRadius: 12).fill(ThemeColor.field))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(ThemeColor.line, lineWidth: 1))
+            .padding(.horizontal, Space.m)
+            .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(ThemeColor.field))
+            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(ThemeColor.line, lineWidth: 1))
             .shadow(color: .black.opacity(0.4), radius: 24, y: 10)
             .padding(.top, store.compact ? 8 : 90)
         }
@@ -83,13 +83,13 @@ struct PaletteView: View {
     private func row(_ item: PaletteItem, selected: Bool) -> some View {
         HStack(spacing: 10) {
             Image(systemName: item.symbol).frame(width: 18).foregroundStyle(selected ? ThemeColor.accent : ThemeColor.faint)
-            Text(item.title).lineLimit(1).font(.system(size: 14)).foregroundStyle(ThemeColor.text)
-            if let s = item.subtitle { Text(s).font(.system(size: 12)).foregroundStyle(ThemeColor.faint).lineLimit(1) }
+            Text(item.title).lineLimit(1).appText(.item).foregroundStyle(ThemeColor.text)
+            if let s = item.subtitle { Text(s).appText(.note).foregroundStyle(ThemeColor.faint).lineLimit(1) }
             Spacer(minLength: 8)
-            if !store.compact, let k = item.shortcut { Text(k).font(.system(size: 12, design: .rounded)).foregroundStyle(ThemeColor.dim) }
+            if !store.compact, let k = item.shortcut { Text(k).appText(.note, design: .rounded).foregroundStyle(ThemeColor.dim) }
         }
         .padding(.horizontal, 10).frame(height: 32)
-        .background(RoundedRectangle(cornerRadius: 7).fill(selected ? store.selectionFill : .clear))
+        .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(selected ? store.selectionFill : .clear))
         .contentShape(Rectangle())
     }
 }

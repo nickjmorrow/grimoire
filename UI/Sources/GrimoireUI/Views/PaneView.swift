@@ -36,24 +36,24 @@ struct PaneView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 4) {
-            IconButton(symbol: "sidebar.left", store: store) { store.sidebarVisible.toggle() }
-            IconButton(symbol: "chevron.left", store: store, enabled: pane.canGoBack) { store.back(in: pane.id) }
-            IconButton(symbol: "chevron.right", store: store, enabled: pane.canGoForward) { store.forward(in: pane.id) }
-            Text(title).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
+        HStack(spacing: Space.xs) {
+            IconButton(symbol: "sidebar.left", label: "Sidebar", store: store) { store.sidebarVisible.toggle() }
+            IconButton(symbol: "chevron.left", label: "Back", store: store, enabled: pane.canGoBack) { store.back(in: pane.id) }
+            IconButton(symbol: "chevron.right", label: "Forward", store: store, enabled: pane.canGoForward) { store.forward(in: pane.id) }
+            Text(title).appText(.barTitle, weight: .medium).lineLimit(1)
                 .foregroundStyle(ThemeColor.dim).padding(.leading, 6)
             Spacer()
             if case .page(let id) = pane.location, let p = store.page(id: id) {
-                IconButton(symbol: p.favorite ? "star.fill" : "star", store: store) { store.toggleFavorite(pageID: id) }
+                IconButton(symbol: p.favorite ? "star.fill" : "star", label: p.favorite ? "Remove from Favorites" : "Add to Favorites", store: store) { store.toggleFavorite(pageID: id) }
             }
             SyncBadge(store: store)
-            IconButton(symbol: "magnifyingglass", store: store) { store.showPalette(.all) }
+            IconButton(symbol: "magnifyingglass", label: "Search", store: store) { store.showPalette(.all) }
             if !store.compact {
-                IconButton(symbol: "rectangle.split.2x1", store: store, enabled: store.panes.count < GraphStore.maxPanes) {
+                IconButton(symbol: "rectangle.split.2x1", label: "Open in New Pane", store: store, enabled: store.panes.count < GraphStore.maxPanes) {
                     store.open(pane.location, newPane: true)
                 }
             }
-            if store.panes.count > 1, !store.compact { IconButton(symbol: "xmark", store: store) { store.closePane(pane.id) } }
+            if store.panes.count > 1, !store.compact { IconButton(symbol: "xmark", label: "Close Pane", store: store) { store.closePane(pane.id) } }
         }
         .padding(.horizontal, store.compact ? 4 : 8).frame(height: store.compact ? 44 : 38)
         .background(ThemeColor.bar.opacity(0.55))

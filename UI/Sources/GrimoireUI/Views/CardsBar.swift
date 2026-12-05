@@ -26,49 +26,49 @@ struct CardsBar: View {
                     if groups.isEmpty { review(nil) } else { showGroups.toggle() }
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "rectangle.stack").font(.system(size: 11))
-                        Text(Self.summary(counts)).font(.system(size: 12, weight: .medium))
+                        Image(systemName: "rectangle.stack").appText(.meta)
+                        Text(Self.summary(counts)).appText(.note, weight: .medium)
                     }
                     .padding(.horizontal, 10).frame(height: 24)
                     .background(Capsule().fill(ThemeColor.field))
                     .foregroundStyle(counts.due + counts.new > 0 ? ThemeColor.info : ThemeColor.dim)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .help("Review this page's flashcards")
                 Spacer()
             }
             if showGroups { picker(counts) }
             }
-            .padding(.horizontal, CGFloat(store.theme.spacing.pagePadding) + 4).padding(.bottom, 8)
+            .padding(.horizontal, CGFloat(store.theme.spacing.pagePadding) + 4).padding(.bottom, Space.s)
         }
     }
 
     static func summary(_ c: CardCounts) -> String {
         let cards = "\(c.total) card\(c.total == 1 ? "" : "s")"
-        if c.due + c.new == 0 { return cards + " · all caught up" }
-        return cards + " · " + [c.due > 0 ? "\(c.due) due" : nil, c.new > 0 ? "\(c.new) new" : nil].compactMap { $0 }.joined(separator: ", ")
+        if c.due + c.new == 0 { return DisplayFormat.summary([cards, "all caught up"]) }
+        return DisplayFormat.summary([cards, [c.due > 0 ? "\(c.due) due" : nil, c.new > 0 ? "\(c.new) new" : nil].compactMap { $0 }.joined(separator: ", ")])
     }
 
     private func picker(_ all: CardCounts) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 row("Whole page", all, depth: 0, bold: true) { review(nil) }
-                Divider().overlay(ThemeColor.line).padding(.vertical, 4)
+                Divider().overlay(ThemeColor.line).padding(.vertical, Space.xs)
                 ForEach(groups) { g in row(Self.cleaned(g.title), g.counts, depth: g.depth, bold: false) { review(g.blockID) } }
             }
-            .padding(8)
+            .padding(Space.s)
         }
         .frame(maxWidth: 420, maxHeight: 360)
-        .background(RoundedRectangle(cornerRadius: 8).fill(ThemeColor.field))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(ThemeColor.line))
+        .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(ThemeColor.field))
+        .overlay(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).stroke(ThemeColor.line))
     }
 
     private func row(_ title: String, _ c: CardCounts, depth: Int, bold: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 8) {
-                Text(title).font(.system(size: 13, weight: bold ? .semibold : .regular)).lineLimit(1).truncationMode(.tail)
+            HStack(spacing: Space.s) {
+                Text(title).appText(.row, weight: bold ? .semibold : .regular).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 8)
-                Text(c.due + c.new > 0 ? "\(c.due + c.new) to do" : "\(c.total)").font(.system(size: 11))
+                Text(c.due + c.new > 0 ? "\(c.due + c.new) to do" : "\(c.total)").appText(.meta)
                     .foregroundStyle(c.due + c.new > 0 ? ThemeColor.info : ThemeColor.faint)
             }
             .padding(.leading, CGFloat(depth) * 14 + 6).padding(.trailing, 6).frame(height: 26)

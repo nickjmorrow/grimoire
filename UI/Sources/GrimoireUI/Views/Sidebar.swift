@@ -16,12 +16,12 @@ struct Sidebar: View {
 
     private var list: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text("Grimoire")
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .appText(.row, weight: .heavy, design: .rounded)
                     .tracking(0.6)
                     .foregroundStyle(ThemeColor.accent)
-                    .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 10)
+                    .padding(.horizontal, Space.m).padding(.top, 14).padding(.bottom, 10)
                 row("Journals", "calendar", .journals)
                 row("All pages", "doc.text", .allPages)
                 row("Tags", "tag", .tags)
@@ -33,20 +33,23 @@ struct Sidebar: View {
                 header("Recent")
                 ForEach(store.recents, id: \.id) { pageRow($0, icon: nil) }
             }
-            .padding(.horizontal, 8).padding(.bottom, 16)
+            .padding(.horizontal, Space.s).padding(.bottom, Space.l)
         }
         .calmScroll()
     }
 
     @ViewBuilder private var footer: some View {
         if store.syncStatus != .off {
-            HStack(spacing: 6) {
-                Circle().frame(width: 6, height: 6).foregroundStyle(syncColor)
-                Text(store.syncStatus.label).font(.system(size: 11)).foregroundStyle(ThemeColor.faint)
-                Spacer()
+            Button(action: tapSync) {
+                HStack(spacing: 6) {
+                    Circle().frame(width: 6, height: 6).foregroundStyle(syncColor).accessibilityHidden(true)
+                    Text(store.syncStatus.label).appText(.meta).foregroundStyle(ThemeColor.faint)
+                    Spacer()
+                }
+                .padding(.horizontal, 14).padding(.vertical, Space.s)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 14).padding(.vertical, 8)
-            .contentShape(Rectangle()).onTapGesture { tapSync() }
+            .buttonStyle(.plain)
         }
     }
 
@@ -67,10 +70,8 @@ struct Sidebar: View {
     }
 
     private func header(_ title: String) -> some View {
-        Text(title.uppercased())
-            .font(.system(size: 10.5, weight: .semibold)).tracking(0.9)
-            .foregroundStyle(ThemeColor.faint)
-            .padding(.horizontal, 10).padding(.top, 16).padding(.bottom, 4)
+        SectionLabel(title)
+            .padding(.horizontal, 10).padding(.top, Space.l).padding(.bottom, Space.xs)
     }
 
     private func row(_ title: String, _ symbol: String, _ location: Location) -> some View {
@@ -112,17 +113,17 @@ struct SidebarRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s) {
                 if let symbol {
-                    Image(systemName: symbol).font(.system(size: Self.touchScale * 11.5)).frame(width: Self.touchScale * 16)
+                    Image(systemName: symbol).appText(.sidebarIcon).frame(width: Self.touchScale * 16)
                         .foregroundStyle(active ? ThemeColor.accent : ThemeColor.faint)
                 }
-                Text(title).font(.system(size: Self.touchScale * 13)).lineLimit(1)
+                Text(title).appText(.sidebarRow).lineLimit(1)
                     .foregroundStyle(active ? ThemeColor.text : ThemeColor.dim)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 10).padding(.vertical, Self.verticalPadding)
-            .background(RoundedRectangle(cornerRadius: 6).fill(ThemeColor.field.opacity(active ? 1 : hover ? 0.5 : 0)))
+            .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(ThemeColor.field.opacity(active ? 1 : hover ? 0.5 : 0)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
