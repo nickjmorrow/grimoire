@@ -10,18 +10,18 @@ custom_rules:
   shared_ui_color_literal:
     name: "Color literal"
     regex: '\b(Color|UIColor|NSColor)\s*\(\s*(red:|hex|white:|light:|rgb|srgbRed:|\.sRGB|\.displayP3)|#colorLiteral|\.init\(hex'
-    message: "Use a ThemeColor role instead (ThemeColor.text, .dim, .faint, .accent, .card, .line, .done, .danger…), or ThemeExtra(\"name\") for one of the app's own colors. A new color goes in SharedUI's Themes.swift, not in the app."
+    message: "Use a ThemeColor role instead (ThemeColor.text, .dim, .faint, .accent, .card, .line, .done, .danger…), or ThemeExtra(\"name\") for one of the app's own colors. A stored color is RGB(hex: text)?.color; a scrim or shadow is ThemeOverlay. A new color goes in SharedUI's Themes.swift, not in the app."
     match_kinds: [identifier, typeidentifier, argument, keyword, objectliteral]
     severity: error
   shared_ui_fixed_font_size:
     name: "Fixed font size"
     regex: '(\.system|Font\.system)\(\s*size:|\.custom\([^)]*size:\s*[0-9.]+\s*\)|systemFont\(ofSize:'
-    message: "Use .textRole(.body | .secondary | .caption | .headline | .title | .figure…) or a text style (.font(.subheadline)); a fixed size ignores Dynamic Type. A custom font needs relativeTo: (.custom(name, size: 18, relativeTo: .body))."
+    message: "Use .textRole(.body | .secondary | .caption | .headline | .title | .figure…) or a text style (.font(.subheadline)); a fixed size ignores Dynamic Type. A custom font needs relativeTo: (.custom(name, size: 18, relativeTo: .body)); the theme's title face is .titleFace(.title3). Only a fixed drawing scaled as a whole (a widget plate) takes Font.drawing(size:)."
     severity: error
   shared_ui_literal_radius:
     name: "Literal corner radius"
     regex: 'cornerRadius:\s*[0-9]'
-    message: "Use a Radius token: Radius.small (6), .control (10), .card (12), .sheet (20), or Radius.nested(in:padding:) for a fill inside a rounded shape."
+    message: "Use a Radius token: Radius.xxs (2), .xs (4), .small (6), .control (10), .card (12), .sheet (20), .widget (22), .widgetInset (16), or Radius.nested(in:padding:) for a fill inside a rounded shape."
     severity: error
   shared_ui_foreground_color:
     name: "foregroundColor is deprecated"
@@ -56,4 +56,10 @@ custom_rules:
     name: "Task.sleep(nanoseconds:) is the old API"
     regex: 'Task\.sleep\(\s*nanoseconds:'
     message: "Use try await Task.sleep(for: .seconds(1)) (or .milliseconds(…)) instead of Task.sleep(nanoseconds:)."
+    severity: error
+  shared_ui_named_color:
+    name: "Named SwiftUI color"
+    regex: '\.(foregroundStyle|foregroundColor|fill|tint|background|stroke|strokeBorder|border|shadow)\(\s*(color:\s*)?\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|gray)\b|\bColor\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|gray)\b'
+    message: "Use a ThemeColor role instead of a named color: .red is ThemeColor.danger, .orange and .yellow are .warning (or .record for a highlight), .green is .done, .blue is .info or .accent, .gray is .dim or .faint; another hue is ThemeExtra(\"name\") from the app's theme. A destructive button takes role: .destructive, not a tint."
+    match_kinds: [identifier, typeidentifier, argument]
     severity: error

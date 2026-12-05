@@ -78,7 +78,7 @@ struct RootView: View {
         ZStack(alignment: .leading) {
             PaneView(store: store, pane: store.focusedPane)
             if store.sidebarVisible {
-                Color.black.opacity(0.35).ignoresSafeArea().onTapGesture { store.sidebarVisible = false }
+                ThemeOverlay.scrimColor.ignoresSafeArea().onTapGesture { store.sidebarVisible = false }
                 HStack(spacing: 0) { Sidebar(store: store).frame(width: 290); Divider().overlay(ThemeColor.line) }
                     .enters(from: .leading)
             }

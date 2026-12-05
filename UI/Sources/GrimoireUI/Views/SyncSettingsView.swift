@@ -12,7 +12,7 @@ struct SyncSettingsView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.35).ignoresSafeArea().onTapGesture { store.settingsVisible = false }
+            ThemeOverlay.scrimColor.ignoresSafeArea().onTapGesture { store.settingsVisible = false }
             VStack(alignment: .leading, spacing: 14) {
                 Text("Sync").appText(.heading, weight: .semibold).foregroundStyle(ThemeColor.text)
                 Text("Your sync hub keeps every device in step. Get the address and a token for this device from `grim-sync`.")

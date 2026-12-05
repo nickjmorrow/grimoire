@@ -9,7 +9,7 @@ struct SyncIssuesView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.35).ignoresSafeArea().onTapGesture { store.issuesVisible = false }
+            ThemeOverlay.scrimColor.ignoresSafeArea().onTapGesture { store.issuesVisible = false }
             VStack(alignment: .leading, spacing: Space.m) {
                 Text("Sync issues").appText(.heading, weight: .semibold).foregroundStyle(ThemeColor.text)
                 Text("These changes didn't make it to the other devices. Each was dropped here so sync keeps going; the text is shown so you can redo anything that mattered.")

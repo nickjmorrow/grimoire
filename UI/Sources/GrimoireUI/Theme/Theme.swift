@@ -88,10 +88,15 @@ extension Theme {
                             info: Self.rgb(c.link), record: Self.rgb(c.accent))
         }
         let extras: [String: SharedTheme.Extra] = [
-            "tag": .init(dark: Self.rgb(colors.tag)), "bullet": .init(dark: Self.rgb(colors.bullet)),
-            "code": .init(dark: Self.rgb(colors.code)), "codeBackground": .init(dark: Self.rgb(colors.codeBackground), isSurface: true),
+            "tag": Self.extra(colors.tag), "bullet": Self.extra(colors.bullet),
+            "code": Self.extra(colors.code), "codeBackground": Self.extra(colors.codeBackground, isSurface: true),
         ]
         return SharedTheme(name: name, dark: swatch, light: swatch, extras: extras)
+    }
+
+    /// A theme file's hex string as a shared extra, keeping its alpha.
+    private static func extra(_ hex: String, isSurface: Bool = false) -> SharedTheme.Extra {
+        .init(dark: rgb(hex), isSurface: isSurface, opacity: HexColor.rgba(hex)?.a ?? 1)
     }
 
     /// A theme file's hex string as a shared color (alpha is dropped). Invalid hex is magenta, like everywhere else.

@@ -47,7 +47,7 @@ struct PaletteView: View {
             .padding(.horizontal, Space.m)
             .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(ThemeColor.field))
             .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).stroke(ThemeColor.line, lineWidth: 1))
-            .shadow(color: .black.opacity(0.4), radius: 24, y: 10)
+            .shadow(color: ThemeOverlay.shadowColor, radius: 24, y: 10)
             .padding(.top, store.compact ? 8 : 90)
         }
         .onAppear { query = ""; refresh(); focused = true }
