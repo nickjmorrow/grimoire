@@ -18,6 +18,8 @@ export const SESSION_MAX_MS = 8 * 60 * 60_000
 export const SESSION_IDLE_MS = 30 * 60_000
 const CHALLENGE_MS = 5 * 60_000
 const LOGIN_TRIES_PER_MINUTE = 10
+/** Challenges waiting for an answer, at most; asking for more drops the oldest. */
+const MAX_PENDING_CHALLENGES = 100
 
 type Stored = { id: string; publicKey: string; counter: number; transports?: string[]; name: string; createdAt: number }
 
@@ -58,6 +60,7 @@ class Challenges {
   add(challenge: string): void {
     const now = Date.now()
     for (const [c, at] of this.pending) if (now - at > CHALLENGE_MS) this.pending.delete(c)
+    while (this.pending.size >= MAX_PENDING_CHALLENGES) this.pending.delete(this.pending.keys().next().value!)
     this.pending.set(challenge, now)
   }
   take = (challenge: string): boolean => {
@@ -67,7 +70,10 @@ class Challenges {
   }
 }
 
-export type AuthConfig = { rpId: string; origins: string[]; file: string }
+/** `origins`: where sign-in may happen. `enrollOrigin`: the only place a passkey may be registered. */
+export type AuthConfig = { rpId: string; origins: string[]; enrollOrigin: string; file: string }
+
+export type LoginResult = 'ok' | 'rejected' | 'too-many'
 
 export class Passkeys {
   private config: AuthConfig
@@ -115,7 +121,7 @@ export class Passkeys {
     const result = await verifyRegistrationResponse({
       response,
       expectedChallenge: this.challenges.take,
-      expectedOrigin: this.config.origins,
+      expectedOrigin: this.config.enrollOrigin,
       expectedRPID: this.config.rpId,
       requireUserVerification: true,
     })
@@ -141,16 +147,16 @@ export class Passkeys {
     return options
   }
 
-  /** True when the response is a valid sign-in by a registered passkey. Never throws: any failure is just "no". */
-  async login(response: AuthenticationResponseJSON): Promise<boolean> {
+  /** 'ok' for a valid sign-in by a registered passkey; 'too-many' past the per-minute limit. Never throws. */
+  async login(response: AuthenticationResponseJSON): Promise<LoginResult> {
     const now = Date.now()
     this.tries = this.tries.filter((t) => now - t < 60_000)
-    if (this.tries.length >= LOGIN_TRIES_PER_MINUTE) return false
+    if (this.tries.length >= LOGIN_TRIES_PER_MINUTE) return 'too-many'
     this.tries.push(now)
     try {
       const list = this.read()
       const stored = list.find((p) => p.id === response?.id)
-      if (!stored) return false
+      if (!stored) return 'rejected'
       const result = await verifyAuthenticationResponse({
         response,
         expectedChallenge: this.challenges.take,
@@ -164,12 +170,12 @@ export class Passkeys {
         },
         requireUserVerification: true,
       })
-      if (!result.verified) return false
+      if (!result.verified) return 'rejected'
       stored.counter = result.authenticationInfo.newCounter
       this.write(list)
-      return true
+      return 'ok'
     } catch {
-      return false
+      return 'rejected'
     }
   }
 }

@@ -143,7 +143,7 @@ export function SearchScreen({ query }: { query: string }) {
       <ul className="hits">
         {hits.map((h, i) => (
           <li key={`${h.title}${h.blockId ?? i}`}>
-            <TitleLink title={h.title} className="reference-source" />
+            <TitleLink title={h.title} label={h.journalDate ? longDate(h.journalDate) : undefined} className="reference-source" />
             {h.blockId && (
               <p className="snippet">
                 <Snippet text={h.snippet} />

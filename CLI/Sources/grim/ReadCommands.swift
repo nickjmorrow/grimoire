@@ -31,7 +31,7 @@ struct PageCmd: ParsableCommand {
     func run() throws {
         try guarded {
             let graph = try g.open()
-            guard let page = try graph.page(titled: title) else { throw GraphError.pageNotFound(title) }
+            guard let page = try graph.page(titled: clean(title)) else { throw GraphError.pageNotFound(clean(title)) }
             try pageOutput(graph, page, json: g.json)
         }
     }
@@ -72,7 +72,7 @@ struct Backlinks: ParsableCommand {
     func run() throws {
         try guarded {
             let graph = try g.open()
-            guard let page = try graph.page(titled: title) else { throw GraphError.pageNotFound(title) }
+            guard let page = try graph.page(titled: clean(title)) else { throw GraphError.pageNotFound(clean(title)) }
             let refs = try graph.backlinks(pageID: page.id)
             if g.json { printJSON(refs.map { ["page": pageDict($0.page), "blocks": $0.blocks.map(flatBlockDict)] as [String: Any] }) }
             else { for r in refs { print("## \(r.page.title)"); for b in r.blocks { print("- \(b.text)  [\(b.id)]") } } }
@@ -109,7 +109,7 @@ struct TagCmd: ParsableCommand {
     @Argument var tag: String
     func run() throws {
         try guarded {
-            let blocks = try g.open().blocks(taggedWith: tag)
+            let blocks = try g.open().blocks(taggedWith: clean(tag))
             if g.json { printJSON(blocks.map(flatBlockDict)) } else { for b in blocks { print("- \(b.text)  [\(b.id)]") } }
         }
     }
@@ -122,7 +122,7 @@ struct Prop: ParsableCommand {
     @Argument var value: String?
     func run() throws {
         try guarded {
-            let blocks = try g.open().blocks(withProperty: key, value: value)
+            let blocks = try g.open().blocks(withProperty: clean(key), value: value.map(clean))
             if g.json { printJSON(blocks.map(flatBlockDict)) } else { for b in blocks { print("- \(b.text)  [\(b.id)]") } }
         }
     }

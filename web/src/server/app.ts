@@ -7,12 +7,15 @@ import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { type Context, Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { type Passkeys, SESSION_MAX_MS, type Sessions } from './auth.ts'
 import { GrimError } from './grim.ts'
 import { BadRequest, type Notes } from './notes.ts'
 
 const COOKIE = 'grimoire_session'
+// The largest block (100,000 characters) as JSON, with room to spare; anything bigger is refused unread.
+const MAX_BODY = 1024 * 1024
 const ASSET_NAME = /^[a-f0-9]{64}(\.[a-z0-9]{1,5})?$/
 const ASSET_TYPES: Record<string, string> = {
   png: 'image/png',
@@ -37,6 +40,7 @@ export type AppDeps = {
 }
 
 function secure(app: Hono): void {
+  app.use('*', bodyLimit({ maxSize: MAX_BODY, onError: (c) => c.json({ error: 'that request is too large' }, 413) }))
   app.use('*', async (c, next) => {
     await next()
     c.header('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
@@ -49,7 +53,8 @@ function secure(app: Hono): void {
     if (err instanceof BadRequest) return c.json({ error: err.message }, 400)
     if (err instanceof GrimError && err.code === 2) return c.json({ error: 'not found' }, 404)
     if (err instanceof GrimError && err.code === 3) return c.json({ error: err.message }, 409)
-    console.error(err)
+    // Never the message or stack: grim's errors can quote note text, and the log is not the place for it.
+    console.error(err instanceof GrimError ? `grim ${err.subcommand} failed (exit ${err.code})` : `${c.req.method} ${c.req.routePath} failed: ${err.name}`)
     return c.json({ error: 'something went wrong on the server' }, 500)
   })
 }
@@ -81,7 +86,9 @@ export function createApp(deps: AppDeps): Hono {
 
   app.post('/api/auth/login/options', async (c) => c.json(await passkeys.loginOptions()))
   app.post('/api/auth/login/verify', async (c) => {
-    if (!(await passkeys.login((await json(c)) as never))) return c.json({ error: 'that passkey was not accepted' }, 401)
+    const result = await passkeys.login((await json(c)) as never)
+    if (result === 'too-many') return c.json({ error: 'too many sign-in attempts; wait a minute' }, 429)
+    if (result !== 'ok') return c.json({ error: 'that passkey was not accepted' }, 401)
     setCookie(c, COOKIE, sessions.create(), { httpOnly: true, secure: true, sameSite: 'Strict', path: '/', maxAge: SESSION_MAX_MS / 1000 })
     return c.json({ ok: true })
   })

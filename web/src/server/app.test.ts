@@ -18,7 +18,7 @@ beforeAll(async () => {
   const graph = await makeTestGraph()
   ;({ cleanup, dir } = graph)
   const sessions = new Sessions()
-  const passkeys = new Passkeys({ rpId: 'notes.test', origins: [ORIGIN], file: join(dir, 'passkeys.json') })
+  const passkeys = new Passkeys({ rpId: 'notes.test', origins: [ORIGIN], enrollOrigin: 'https://enroll.test', file: join(dir, 'passkeys.json') })
   app = createApp({ notes: new Notes(graph.grim), passkeys, sessions, origins: [ORIGIN], graph: dir })
   enroll = createEnrollApp({ passkeys, origin: 'https://enroll.test' })
   cookie = `grimoire_session=${sessions.create()}`
@@ -62,6 +62,30 @@ describe('who gets in', () => {
     expect((await enroll.request('/enroll/options', { method: 'POST', headers: { Origin: ORIGIN } })).status).toBe(403)
   })
 
+  it('signs in with a cookie scripts and other sites cannot use, and says when to slow down', async () => {
+    let next: 'ok' | 'too-many' = 'ok'
+    const stub = { login: async () => next } as unknown as Passkeys
+    const signIn = createApp({ notes: new Notes(async () => null), passkeys: stub, sessions: new Sessions(), origins: [ORIGIN], graph: dir })
+    const verify = () =>
+      signIn.request('/api/auth/login/verify', {
+        method: 'POST',
+        headers: { Origin: ORIGIN, 'X-Grimoire': '1', 'Content-Type': 'application/json' },
+        body: '{}',
+      })
+    const cookie = (await verify()).headers.get('set-cookie') ?? ''
+    expect(cookie).toMatch(/^grimoire_session=[\w-]{43};/)
+    for (const flag of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/', 'Max-Age=28800']) expect(cookie).toContain(flag)
+    next = 'too-many'
+    const limited = await verify()
+    expect(limited.status).toBe(429)
+    expect(limited.headers.get('set-cookie')).toBeNull()
+  })
+
+  it('refuses an oversized request without reading it', async () => {
+    const res = await send('POST', '/api/auth/login/verify', { pad: 'x'.repeat(2 * 1024 * 1024) }, { Cookie: '' })
+    expect(res.status).toBe(413)
+  })
+
   it('tells browsers to keep nothing', async () => {
     const res = await get('/api/titles')
     expect(res.headers.get('cache-control')).toBe('no-store')
@@ -102,7 +126,9 @@ describe('reading', () => {
 
   it('searches, and names the page each hit is on', async () => {
     const hits = (await (await get('/api/search?q=compost')).json()) as SearchHit[]
-    expect(hits.map((h) => h.title)).toEqual(['Garden'])
+    expect(hits.map((h) => [h.title, h.journalDate])).toEqual([['Garden', null]])
+    const day = (await (await get('/api/search?q=rain')).json()) as SearchHit[]
+    expect(day.map((h) => h.journalDate)).toEqual(['2026-01-05'])
   })
 
   it('lists favorites, recents and titles', async () => {
@@ -165,6 +191,15 @@ describe('writing', () => {
     expect((await send('PATCH', '/api/blocks/not-an-id', { text: 'x' })).status).toBe(400)
     expect((await send('PATCH', '/api/blocks/00000000-0000-4000-8000-000000000000', { text: 'x' })).status).toBe(404)
     expect((await send('POST', '/api/blocks', '[]')).status).toBe(400)
+  })
+
+  it('reads a title or search that looks like an option as text', async () => {
+    expect((await send('POST', '/api/blocks', { page: '--off', text: 'odd title' })).status).toBe(200)
+    expect((await send('POST', '/api/favorite', { title: '--off', on: true })).status).toBe(200)
+    const side = (await (await get('/api/sidebar')).json()) as Sidebar
+    expect(side.favorites.map((p) => p.title)).toContain('--off')
+    await send('POST', '/api/favorite', { title: '--off', on: false })
+    expect((await get('/api/search?q=--limit')).status).toBe(200)
   })
 
   it('favorites and unfavorites', async () => {

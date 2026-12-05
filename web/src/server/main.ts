@@ -19,7 +19,12 @@ function config(): Config {
 
 const cfg = config()
 const clientDir = join(import.meta.dirname, '../../dist/client')
-const passkeys = new Passkeys({ rpId: cfg.rpId, origins: [cfg.origin, cfg.enrollOrigin], file: join(cfg.dataDir, 'passkeys.json') })
+const passkeys = new Passkeys({
+  rpId: cfg.rpId,
+  origins: [cfg.origin, cfg.enrollOrigin],
+  enrollOrigin: cfg.enrollOrigin,
+  file: join(cfg.dataDir, 'passkeys.json'),
+})
 const app = createApp({
   notes: new Notes(makeGrim(cfg.grimBin, cfg.graph)),
   passkeys,

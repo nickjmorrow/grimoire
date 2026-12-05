@@ -1,7 +1,7 @@
 // What the web view can ask of a graph, each as one or a few `grim` calls.
 
 import type { Block, JournalDay, Journals, Page, PageView, Place, Reference, SearchHit, Sidebar } from '../shared/types.ts'
-import { type Grim, GrimError } from './grim.ts'
+import { type Grim, GrimError, opt } from './grim.ts'
 
 /** A request the caller got wrong; the message is safe to show. */
 export class BadRequest extends Error {
@@ -88,19 +88,23 @@ export class Notes {
 
   async search(q: unknown): Promise<SearchHit[]> {
     if (typeof q !== 'string' || q.trim() === '') return []
-    const hits = (await this.grim(['search', q.slice(0, 200), '--limit', '40'])) as { pageId: string; blockId: string | null; snippet: string }[]
+    const hits = (await this.grim(['search', q.slice(0, 200), opt('--limit', '40')])) as { pageId: string; blockId: string | null; snippet: string }[]
     if (hits.length === 0) return []
     const ids = [...new Set(hits.map((h) => h.pageId))]
-    const pages = (await this.grim(['query', `SELECT id, title FROM pages WHERE id IN (${ids.map(sqlText).join(',')})`])) as { id: string; title: string }[]
-    const titles = new Map(pages.map((p) => [p.id, p.title]))
+    const pages = (await this.grim(['query', `SELECT id, title, journal_date AS journalDate FROM pages WHERE id IN (${ids.map(sqlText).join(',')})`])) as {
+      id: string
+      title: string
+      journalDate: string | null
+    }[]
+    const byId = new Map(pages.map((p) => [p.id, p]))
     return hits.flatMap((h) => {
-      const t = titles.get(h.pageId)
-      return t ? [{ title: t, blockId: h.blockId, snippet: h.snippet }] : []
+      const p = byId.get(h.pageId)
+      return p ? [{ title: p.title, journalDate: p.journalDate ?? null, blockId: h.blockId, snippet: h.snippet }] : []
     })
   }
 
   async sidebar(): Promise<Sidebar> {
-    const [favorites, recents] = await Promise.all([this.grim(['favorites']), this.grim(['recent', '--limit', String(RECENTS_SHOWN)])])
+    const [favorites, recents] = await Promise.all([this.grim(['favorites']), this.grim(['recent', opt('--limit', String(RECENTS_SHOWN))])])
     return { favorites: favorites as Page[], recents: recents as Page[] }
   }
 
@@ -116,8 +120,8 @@ export class Notes {
     const [first, ...rest] = body.split('\n')
     const bullet = `- ${first}`
     let out: { blockIds: string[] }
-    if (place.after !== undefined) out = (await this.grim(['insert', '--after', blockId(place.after), bullet], { write: true })) as typeof out
-    else if (place.parent !== undefined) out = (await this.grim(['insert', '--parent', blockId(place.parent), bullet], { write: true })) as typeof out
+    if (place.after !== undefined) out = (await this.grim(['insert', opt('--after', blockId(place.after)), bullet], { write: true })) as typeof out
+    else if (place.parent !== undefined) out = (await this.grim(['insert', opt('--parent', blockId(place.parent)), bullet], { write: true })) as typeof out
     else out = (await this.grim(['append', title(place.page), bullet], { write: true })) as typeof out
     const id = out.blockIds[0]!
     // Later lines go in by edit: as Markdown, a line starting with "- " would be read as another block.
@@ -132,10 +136,10 @@ export class Notes {
   async move(id: unknown, place: Place): Promise<void> {
     const where =
       place.after !== undefined
-        ? ['--after', blockId(place.after)]
+        ? [opt('--after', blockId(place.after))]
         : place.parent !== undefined
-          ? ['--parent', blockId(place.parent)]
-          : ['--page', title(place.page)]
+          ? [opt('--parent', blockId(place.parent))]
+          : [opt('--page', title(place.page))]
     await this.grim(['move', blockId(id), ...where], { write: true })
   }
 
@@ -144,6 +148,6 @@ export class Notes {
   }
 
   async favorite(raw: unknown, on: boolean): Promise<void> {
-    await this.grim(['favorite', title(raw), ...(on ? [] : ['--off'])], { write: true })
+    await this.grim(['favorite', title(raw), ...(on ? [] : [opt('--off')])], { write: true })
   }
 }

@@ -24,7 +24,7 @@ export type PageView = { title: string; page: Page | null; blocks: Block[]; back
 export type JournalDay = { date: string; title: string; blocks: Block[] }
 export type Journals = { days: JournalDay[]; more: boolean }
 
-export type SearchHit = { title: string; blockId: string | null; snippet: string }
+export type SearchHit = { title: string; journalDate: string | null; blockId: string | null; snippet: string }
 export type Sidebar = { favorites: Page[]; recents: Page[] }
 
 /** Where a new or moved block goes: after a sibling, as the last child of a block, or at the end of a page. */

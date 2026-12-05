@@ -35,6 +35,17 @@ func tempGraph() -> URL { FileManager.default.temporaryDirectory.appendingPathCo
         #expect((try json(r) as! [String: Any])["page"] is NSNull)
     }
 
+    @Test func aTitleStartingWithADashWorksInEveryCommandThatTakesATitle() throws {
+        let g = tempGraph()
+        #expect(try grim(["append", "-5 ideas", "- first", "--json"], graph: g).code == 0)
+        #expect(try grim(["append", "Index", "- see [[-5 ideas]]", "--json"], graph: g).code == 0)
+        #expect((try json(try grim(["page", "-5 ideas", "--json"], graph: g)) as! [String: Any])["blocks"] is [Any])
+        #expect((try json(try grim(["backlinks", "-5 ideas", "--json"], graph: g)) as! [Any]).count == 1)
+        #expect(try grim(["favorite", "-5 ideas", "--json"], graph: g).code == 0)
+        #expect(try grim(["rename-page", "-5 ideas", "-6 ideas", "--json"], graph: g).code == 0)
+        #expect(try grim(["page", "-6 ideas", "--json"], graph: g).code == 0)
+    }
+
     @Test func spansFlagAddsCoreParseToBlocksAndIsOffByDefault() throws {
         let g = tempGraph()
         #expect(try grim(["append", "Plans", "- TODO ask [[Jo Example]] #soon\n  due:: friday", "--json"], graph: g).code == 0)

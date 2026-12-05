@@ -148,7 +148,7 @@ struct RenamePage: ParsableCommand {
     func run() throws {
         try guarded {
             let graph = try g.open(), start = nowMillis()
-            guard let page = try graph.page(titled: old) else { throw GraphError.pageNotFound(old) }
+            guard let page = try graph.page(titled: clean(old)) else { throw GraphError.pageNotFound(clean(old)) }
             try graph.perform([.renamePage(id: page.id, title: clean(new))], author: try g.actor())
             try mirrorTouched(graph, since: start)
             if g.json { printJSON(["ok": true]) }
@@ -164,7 +164,7 @@ struct Favorite: ParsableCommand {
     func run() throws {
         try guarded {
             let graph = try g.open()
-            guard let p = try graph.page(titled: page) else { throw GraphError.pageNotFound(page) }
+            guard let p = try graph.page(titled: clean(page)) else { throw GraphError.pageNotFound(clean(page)) }
             try graph.perform([.setFavorite(pageID: p.id, favorite: !off, order: nil)], author: try g.actor())
             if g.json { printJSON(["ok": true]) }
         }
