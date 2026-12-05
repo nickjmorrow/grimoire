@@ -6,15 +6,28 @@ func pageDict(_ p: Page) -> [String: Any] {
      "favorite": p.favorite, "updatedAt": p.updatedAt]
 }
 
+/// Set once from `--spans`: block JSON then carries Core's parse, so clients draw blocks without their own parser.
+nonisolated(unsafe) var includeSpans = false
+
 func blockDict(_ n: BlockNode) -> [String: Any] {
-    var d: [String: Any] = ["id": n.block.id, "pageId": n.block.pageId, "parentId": n.block.parentId as Any? ?? NSNull(),
-                            "text": n.block.text, "author": n.block.author.rawValue]
+    var d = flatBlockDict(n.block)
     if !n.children.isEmpty { d["children"] = n.children.map(blockDict) }
     return d
 }
 
 func flatBlockDict(_ b: Block) -> [String: Any] {
-    ["id": b.id, "pageId": b.pageId, "parentId": b.parentId as Any? ?? NSNull(), "text": b.text, "author": b.author.rawValue]
+    var d: [String: Any] = ["id": b.id, "pageId": b.pageId, "parentId": b.parentId as Any? ?? NSNull(), "text": b.text,
+                            "author": b.author.rawValue]
+    guard includeSpans else { return d }
+    let parsed = BlockSyntax.parse(b.text)
+    d["spans"] = BlockSyntax.spans(b.text).map { s in
+        var span: [String: Any] = ["kind": s.kind.rawValue, "text": s.text]
+        if let name = s.name { span["name"] = name }
+        return span
+    }
+    d["properties"] = parsed.properties.map { ["key": $0.key, "value": $0.value] }
+    if let task = parsed.task { d["task"] = task.rawValue }
+    return d
 }
 
 func printJSON(_ value: Any) {

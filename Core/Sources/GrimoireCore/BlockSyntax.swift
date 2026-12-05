@@ -16,6 +16,15 @@ public struct ParsedBlock: Equatable, Sendable {
     public var task: TaskMarker?
 }
 
+/// One drawable piece of a block's text. `text` is the source substring; `name` is the page, tag or block it points to.
+public struct Span: Equatable, Sendable {
+    public enum Kind: String, Sendable { case text, link, tag, ref }
+    public var kind: Kind
+    public var text: String
+    public var name: String?
+    public init(kind: Kind, text: String, name: String? = nil) { self.kind = kind; self.text = text; self.name = name }
+}
+
 public enum BlockSyntax {
     enum TokenKind { case pageLink, tagBare, tagBracket, blockRef }
     struct Token { var kind: TokenKind; var start: Int; var end: Int; var name: String }
@@ -36,6 +45,27 @@ public enum BlockSyntax {
         }
         out.properties = props
         for m in [TaskMarker.todo, .doing, .done] where text.hasPrefix(m.rawValue + " ") { out.task = m }
+        return out
+    }
+
+    /// The whole text in order, split where a page link, tag or block reference sits, for clients that draw blocks
+    /// without parsing them. Joining every span's `text` gives back the input.
+    public static func spans(_ text: String) -> [Span] {
+        let chars = Array(text)
+        let (tokens, _) = scan(chars)
+        var out: [Span] = []
+        var at = 0
+        for t in tokens {
+            if t.start > at { out.append(Span(kind: .text, text: String(chars[at..<t.start]))) }
+            let kind: Span.Kind = switch t.kind {
+            case .pageLink: .link
+            case .tagBare, .tagBracket: .tag
+            case .blockRef: .ref
+            }
+            out.append(Span(kind: kind, text: String(chars[t.start..<t.end]), name: t.name))
+            at = t.end
+        }
+        if at < chars.count { out.append(Span(kind: .text, text: String(chars[at...]))) }
         return out
     }
 

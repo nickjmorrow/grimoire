@@ -7,6 +7,7 @@ struct GlobalOptions: ParsableArguments {
     @Flag(help: "Print JSON.") var json = false
     @Option(help: "Who is acting: me or claude (default). For undo and changes it is also the filter; 'any' means everyone.") var author: String?
     @Option(help: "Device name recorded in the op log.") var device: String?
+    @Flag(help: "With --json, add each block's parsed pieces: spans, task and properties.") var spans = false
 
     var graphURL: URL {
         let path = graph ?? ProcessInfo.processInfo.environment["GRIMOIRE_GRAPH"] ?? (NSHomeDirectory() + "/Grimoire")
@@ -14,7 +15,8 @@ struct GlobalOptions: ParsableArguments {
     }
 
     func open() throws -> Graph {
-        try Graph(folder: graphURL, device: device ?? "cli-" + (ProcessInfo.processInfo.hostName))
+        includeSpans = spans
+        return try Graph(folder: graphURL, device: device ?? "cli-" + (ProcessInfo.processInfo.hostName))
     }
 
     /// The acting author; `any` is only meaningful as an undo filter.
@@ -66,9 +68,9 @@ struct Grim: ParsableCommand {
     static func main() {
         var args = Array(CommandLine.arguments.dropFirst().map(protect))
         var leading: [String] = []
-        while let first = args.first, ["--graph", "--author", "--device", "--json"].contains(first.split(separator: "=").first.map(String.init) ?? first) {
+        while let first = args.first, ["--graph", "--author", "--device", "--json", "--spans"].contains(first.split(separator: "=").first.map(String.init) ?? first) {
             leading.append(args.removeFirst())
-            if first != "--json", !first.contains("="), !args.isEmpty { leading.append(args.removeFirst()) }
+            if first != "--json", first != "--spans", !first.contains("="), !args.isEmpty { leading.append(args.removeFirst()) }
         }
         Grim.main(args + leading)
     }

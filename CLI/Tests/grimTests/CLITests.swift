@@ -35,6 +35,21 @@ func tempGraph() -> URL { FileManager.default.temporaryDirectory.appendingPathCo
         #expect((try json(r) as! [String: Any])["page"] is NSNull)
     }
 
+    @Test func spansFlagAddsCoreParseToBlocksAndIsOffByDefault() throws {
+        let g = tempGraph()
+        #expect(try grim(["append", "Plans", "- TODO ask [[Jo Example]] #soon\n  due:: friday", "--json"], graph: g).code == 0)
+        let plain = (try json(try grim(["page", "Plans", "--json"], graph: g)) as! [String: Any])["blocks"] as! [[String: Any]]
+        #expect(plain[0]["spans"] == nil)
+        let r = try grim(["--spans", "page", "Plans", "--json"], graph: g)
+        #expect(r.code == 0, "\(r.err)")
+        let block = ((try json(r) as! [String: Any])["blocks"] as! [[String: Any]])[0]
+        let spans = block["spans"] as! [[String: String]]
+        #expect(spans.map { $0["kind"] } == ["text", "link", "text", "tag", "text"])
+        #expect(spans[1]["name"] == "Jo Example" && spans[3]["name"] == "soon")
+        #expect(block["task"] as? String == "TODO")
+        #expect(block["properties"] as? [[String: String]] == [["key": "due", "value": "friday"]])
+    }
+
     @Test func appendTodayCreatesJournalAndNestedBlocks() throws {
         let g = tempGraph()
         let a = try grim(["append", "today", "- a\n  - b", "--json"], graph: g)

@@ -48,4 +48,28 @@ import Testing
         let code = BlockSyntax.replacingPageReferences(in: "`[[Old]]` [[Old]]", from: "Old", to: "New")
         #expect(code == "`[[Old]]` [[New]]")
     }
+
+    @Test func spansCoverTheTextInOrder() {
+        let text = "Met [[Jo Example]] about #planning, see ((6721B0C4-1111-4222-8333-944455556666)) end"
+        let spans = BlockSyntax.spans(text)
+        #expect(spans == [
+            Span(kind: .text, text: "Met "),
+            Span(kind: .link, text: "[[Jo Example]]", name: "Jo Example"),
+            Span(kind: .text, text: " about "),
+            Span(kind: .tag, text: "#planning", name: "planning"),
+            Span(kind: .text, text: ", see "),
+            Span(kind: .ref, text: "((6721B0C4-1111-4222-8333-944455556666))", name: "6721b0c4-1111-4222-8333-944455556666"),
+            Span(kind: .text, text: " end"),
+        ])
+        #expect(spans.map(\.text).joined() == text)
+    }
+
+    @Test func spansLeaveCodeAndPlainTextWhole() {
+        #expect(BlockSyntax.spans("") == [])
+        #expect(BlockSyntax.spans("plain") == [Span(kind: .text, text: "plain")])
+        #expect(BlockSyntax.spans("`[[not a link]]` #[[Book ch 5]]") == [
+            Span(kind: .text, text: "`[[not a link]]` "),
+            Span(kind: .tag, text: "#[[Book ch 5]]", name: "Book ch 5"),
+        ])
+    }
 }
