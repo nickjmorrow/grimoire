@@ -29,7 +29,7 @@ struct CardsBar: View {
                         Image(systemName: "rectangle.stack").appText(.meta)
                         Text(Self.summary(counts)).appText(.note, weight: .medium)
                     }
-                    .padding(.horizontal, 10).frame(height: 24)
+                    .padding(.horizontal, 10).frame(minHeight: 24)
                     .background(Capsule().fill(ThemeColor.field))
                     .foregroundStyle(counts.due + counts.new > 0 ? ThemeColor.info : ThemeColor.dim)
                 }
@@ -71,7 +71,7 @@ struct CardsBar: View {
                 Text(c.due + c.new > 0 ? "\(c.due + c.new) to do" : "\(c.total)").appText(.meta)
                     .foregroundStyle(c.due + c.new > 0 ? ThemeColor.info : ThemeColor.faint)
             }
-            .padding(.leading, CGFloat(depth) * 14 + 6).padding(.trailing, 6).frame(height: 26)
+            .padding(.leading, CGFloat(depth) * 14 + 6).padding(.trailing, 6).frame(minHeight: 26)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

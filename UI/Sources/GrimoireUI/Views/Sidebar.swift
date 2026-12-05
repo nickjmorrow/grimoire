@@ -95,6 +95,8 @@ struct SidebarRow: View {
     var active: Bool
     let action: () -> Void
     @State private var hover = false
+    /// The icon column grows with the reader's text size, so a larger glyph doesn't run into the title.
+    @ScaledMetric(relativeTo: .footnote) private var iconWidth = SidebarRow.touchScale * 16
     /// On iPhone the sidebar is a touch list: bigger type and ~44 pt rows. The Mac keeps its compact rows.
     private static var touchScale: CGFloat {
         #if os(iOS)
@@ -115,7 +117,7 @@ struct SidebarRow: View {
         Button(action: action) {
             HStack(spacing: Space.s) {
                 if let symbol {
-                    Image(systemName: symbol).appText(.sidebarIcon).frame(width: Self.touchScale * 16)
+                    Image(systemName: symbol).appText(.sidebarIcon).frame(width: iconWidth)
                         .foregroundStyle(active ? ThemeColor.accent : ThemeColor.faint)
                 }
                 Text(title).appText(.sidebarRow).lineLimit(1)

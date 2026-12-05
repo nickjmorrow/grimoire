@@ -55,7 +55,9 @@ struct PaneView: View {
             }
             if store.panes.count > 1, !store.compact { IconButton(symbol: "xmark", label: "Close Pane", store: store) { store.closePane(pane.id) } }
         }
-        .padding(.horizontal, store.compact ? 4 : 8).frame(height: store.compact ? 44 : 38)
+        .padding(.horizontal, store.compact ? Space.xs : Space.s).frame(height: store.compact ? Target.minimum : 38)
+        // A bar, like the system's own, stops growing past the largest standard text size: its glyphs sit in fixed circles.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(ThemeColor.bar.opacity(0.55))
     }
 

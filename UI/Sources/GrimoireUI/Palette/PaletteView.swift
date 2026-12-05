@@ -26,7 +26,7 @@ struct PaletteView: View {
                         .onSubmit { run(newPane: false) }
                         .accessibilityIdentifier("palette-field")
                 }
-                .padding(.horizontal, Space.l).frame(height: 50)
+                .padding(.horizontal, Space.l).frame(minHeight: 50)
                 Divider().overlay(ThemeColor.line)
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -88,7 +88,7 @@ struct PaletteView: View {
             Spacer(minLength: 8)
             if !store.compact, let k = item.shortcut { Text(k).appText(.note, design: .rounded).foregroundStyle(ThemeColor.dim) }
         }
-        .padding(.horizontal, 10).frame(height: 32)
+        .padding(.horizontal, 10).frame(minHeight: 32)
         .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(selected ? store.selectionFill : .clear))
         .contentShape(Rectangle())
     }
