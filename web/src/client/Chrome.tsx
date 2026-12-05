@@ -152,5 +152,9 @@ export function SaveBadge() {
         Couldn't save: {error}
       </button>
     )
-  return pending > 0 ? <span className="save-badge chip quiet">Saving…</span> : null
+  return pending > 0 ? (
+    <span className="save-badge status-toast" role="status">
+      Saving…
+    </span>
+  ) : null
 }

@@ -79,8 +79,9 @@
 .scrubber .preview { position: absolute; bottom: calc(50% + 18px); transform: translateX(-50%); padding: var(--space-s) var(--space-m); border-radius: var(--radius-control); background: var(--color-raised); color: var(--color-text); text-align: center; white-space: nowrap; box-shadow: 0 2px 8px color-mix(in srgb, #000 var(--overlay-shadow), transparent); }
 .progress-line { position: relative; height: 2px; border-radius: 999px; background: var(--color-line); overflow: hidden; }
 .progress-line i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--color-accent); }
-.undo-toast { display: inline-flex; align-items: center; min-height: var(--target-minimum); border-radius: 999px; background: var(--color-raised); color: var(--color-text); box-shadow: 0 2px 8px color-mix(in srgb, #000 var(--overlay-lift), transparent); font: 600 16px var(--font-text); }
+.undo-toast, .status-toast { display: inline-flex; align-items: center; min-height: var(--target-minimum); border-radius: 999px; background: var(--color-raised); color: var(--color-text); box-shadow: 0 2px 8px color-mix(in srgb, #000 var(--overlay-lift), transparent); font: 600 16px var(--font-text); }
 .undo-toast .action { padding: 0 var(--space-s) 0 var(--space-l); }
+.status-toast { gap: var(--space-s); padding: 0 var(--space-l); }
 .undo-toast .divider { width: 1px; height: 20px; background: var(--color-line); }
 .undo-toast .dismiss { display: inline-flex; align-items: center; justify-content: center; width: var(--target-minimum); font-size: 12px; }
 .button-primary:disabled, .button-secondary:disabled { background: var(--field-fill, var(--color-field)); color: var(--color-faint); }

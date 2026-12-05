@@ -149,10 +149,10 @@ extension Theme.Colors {
 
 extension Theme {
     public func bodyFont() -> PlatformFont { font(family: fonts.family, size: fonts.bodySize, weight: .regular, mono: false) }
-    /// Titles drawn by AppKit or UIKit: a theme file's own family, else SharedUI's Grimoire title face at its regular slot
+    /// Titles drawn by AppKit or UIKit: a theme file's own family, else SharedUI's Grimoire title face at semibold
     /// (Plus Jakarta Sans SemiBold, the weight Quiet Studio draws titles in; SharedUI registers it), else the system sans. SwiftUI titles use `.titleFace(size:relativeTo:)`, which reads the same face.
     public func titleFont() -> PlatformFont {
-        if fonts.family == nil, let face = shared.titleFace, let custom = PlatformFont(name: face.name(bold: false), size: fonts.titleSize) {
+        if fonts.family == nil, let face = shared.titleFace, let custom = PlatformFont(name: face.name(weight: .semibold), size: fonts.titleSize) {
             return custom
         }
         return font(family: fonts.family, size: fonts.titleSize, weight: .semibold, mono: false)

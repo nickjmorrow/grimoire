@@ -15,8 +15,7 @@ extension View {
         if theme.fonts.family != nil {
             font(Font(theme.titleFont()))
         } else {
-            // `bold: false` is the face's regular slot, which for Grimoire is Plus Jakarta Sans SemiBold, as drawn.
-            titleFace(size: CGFloat(theme.fonts.titleSize), relativeTo: .title, bold: false)
+            titleFace(size: CGFloat(theme.fonts.titleSize), relativeTo: .title)
         }
     }
 

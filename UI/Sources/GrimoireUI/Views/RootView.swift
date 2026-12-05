@@ -18,13 +18,13 @@ struct RootView: View {
             if store.issuesVisible { SyncIssuesView(store: store).transition(.opacity) }
             if store.paletteVisible { PaletteView(store: store).transition(.opacity) }
             if let toast = store.toast {
-                VStack { Spacer(); Text(toast).appText(.row).padding(.horizontal, Space.m + Space.xxs).padding(.vertical, Space.s)
-                    .background(Capsule().fill(ThemeColor.field)).foregroundStyle(ThemeColor.text).padding(.bottom, Space.xl + Space.xs)
-                }
+                VStack { Spacer(); StatusToast(toast).padding(.bottom, Space.xl + Space.xs) }
                     .transition(.opacity)
             }
         }
         .background { alternateShortcuts }
+        // The toast is a status that clears itself; VoiceOver hears it as it appears.
+        .onChange(of: store.toast) { _, toast in if let toast { AccessibilityNotification.Announcement(toast).post() } }
         .confirmationDialog("Delete “\(store.pageAwaitingDeletion?.title ?? "")”?",
                             isPresented: Binding(get: { store.pageAwaitingDeletion != nil }, set: { if !$0 { store.pageAwaitingDeletion = nil } }),
                             titleVisibility: .visible, presenting: store.pageAwaitingDeletion) { page in
