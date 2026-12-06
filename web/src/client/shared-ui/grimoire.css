@@ -1,4 +1,4 @@
-/* SharedUI 0.7.3, Grimoire theme. Copied by scripts/sync-shared-ui.ts from docs/reference/grimoire.html; do not edit. */
+/* SharedUI 0.7.4, Grimoire theme. Copied by scripts/sync-shared-ui.ts from docs/reference/grimoire.html; do not edit. */
 @font-face { font-family: 'PlusJakartaSans-SemiBold'; font-weight: 100 650; src: url('./fonts/PlusJakartaSans-SemiBold.woff2') format('woff2'); }
 @font-face { font-family: 'PlusJakartaSans-SemiBold'; font-weight: 651 900; src: url('./fonts/PlusJakartaSans-Bold.woff2') format('woff2'); }
 :root {
