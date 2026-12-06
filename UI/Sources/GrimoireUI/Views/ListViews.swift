@@ -13,7 +13,7 @@ struct AllPagesView: View {
     var body: some View {
         RowList(shown, id: \.id) {
             HStack(spacing: Space.m) {
-                SearchField("Filter pages", text: $filter).textFieldStyle(.plain)
+                SearchField("Filter pages", text: $filter)
                     #if os(iOS)
                     .textInputAutocapitalization(.never)
                     #endif
