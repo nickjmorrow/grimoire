@@ -13,24 +13,18 @@ struct AllPagesView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                TextField("Filter pages", text: $filter).textFieldStyle(.plain)
+                SearchField("Filter pages", text: $filter)
                     #if os(iOS)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
                     #endif
-                    .padding(Space.s).background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(ThemeColor.bar))
                 Picker("", selection: $sortByTitle) { Text("Recent").tag(false); Text("A–Z").tag(true) }
                     .pickerStyle(.segmented).frame(width: 130).labelsHidden()
-            }.padding(14)
+            }.padding(Space.m + Space.xxs)
             List {
                 ForEach(shown, id: \.id) { p in
                     Button { store.open(.page(p.id), in: paneID) } label: {
-                        HStack {
-                            Text(p.title).foregroundStyle(ThemeColor.text)
-                            Spacer()
-                            Text(DisplayFormat.day(Date(timeIntervalSince1970: TimeInterval(p.updatedAt) / 1000)))
-                                .appText(.meta).foregroundStyle(ThemeColor.faint)
-                        }.contentShape(Rectangle())
-                    }.buttonStyle(.plain).listRowBackground(Color.clear)
+                        ListRow(p.title, value: DisplayFormat.day(Date(timeIntervalSince1970: TimeInterval(p.updatedAt) / 1000)))
+                    }.buttonStyle(.plain).sharedListRow()
                     .contextMenu { Button("Delete Page…", role: .destructive) { store.requestDeletePage(p.id) } }
                     .swipeActions { Button("Delete") { store.requestDeletePage(p.id) }.tint(ThemeColor.danger) }
                 }
@@ -58,12 +52,10 @@ struct TagsView: View {
         List {
             ForEach(tags, id: \.pageID) { t in
                 Button { store.open(.page(t.pageID), in: paneID) } label: {
-                    HStack {
-                        Text("#" + t.name).foregroundStyle(ThemeExtra.tag)
-                        Spacer()
-                        Text("\(t.count)").appText(.note).monospacedDigit().foregroundStyle(ThemeColor.faint)
-                    }.contentShape(Rectangle())
-                }.buttonStyle(.plain).listRowBackground(Color.clear)
+                    ListRow(t.name, value: "\(t.count)", leading: {
+                        Image(systemName: "number").foregroundStyle(ThemeExtra.tag).accessibilityHidden(true)
+                    })
+                }.buttonStyle(.plain).sharedListRow()
             }
         }
         .listStyle(.plain).listSurface().calmScroll()
@@ -107,14 +99,18 @@ struct SearchResultsView: View {
         List {
             ForEach(Array(hits.enumerated()), id: \.offset) { _, h in
                 Button { store.open(.page(h.pageID), in: paneID) } label: {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(store.page(id: h.pageID)?.title ?? "").appText(.note, weight: .semibold).foregroundStyle(ThemeColor.info)
-                        Text(h.snippet.replacingOccurrences(of: "[", with: "").replacingOccurrences(of: "]", with: ""))
-                            .appText(.row).foregroundStyle(ThemeColor.text).lineLimit(3)
-                    }.contentShape(Rectangle())
-                }.buttonStyle(.plain).listRowBackground(Color.clear)
+                    ListRow(store.page(id: h.pageID)?.title ?? "",
+                            subtitle: h.snippet.replacingOccurrences(of: "[", with: "").replacingOccurrences(of: "]", with: ""))
+                }.buttonStyle(.plain).sharedListRow()
             }
         }
         .listStyle(.plain).listSurface().calmScroll()
+    }
+}
+
+private extension View {
+    /// A SharedUI `ListRow` inside a `List`: no insets of its own, on the card color.
+    func sharedListRow() -> some View {
+        listRowInsets(EdgeInsets()).listRowBackground(ThemeColor.card.view)
     }
 }

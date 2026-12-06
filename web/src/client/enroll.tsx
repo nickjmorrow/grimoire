@@ -58,7 +58,7 @@ function Enroll() {
         ))}
         {passkeys.length === 0 && <li className="status">No passkeys yet.</li>}
       </ul>
-      <input aria-label="Name for this passkey" placeholder="Name, e.g. phone" value={name} onChange={(e) => setName(e.target.value)} />
+      <input className="field" aria-label="Name for this passkey" placeholder="Name, e.g. phone" value={name} onChange={(e) => setName(e.target.value)} />
       <button type="button" className="button-primary compact" onClick={() => void add()}>
         Add a passkey
       </button>

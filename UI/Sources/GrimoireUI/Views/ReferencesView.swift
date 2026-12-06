@@ -15,14 +15,12 @@ struct ReferencesView: View {
             VStack(alignment: .leading, spacing: Space.m) {
                 Divider().overlay(ThemeColor.line).padding(.bottom, Space.s)
                 if !linked.isEmpty {
-                    header(SectionLabel("Linked references", count: linked.reduce(0) { $0 + $1.blocks.count }), symbol: "link")
+                    SectionLabel("Linked references", count: linked.reduce(0) { $0 + $1.blocks.count })
                     groupsView(linked)
                 }
                 if !unlinked.isEmpty {
-                    Button { showUnlinked.toggle() } label: {
-                        header(SectionLabel("Unlinked references", count: unlinked.reduce(0) { $0 + $1.blocks.count }),
-                               symbol: showUnlinked ? "chevron.down" : "chevron.right")
-                    }.buttonStyle(.plain)
+                    CollapsibleSectionLabel("Unlinked references", count: unlinked.reduce(0) { $0 + $1.blocks.count },
+                                            isExpanded: $showUnlinked)
                     if showUnlinked { groupsView(unlinked) }
                 }
             }
@@ -30,13 +28,6 @@ struct ReferencesView: View {
             .task(id: "\(pageID)-\(store.revision)") { load() }
         } else {
             Color.clear.frame(height: 0).task(id: "\(pageID)-\(store.revision)") { load() }
-        }
-    }
-
-    private func header(_ label: SectionLabel, symbol: String) -> some View {
-        HStack(spacing: Space.s) {
-            Image(systemName: symbol).appText(.glyph, weight: .bold).foregroundStyle(ThemeColor.dim).accessibilityHidden(true)
-            label
         }
     }
 

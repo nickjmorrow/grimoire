@@ -32,10 +32,7 @@ mark { background: color-mix(in srgb, var(--color-accent) var(--overlay-selectio
 }
 .sidebar nav a:hover, .sidebar .link:hover { background: var(--color-raised); color: var(--color-text); text-decoration: none; }
 .sidebar nav a.current { background: var(--color-raised); color: var(--color-text); }
-.sidebar input[type="search"] {
-  width: 100%; padding: var(--space-s) var(--space-m); border-radius: var(--radius-control);
-  border: 0; background: var(--color-field);
-}
+.sidebar input.field { width: 100%; border: 0; }
 .sidebar .sign-out { margin-top: auto; color: var(--color-faint); }
 .sidebar .section-label { margin: 0 0 var(--space-xs); padding: 0 var(--space-s); }
 .icon { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -116,7 +113,7 @@ mark { background: color-mix(in srgb, var(--color-accent) var(--overlay-selectio
 
 .sign-in { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-l); padding: var(--space-xl); text-align: center; }
 .sign-in h1 { color: var(--color-accent); margin: 0; }
-.enroll input { padding: var(--space-s) var(--space-m); border-radius: var(--radius-control); border: 0; background: var(--color-field); width: min(320px, 90vw); }
+.enroll input.field { border: 0; width: min(320px, 90vw); }
 .enroll .status { max-width: 420px; }
 .passkeys { list-style: none; padding: 0; width: min(420px, 90vw); }
 .passkeys li { display: flex; justify-content: space-between; gap: var(--space-m); padding: var(--space-s) 0; border-bottom: 1px solid var(--color-line); text-align: left; }

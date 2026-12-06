@@ -55,7 +55,7 @@ export function Sidebar({ route, onSignOut, onPalette }: { route: Route; onSignO
           if (search.trim() !== '') navigate(searchPath(search.trim()))
         }}
       >
-        <input type="search" aria-label="Search" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input type="search" className="field" aria-label="Search" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
       </form>
       <nav aria-label="Main">
         <a href="/" className={route.name === 'journals' ? 'current' : ''} onClick={go('/')}>

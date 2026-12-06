@@ -1,4 +1,4 @@
-/* SharedUI 0.5.20, Grimoire theme. Copied by scripts/sync-shared-ui.ts from docs/reference/grimoire.html; do not edit. */
+/* SharedUI 0.6.1, Grimoire theme. Copied by scripts/sync-shared-ui.ts from docs/reference/grimoire.html; do not edit. */
 @font-face { font-family: 'PlusJakartaSans-SemiBold'; font-weight: 100 650; src: url('./fonts/PlusJakartaSans-SemiBold.woff2') format('woff2'); }
 @font-face { font-family: 'PlusJakartaSans-SemiBold'; font-weight: 651 900; src: url('./fonts/PlusJakartaSans-Bold.woff2') format('woff2'); }
 :root {
@@ -28,6 +28,8 @@
   --card-border: inset 0 0 0 1px var(--color-line);
   --card-shadow: 0 1px 2px color-mix(in srgb, #EDF0F5 4%, transparent);
   --band: color-mix(in srgb, #262C38 45%, transparent);
+  --color-on-done: #0E1014;
+  --color-on-danger: #0E1014;
 }
 @media (prefers-color-scheme: light) {
   :root {
@@ -55,5 +57,7 @@
     --card-border: inset 0 0 0 1px var(--color-line);
     --card-shadow: 0 1px 2px color-mix(in srgb, #11151C 4%, transparent);
     --band: color-mix(in srgb, #D8DCE3 45%, transparent);
+    --color-on-done: #FFFFFF;
+    --color-on-danger: #FFFFFF;
   }
 }
