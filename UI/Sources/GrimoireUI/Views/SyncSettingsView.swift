@@ -38,7 +38,7 @@ struct SyncSettingsView: View {
     private func field(_ label: String, _ prompt: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(label).appText(.meta).foregroundStyle(ThemeColor.faint)
-            TextField(prompt, text: text).textFieldStyle(.plain).insetSurface(compact: true).foregroundStyle(ThemeColor.text)
+            TextField(prompt, text: text).textFieldStyle(.plain).fieldSurface()
                 #if os(iOS)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 #endif
@@ -48,7 +48,7 @@ struct SyncSettingsView: View {
     private func secure(_ label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(label).appText(.meta).foregroundStyle(ThemeColor.faint)
-            SecureField("", text: text).textFieldStyle(.plain).insetSurface(compact: true).foregroundStyle(ThemeColor.text)
+            SecureField("", text: text).textFieldStyle(.plain).fieldSurface()
         }
     }
 

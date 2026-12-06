@@ -88,6 +88,10 @@ import Testing
             await app.settle(1.0)
             app.snapshot(name)
         }
+        app.store.settingsVisible = true
+        await app.settle(0.8)
+        app.snapshot("quiet-sync-settings-dark")
+        app.store.settingsVisible = false
         // The references on their own, with the unlinked group open (a hidden window doesn't take clicks).
         let refs = NSHostingView(rootView: ReferencesView(store: app.store, pageID: garden, showUnlinked: true)
             .padding(Space.xl).frame(width: 780, height: 560, alignment: .top).background(ThemeColor.card)

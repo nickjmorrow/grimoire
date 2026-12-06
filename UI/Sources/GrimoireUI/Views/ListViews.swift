@@ -17,8 +17,8 @@ struct AllPagesView: View {
                     #if os(iOS)
                     .textInputAutocapitalization(.never)
                     #endif
-                Picker("", selection: $sortByTitle) { Text("Recent").tag(false); Text("A–Z").tag(true) }
-                    .pickerStyle(.segmented).frame(width: 130).labelsHidden()
+                SegmentedPill("Sort", selection: $sortByTitle, options: [false, true]) { $0 ? "A–Z" : "Recent" }
+                    .controlSize(.small)
             }
         } row: { p in
             Button { store.open(.page(p.id), in: paneID) } label: {
