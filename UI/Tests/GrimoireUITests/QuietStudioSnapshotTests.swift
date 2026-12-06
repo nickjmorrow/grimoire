@@ -5,7 +5,7 @@ import GrimoireCore
 import Testing
 @testable import GrimoireUI
 
-/// Renders the journals and a page from a made-up graph (never real notes) into UI/.snapshots, to compare with the design:
+/// Renders the journals, a page and the lists from a made-up graph (never real notes) into UI/.snapshots, to compare with the design:
 ///   GRIMOIRE_SNAPSHOTS=1 swift test --package-path UI --filter QuietStudioSnapshotTests
 @Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["GRIMOIRE_SNAPSHOTS"] != nil)) @MainActor struct QuietStudioSnapshotTests {
     private func sampleGraph() throws -> (Graph, today: String, garden: String) {
@@ -27,6 +27,7 @@ import Testing
             block("t3", todayID, nil, "c", "Finished chapter 3 of [[Designing Data-Intensive Applications]] #reading"),
             block("t4", todayID, "t3", "a", "Replication: leader, follower, lag"),
             block("t5", todayID, nil, "d", "Call about the bike tune-up"),
+            block("t6", todayID, nil, "e", "New gloves for the garden"),
             block("y1", yesterdayID, nil, "a", "Walked to the [[Garden]]"),
             block("y2", yesterdayID, nil, "b", "DONE order seed packets"),
             block("y3", yesterdayID, nil, "c", "Idea: a shelf for the hallway #home"),
@@ -74,6 +75,20 @@ import Testing
         dark.store.open(.page(garden))
         await dark.settle(1.0)
         dark.snapshot("quiet-page-dark")
+    }
+
+    /// All pages, Tags and Search as SharedUI list rows, and a page's unlinked references folded open.
+    @Test func listsDark() async throws {
+        let (g, _, garden) = try sampleGraph()
+        let app = HeadlessApp(graph: g, size: NSSize(width: 1240, height: 760), theme: "Midnight Sun")
+        for (location, name) in [(Location.allPages, "quiet-all-pages-dark"), (.tags, "quiet-tags-dark"), (.search("water"), "quiet-search-dark")] {
+            app.store.open(location)
+            await app.settle(1.0)
+            app.snapshot(name)
+        }
+        app.store.open(.page(garden))
+        await app.settle(1.0)
+        app.snapshot("quiet-references-dark")
     }
 }
 #endif
