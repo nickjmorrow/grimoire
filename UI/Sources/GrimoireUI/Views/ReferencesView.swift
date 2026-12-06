@@ -8,7 +8,13 @@ struct ReferencesView: View {
     let pageID: String
     @State private var linked: [Reference] = []
     @State private var unlinked: [Reference] = []
-    @State private var showUnlinked = false
+    @State private var showUnlinked: Bool
+
+    init(store: GraphStore, pageID: String, showUnlinked: Bool = false) {
+        self.store = store
+        self.pageID = pageID
+        _showUnlinked = State(initialValue: showUnlinked)
+    }
 
     var body: some View {
         if !linked.isEmpty || !unlinked.isEmpty {

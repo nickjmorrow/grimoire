@@ -57,14 +57,13 @@ struct CardsBar: View {
 
     private func row(_ title: String, _ c: CardCounts, depth: Int, bold: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: Space.s) {
+            ListRowFrame {
                 Text(title).appText(.row, weight: bold ? .semibold : .regular).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: Space.s)
                 Text(c.due + c.new > 0 ? "\(c.due + c.new) to do" : "\(c.total)").appText(.meta)
                     .foregroundStyle(c.due + c.new > 0 ? ThemeColor.info : ThemeColor.faint)
             }
-            .padding(.leading, CGFloat(depth) * Space.m + Space.xs + Space.xxs).padding(.trailing, Space.xs + Space.xxs).frame(minHeight: Space.xl + Space.xxs)
-            .contentShape(Rectangle())
+            .padding(.leading, CGFloat(depth) * Space.m)
         }
         .buttonStyle(.plain)
     }

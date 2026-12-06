@@ -2,6 +2,8 @@
 import AppKit
 import Foundation
 import GrimoireCore
+import SharedUI
+import SwiftUI
 import Testing
 @testable import GrimoireUI
 
@@ -77,7 +79,7 @@ import Testing
         dark.snapshot("quiet-page-dark")
     }
 
-    /// All pages, Tags and Search as SharedUI list rows, and a page's unlinked references folded open.
+    /// All pages, Tags and Search as SharedUI list rows, and the references with the unlinked group open.
     @Test func listsDark() async throws {
         let (g, _, garden) = try sampleGraph()
         let app = HeadlessApp(graph: g, size: NSSize(width: 1240, height: 760), theme: "Midnight Sun")
@@ -86,9 +88,19 @@ import Testing
             await app.settle(1.0)
             app.snapshot(name)
         }
-        app.store.open(.page(garden))
+        // The references on their own, with the unlinked group open (a hidden window doesn't take clicks).
+        let refs = NSHostingView(rootView: ReferencesView(store: app.store, pageID: garden, showUnlinked: true)
+            .padding(Space.xl).frame(width: 780, height: 560, alignment: .top).background(ThemeColor.card)
+            .sharedTheme(app.store.theme.shared).preferredColorScheme(.dark))
+        app.window.contentView = refs
+        app.window.setContentSize(NSSize(width: 780, height: 560))
+        refs.frame = NSRect(x: 0, y: 0, width: 780, height: 560)
         await app.settle(1.0)
-        app.snapshot("quiet-references-dark")
+        refs.layoutSubtreeIfNeeded()
+        let rep = try #require(refs.bitmapImageRepForCachingDisplay(in: refs.bounds))
+        refs.cacheDisplay(in: refs.bounds, to: rep)
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(".snapshots")
+        try rep.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent("quiet-references-dark.png"))
     }
 }
 #endif
