@@ -1,4 +1,5 @@
 import Foundation
+import GrimoireCore
 #if canImport(AppKit)
 import AppKit
 #else
@@ -15,6 +16,8 @@ public enum OutlineAttr {
     public static let diagram = NSAttributedString.Key("grim.diagram")
     public static let diagramKey = NSAttributedString.Key("grim.diagramKey")
     public static let diagramError = NSAttributedString.Key("grim.diagramError")
+    /// Marks a voice note's block: the editor leaves room under it, where the host draws the player.
+    public static let voiceNote = NSAttributedString.Key("grim.voiceNote")
 }
 
 /// The text-view representation of an outline: one paragraph per block, each ending in "\n".
@@ -53,6 +56,10 @@ public enum OutlineStorage {
         if row.collapsed { attrs[OutlineAttr.collapsed] = true }
         if hidden { attrs[OutlineAttr.hidden] = true }
         if d.hasChildren { attrs[OutlineAttr.hasChildren] = true }
+        if VoiceNote.info(in: row.text) != nil {
+            style.paragraphSpacing += VoiceNotePlayer.reserved
+            attrs[OutlineAttr.voiceNote] = true
+        }
         return NSAttributedString(string: storageText(row.text) + "\n", attributes: attrs)
     }
 

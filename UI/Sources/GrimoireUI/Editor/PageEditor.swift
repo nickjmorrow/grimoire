@@ -21,6 +21,7 @@ public struct PageEditor: View {
     public var body: some View {
         PageEditorHost(store: store, pageID: pageID, journal: journal, autofocus: autofocus, highlights: $highlights)
             .background(alignment: .topLeading) { BlockHighlightLayer(highlights: highlights) }
+            .overlay(alignment: .topLeading) { VoiceNoteLayer(store: store, slots: highlights.voiceNotes) }
             // The empty line under the last block (and the Mac's click strip) hangs into the room below (a card's bottom padding),
             // so the card ends nearer the last row, as drawn; a click there still lands in the editor.
             .padding(.bottom, -min(highlights.roomBelow, overhang))

@@ -1,4 +1,5 @@
 import Foundation
+import GrimoireCore
 #if canImport(AppKit)
 import AppKit
 #else
@@ -45,6 +46,16 @@ public enum ParagraphStyler {
             let r = NSRange(location: textRange.location + s.range.location, length: s.range.length)
             guard r.length > 0, NSMaxRange(r) <= NSMaxRange(textRange) else { continue }
             style(s.style, in: r, storage: storage, theme: theme, headingScale: headingLevel > 0)
+        }
+        // A voice note's recording link stays hidden even while the block is edited: the player under the block stands for
+        // it, and its long file name would only wrap over the player.
+        for s in spans where s.style == .image {
+            let r = NSRange(location: textRange.location + s.range.location, length: s.range.length)
+            guard NSMaxRange(r) <= NSMaxRange(textRange), (storage.string as NSString).substring(with: r).hasPrefix("![\(VoiceNote.label)](assets/") else { continue }
+            let font = currentFont(storage, at: r.location, theme)
+            storage.addAttributes([.font: PlatformFont(descriptor: font.fontDescriptor, size: concealedFontSize) ?? font,
+                                   .foregroundColor: PlatformColor.clear], range: r)
+            storage.removeAttribute(.kern, range: r)
         }
         guard concealSyntax else { return }
         for c in MarkdownStyler.concealable(in: spans) {

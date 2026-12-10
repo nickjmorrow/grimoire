@@ -9,7 +9,11 @@ struct GrimoireIOSApp: App {
 
     @Environment(\.scenePhase) private var scenePhase
 
-    init() { AppSetup.configure() }
+    init() {
+        AppSetup.configure()
+        // A voice note recorded from the Action Button or a control with no window open is filed straight into the graph.
+        VoiceRecorder.shared.graphFolder = graphFolder
+    }
 
     var body: some Scene {
         WindowGroup { AppRoot(graphFolder: graphFolder).ignoresSafeArea(.container, edges: .bottom) }

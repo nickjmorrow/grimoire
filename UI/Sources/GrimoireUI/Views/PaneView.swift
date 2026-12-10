@@ -10,6 +10,9 @@ struct PaneView: View {
         VStack(spacing: 0) {
             header
             Divider().overlay(ThemeColor.line)
+            #if os(iOS)
+            if let started = VoiceRecorder.shared.startedAt { RecordingBar(store: store, startedAt: started) }
+            #endif
             content
         }
         .screenSurface()
@@ -35,6 +38,11 @@ struct PaneView: View {
         }
     }
 
+    private var isTodaysJournal: Bool {
+        guard case .page(let id) = pane.location else { return false }
+        return id == JournalDate.today().pageID
+    }
+
     private var header: some View {
         HStack(spacing: Space.xs) {
             IconButton(symbol: "sidebar.left", label: "Sidebar", store: store) { store.sidebarVisible.toggle() }
@@ -47,6 +55,12 @@ struct PaneView: View {
                 IconButton(symbol: p.favorite ? "star.fill" : "star", label: p.favorite ? "Remove from Favorites" : "Add to Favorites", store: store) { store.toggleFavorite(pageID: id) }
             }
             SyncBadge(store: store)
+            #if os(iOS)
+            if pane.location == .journals || isTodaysJournal {
+                IconButton(symbol: VoiceRecorder.shared.isRecording ? "stop.circle.fill" : "mic", label: VoiceRecorder.shared.isRecording ? "Stop Recording" : "Record a Voice Note",
+                           store: store) { store.toggleRecording() }
+            }
+            #endif
             IconButton(symbol: "magnifyingglass", label: "Search", store: store) { store.showPalette(.all) }
             if !store.compact {
                 IconButton(symbol: "rectangle.split.2x1", label: "Open in New Pane", store: store, enabled: store.panes.count < GraphStore.maxPanes) {

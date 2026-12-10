@@ -62,7 +62,14 @@ export function markdown(text: string, line: Line = { start: true }, key = 'm'):
     else if (m[2] !== undefined) out.push(<code key={k}>{m[2]}</code>)
     else if (m[4] !== undefined && m[0].startsWith('!')) {
       const asset = ASSET.exec(m[4])
-      out.push(asset ? <img key={k} src={`/api/asset/${asset[1]}`} alt={m[3] ?? ''} loading="lazy" /> : link(m[4], m[3] || m[4], k))
+      // A voice note's recording plays in the apps; here its transcript (the block's other lines) stands for it.
+      if (asset && /\.(m4a|mp3|wav|aac)$/.test(asset[1]!))
+        out.push(
+          <span key={k} className="voice-recording">
+            recording
+          </span>,
+        )
+      else out.push(asset ? <img key={k} src={`/api/asset/${asset[1]}`} alt={m[3] ?? ''} loading="lazy" /> : link(m[4], m[3] || m[4], k))
     } else if (m[6] !== undefined) out.push(link(m[6], markdown(m[5]!, line, k), k))
     else if (m[7] !== undefined) out.push(<strong key={k}>{markdown(m[7], line, k)}</strong>)
     else if (m[8] !== undefined) out.push(<s key={k}>{markdown(m[8], line, k)}</s>)

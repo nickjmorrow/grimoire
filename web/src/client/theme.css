@@ -67,6 +67,7 @@ mark { background: color-mix(in srgb, var(--color-accent) var(--overlay-selectio
 .text.h2 { font-size: 1.3em; font-weight: 700; }
 .text.h3 { font-size: 1.12em; font-weight: 700; }
 .text.done { color: var(--color-faint); text-decoration: line-through; }
+.text .voice-recording { color: var(--color-dim); font-size: 0.85em; }
 .text img { max-width: 100%; border-radius: var(--radius-control); display: block; margin: var(--space-xs) 0; }
 .text code, .text pre {
   font: var(--code-size) ui-monospace, "SF Mono", Menlo, monospace;

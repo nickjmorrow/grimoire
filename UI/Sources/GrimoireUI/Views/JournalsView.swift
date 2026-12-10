@@ -109,7 +109,12 @@ struct JournalDayText: View {
                     HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                         BlockMarker(text: item.row.text)
                             .frame(width: Self.gutter)
-                        RenderedBlockText(text: item.row.text, store: store, selectable: false)
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            RenderedBlockText(text: item.row.text, store: store, selectable: false)
+                            if let info = VoiceNote.info(in: item.row.text) {
+                                VoiceNotePlayer(store: store, blockID: item.row.blockID, info: info)
+                            }
+                        }
                     }
                     .padding(.vertical, Self.rowPadding).padding(.horizontal, Space.s)
                     .editHighlight(isEditing: false, isHovered: hovered == i)

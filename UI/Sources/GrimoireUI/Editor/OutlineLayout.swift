@@ -1,4 +1,5 @@
 import Foundation
+import GrimoireCore
 import SharedUI
 #if canImport(AppKit)
 import AppKit
@@ -199,9 +200,20 @@ public struct BlockHighlights: Equatable, Sendable {
     /// How far the editor reaches below the last block's highlight (the empty line under it, where a click adds a bullet, and the
     /// Mac's click strip). The host lets that much hang into the card's padding, so the card ends `Space.xl` under the last row.
     public var roomBelow: CGFloat = 0
-    public init(editing: CGRect? = nil, hovered: CGRect? = nil, roomBelow: CGFloat = 0) {
-        self.editing = editing; self.hovered = hovered; self.roomBelow = roomBelow
+    /// Where voice notes' players go: the room left under each voice-note block.
+    public var voiceNotes: [VoiceNoteSlot] = []
+    public init(editing: CGRect? = nil, hovered: CGRect? = nil, roomBelow: CGFloat = 0, voiceNotes: [VoiceNoteSlot] = []) {
+        self.editing = editing; self.hovered = hovered; self.roomBelow = roomBelow; self.voiceNotes = voiceNotes
     }
+}
+
+/// One voice note's player: the block it belongs to, what its text says, and where it goes in the text view.
+public struct VoiceNoteSlot: Equatable, Sendable {
+    public var blockID: String?
+    public var info: VoiceNote.Info
+    public var rect: CGRect
+    /// Keeps each player's state (playing, position) with its own block as blocks move.
+    var key: String { blockID ?? info.assetPath }
 }
 
 enum BlockHighlightGeometry {
@@ -231,7 +243,9 @@ enum BlockHighlightGeometry {
             // the frame less the gap below it, which takes in a diagram drawn under the text.
             let tail = fragment.textLineFragments.count > 1 && fragment.textLineFragments.last?.characterRange.length == 0
             let lastLine = (tail ? fragment.textLineFragments.dropLast().last : fragment.textLineFragments.last)?.typographicBounds.maxY ?? 0
-            let textBottom = tail ? lastLine : max(frame.height - CGFloat(theme.spacing.blockGap), lastLine)
+            var textBottom = tail ? lastLine : max(frame.height - CGFloat(theme.spacing.blockGap), lastLine)
+            // The last block's spacing lies under the empty tail line: take in a voice note's player all the same.
+            if tail, storage.attribute(OutlineAttr.voiceNote, at: range.location, effectiveRange: nil) != nil { textBottom += VoiceNotePlayer.reserved }
             top = min(top, frame.minY + shift)
             bottom = max(bottom, frame.minY + textBottom + shift)
             depth = min(depth, storage.attribute(OutlineAttr.depth, at: range.location, effectiveRange: nil) as? Int ?? 0)
@@ -243,6 +257,41 @@ enum BlockHighlightGeometry {
 }
 
 extension BlockHighlightGeometry {
+    /// The players' places: under each shown voice-note block's text, in the room its paragraph spacing left, from the text
+    /// column's left edge.
+    static func voiceSlots(storage: NSTextStorage, layout: NSTextLayoutManager, origin: CGPoint, inset: CGFloat, width: CGFloat,
+                           gutter: CGFloat, theme: Theme) -> [VoiceNoteSlot] {
+        var rows: [Int] = []
+        let full = NSRange(location: 0, length: storage.length)
+        var found = false
+        storage.enumerateAttribute(OutlineAttr.voiceNote, in: full) { v, _, stop in if v != nil { found = true; stop.pointee = true } }
+        guard found else { return [] }
+        let ranges = OutlineStorage.rowRanges(in: storage)
+        for (i, r) in ranges.enumerated() where r.length > 0 && storage.attribute(OutlineAttr.voiceNote, at: r.location, effectiveRange: nil) != nil {
+            rows.append(i)
+        }
+        let s = storage.string as NSString
+        return rows.compactMap { row in
+            let range = ranges[row]
+            let text = OutlineStorage.rowText(s.substring(with: range).trimmingCharacters(in: .newlines))
+            guard let info = VoiceNote.info(in: text), storage.attribute(OutlineAttr.hidden, at: range.location, effectiveRange: nil) == nil,
+                  let content = layout.textContentManager,
+                  let loc = content.location(content.documentRange.location, offsetBy: range.location),
+                  let found = layout.textLayoutFragment(for: loc) else { return nil }
+            if let upTo = NSTextRange(location: content.documentRange.location, end: found.rangeInElement.endLocation) { layout.ensureLayout(for: upTo) }
+            let fragment = layout.textLayoutFragment(for: loc) ?? found
+            // Just under the block's last line of text (not the empty line after the last block), in the room the spacing left.
+            let lines = fragment.textLineFragments.filter { $0.characterRange.length > 0 }
+            let textBottom = lines.last?.typographicBounds.maxY ?? 0
+            let shift = max(0, (fragment.textLineFragments.first?.typographicBounds.height ?? 0) - naturalLineHeight(theme)) / 2
+            let depth = storage.attribute(OutlineAttr.depth, at: range.location, effectiveRange: nil) as? Int ?? 0
+            let x = inset + CGFloat(depth) * CGFloat(theme.spacing.indent) + gutter
+            let y = origin.y + fragment.layoutFragmentFrame.minY + textBottom + shift + Space.s
+            return VoiceNoteSlot(blockID: storage.attribute(OutlineAttr.blockID, at: range.location, effectiveRange: nil) as? String, info: info,
+                                 rect: CGRect(x: x, y: y, width: max(0, width - inset - x), height: VoiceNotePlayer.height))
+        }
+    }
+
     static func naturalLineHeight(_ theme: Theme) -> CGFloat {
         let font = theme.bodyFont()
         return font.ascender - font.descender + font.leading

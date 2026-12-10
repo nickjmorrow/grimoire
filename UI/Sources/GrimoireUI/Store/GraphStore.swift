@@ -90,6 +90,7 @@ public final class GraphStore {
         watcher = try? ChangeWatcher(graph: graph)
         lastVersion = watcher?.version() ?? 0
         themes.startWatching()
+        startVoiceNotes()
         #if canImport(AppKit)
         quitObserver = NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.flushAndWait() }

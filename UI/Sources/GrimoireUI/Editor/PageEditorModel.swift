@@ -70,6 +70,7 @@ public final class PageEditorModel {
                 DispatchQueue.main.async { self.savedGeneration = max(self.savedGeneration, generation); completion?() }
                 return
             }
+            let normalized = Self.keepingTranscripts(normalized, graph: graph)
             let ops = OutlineSync.ops(old: saved, new: normalized, pageID: pageID, orderKeys: savedKeys, newID: { UUID().uuidString.lowercased() })
             if !ops.isEmpty {
                 do { try prepare?(); try graph.perform(ops, author: .me) } catch { NSLog("grimoire: save failed: \(error)"); DispatchQueue.main.async { self.onSaveFailed?(error); completion?() }; return }
@@ -103,6 +104,19 @@ public final class PageEditorModel {
                 if doc != shown { self.onExternalDoc?(doc) }
             }
         }
+    }
+
+    /// A voice note's transcript may land while the editor still shows "Transcribing…" and has unsaved edits: keep the
+    /// transcript rather than let the save write the old line back over it.
+    static func keepingTranscripts(_ doc: OutlineDoc, graph: Graph) -> OutlineDoc {
+        var out = doc
+        for i in out.rows.indices {
+            guard let id = out.rows[i].blockID, let info = VoiceNote.info(in: out.rows[i].text), info.state != .done,
+                  let db = try? graph.db.read({ try Block.fetchOne($0, key: id) })?.text,
+                  let merged = VoiceNote.keepingTranscript(editor: out.rows[i].text, database: db) else { continue }
+            out.rows[i].text = merged
+        }
+        return out
     }
 
     /// Blocks until queued saves have finished (tests).

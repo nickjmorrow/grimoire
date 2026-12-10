@@ -79,6 +79,25 @@ import Testing
         dark.snapshot("quiet-page-dark")
     }
 
+    /// Voice notes on today's journal: one transcribed (its player under it), one whose transcript failed (Retry), in the
+    /// editor and as a search result. The recording is the made-up fixture.
+    @Test func voiceNotesDark() async throws {
+        let (g, _, _) = try sampleGraph()
+        let sample = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/voice-sample.m4a")
+        let done = try g.addVoiceNote(audio: sample, duration: 8.6)
+        try g.fillTranscript(blockID: done, paragraphs: ["The garden gnome counted seven blue pebbles by the pond.", "Tomorrow the copper kettle sings at noon."])
+        let failed = try g.addVoiceNote(audio: sample, duration: 8.6)
+        try g.failTranscript(blockID: failed)
+        let app = HeadlessApp(graph: g, size: NSSize(width: 1240, height: 900), theme: "Midnight Sun")
+        await app.settle(1.2)
+        let tv = try #require(app.textViews().first)
+        #expect(tv.highlights.voiceNotes.count == 2)
+        app.snapshot("quiet-voice-notes-dark")
+        app.store.open(.search("kettle"))
+        await app.settle(0.8)
+        app.snapshot("quiet-voice-search-dark")
+    }
+
     /// All pages, Tags and Search as SharedUI list rows, and the references with the unlinked group open.
     @Test func listsDark() async throws {
         let (g, _, garden) = try sampleGraph()

@@ -198,7 +198,11 @@ public final class OutlineTextView: UITextView, UITextViewDelegate, NSTextStorag
         let lastBottom = BlockHighlightGeometry.lastBlockBottom(storage: textStorage, layout: layout,
                                                                 origin: CGPoint(x: textContainerInset.left, y: textContainerInset.top),
                                                                 inset: textContainerInset.left, width: bounds.width, theme: theme)
-        let next = BlockHighlights(editing: editing, roomBelow: lastBottom.map { max(0, bounds.height - $0) } ?? 0)
+        let voices = BlockHighlightGeometry.voiceSlots(storage: textStorage, layout: layout,
+                                                       origin: CGPoint(x: textContainerInset.left, y: textContainerInset.top),
+                                                       inset: textContainerInset.left, width: bounds.width,
+                                                       gutter: outlineDelegate.metrics.gutter + outlineDelegate.metrics.linePadding, theme: theme)
+        let next = BlockHighlights(editing: editing, roomBelow: lastBottom.map { max(0, bounds.height - $0) } ?? 0, voiceNotes: voices)
         guard next != highlights else { return }
         highlights = next
         onHighlightChange?(next)

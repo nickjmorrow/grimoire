@@ -33,6 +33,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Grimoire
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        # a voice note recorded on the iPhone can be transcribed again here, on this Mac
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Grimoire turns your voice notes into text on this Mac so you can search them. The audio never leaves your devices."
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -43,9 +45,17 @@ targets:
   GrimoireiOS:
     type: application
     platform: iOS
-    sources: [iOS]
+    sources: [iOS, Shared]
     dependencies:
       - package: GrimoireUI
+      - target: GrimoireWidgets
+    # Voice notes keep recording with the screen locked or the app in the background.
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIBackgroundModes: [audio]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nicholai.grimoire.ios
@@ -57,9 +67,37 @@ targets:
         # the time-of-day icons: dawn, day and dusk; night is the primary AppIcon
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIconDawn AppIconDay AppIconDusk"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Grimoire records voice notes onto your journal so you can listen to them again."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Grimoire turns your voice notes into text on this iPhone so you can search them. The audio never leaves your devices."
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
+        SWIFT_STRICT_CONCURRENCY: minimal
+        SWIFT_VERSION: "5.0"
+  # The voice journal's Control Center / Lock Screen control and its recording Live Activity.
+  GrimoireWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [Widgets, Shared]
+    dependencies:
+      - package: GrimoireUI
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Grimoire
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nicholai.grimoire.ios.widgets
+        DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
+        PRODUCT_NAME: GrimoireWidgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
         SWIFT_STRICT_CONCURRENCY: minimal
         SWIFT_VERSION: "5.0"
