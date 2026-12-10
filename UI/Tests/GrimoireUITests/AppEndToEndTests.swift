@@ -131,6 +131,24 @@ private func freshGraph() throws -> Graph { try Graph(folder: FileManager.defaul
         #expect(try g.tree(pageID: JournalDate.today().pageID).map(\.block.text) == ["unsaved words"])
     }
 
+    /// What holds off a LiveReload swap on the Mac: typing not saved yet. It is set while typing, and clears once the save
+    /// settles, also when the typing changed nothing; the swap's own quit then flushes, as the test above shows.
+    @Test func unsavedTypingHoldsANewBuildUntilSaved() async throws {
+        let g = try freshGraph()
+        let app = HeadlessApp(graph: g)
+        await app.settle(0.4)
+        app.store.start()
+        app.focus(app.textViews()[0]); app.type("held words")
+        #expect(app.store.typingUnsaved)
+        await app.settle(until: { !app.store.typingUnsaved })
+        #expect(!app.store.typingUnsaved)
+        #expect(try g.tree(pageID: JournalDate.today().pageID).map(\.block.text) == ["held words"])
+        app.type("x"); app.key("delete")      // an edit that ends where it began: nothing to write
+        #expect(app.store.typingUnsaved)
+        await app.settle(until: { !app.store.typingUnsaved })
+        #expect(!app.store.typingUnsaved, "a save with nothing to write still clears the hold")
+    }
+
     /// Opens a copy of the real imported graph (set GRIMOIRE_REAL_GRAPH to a folder) and times the first screen.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["GRIMOIRE_REAL_GRAPH"] != nil)) func realGraphOpensFast() async throws {
         let src = URL(fileURLWithPath: ProcessInfo.processInfo.environment["GRIMOIRE_REAL_GRAPH"]!)

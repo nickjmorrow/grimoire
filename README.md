@@ -72,9 +72,11 @@ swift test --package-path CLI
 swift test --package-path UI
 python3 -m unittest discover -s mcp
 
-# Build the Mac app into App/build.noindex
+# Build the Mac app into App/build.noindex; a Release build is also installed into ~/Applications
 scripts/build-mac.sh Release
 ```
+
+Installing never quits Grimoire. With it running, the new build is staged beside it and the app loads it by itself (SharedUI's `LiveReload`) once no typing is unsaved and it isn't in use, saving first as a quit does. `GRIMOIRE_INSTALL=0` builds without installing.
 
 For iOS device builds, copy `.env.example` to `.env` and set `DEVELOPMENT_TEAM` to your Apple Developer team ID. `scripts/generate-project.sh` injects it when generating the Xcode project.
 

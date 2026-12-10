@@ -219,6 +219,7 @@ public final class GraphStore {
     public func register(_ model: PageEditorModel) {
         models.append(WeakModel(model: model))
         model.onEdited = { [weak self] in self?.typingUnsaved = true }
+        model.onSettled = { [weak self] in self?.refreshTyping() }
     }
 
     /// Re-counts the unsent changes (cheap: one count on an indexed column).
@@ -234,7 +235,13 @@ public final class GraphStore {
 
     public func refreshPending() {
         pendingChanges = (try? syncClient?.pendingCount()) ?? 0
-        typingUnsaved = models.contains { $0.model?.isDirty == true }
+        refreshTyping()
+    }
+
+    /// Whether any editor has typing not saved yet. On the Mac it also holds off loading a new build (LiveReload).
+    func refreshTyping() {
+        let dirty = models.contains { $0.model?.isDirty == true }
+        if dirty != typingUnsaved { typingUnsaved = dirty }
     }
     /// Saves everything and waits (used when the app is quitting).
     public func flushAndWait() { flushAll(); for m in models { m.model?.waitUntilIdle() } }

@@ -1,5 +1,6 @@
 import AppKit
 import GrimoireUI
+import SharedUI
 import SwiftUI
 
 /// Keeps the Dock icon on the current time of day (dawn, day, dusk or night) while the app runs, and sets the same
@@ -44,7 +45,11 @@ struct GrimoireMacApp: App {
         return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Grimoire")
     }()
 
-    init() { AppSetup.configure() }
+    init() {
+        AppSetup.configure()
+        // Loads a build that scripts/build-mac.sh staged beside this one, once nothing is unsaved and he isn't using it.
+        LiveReload.start()
+    }
 
     var body: some Scene {
         WindowGroup { AppRoot(graphFolder: graphFolder) }

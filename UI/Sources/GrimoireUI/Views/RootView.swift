@@ -41,6 +41,9 @@ struct RootView: View {
         .onChange(of: compact, initial: true) { _, c in store.compact = c; if c { store.sidebarVisible = false } }
         #if os(macOS)
         .frame(minWidth: 720, minHeight: 440)
+        // A new build waits while there is typing not saved yet; when it does go in, its quit saves everything first
+        // (the same flush as quitting by hand).
+        .holdsLiveReload(store.typingUnsaved)
         #endif
         .sharedTheme(store.theme.shared)
         .preferredColorScheme(store.theme.appearance == .dark ? .dark : .light)

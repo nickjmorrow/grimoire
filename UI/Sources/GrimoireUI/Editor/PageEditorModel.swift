@@ -18,6 +18,8 @@ public final class PageEditorModel {
     public var onSaved: (() -> Void)?
     /// Called on the main thread when the text changes (before it is saved).
     public var onEdited: (() -> Void)?
+    /// After every save attempt has finished, whether or not it wrote anything (so "unsaved" can clear).
+    public var onSettled: (() -> Void)?
     /// Runs on the save queue before the first write (a journal page is created lazily, on the first keystroke).
     public var prepare: (() throws -> Void)?
     /// Called on the main thread when a save fails (the edit stays unsaved and is retried with the next one).
@@ -67,7 +69,7 @@ public final class PageEditorModel {
         queue.async { [self] in
             // A page the user hasn't typed into yet is shown with one empty placeholder row: that is not a change.
             if saved.rows.isEmpty, normalized.rows.count == 1, normalized.rows[0].text.isEmpty {
-                DispatchQueue.main.async { self.savedGeneration = max(self.savedGeneration, generation); completion?() }
+                DispatchQueue.main.async { self.savedGeneration = max(self.savedGeneration, generation); self.onSettled?(); completion?() }
                 return
             }
             let normalized = Self.keepingTranscripts(normalized, graph: graph)
@@ -79,6 +81,7 @@ public final class PageEditorModel {
             DispatchQueue.main.async {
                 self.savedGeneration = max(self.savedGeneration, generation)
                 if !ops.isEmpty { self.saveCount += 1; self.onSaved?() }
+                self.onSettled?()
                 if self.reloadWhenIdle && !self.isDirty { self.reloadWhenIdle = false; self.externalChangeDetected() }
                 completion?()
             }
