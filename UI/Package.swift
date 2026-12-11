@@ -5,7 +5,7 @@ let package = Package(
     name: "GrimoireUI",
     platforms: [.macOS(.v15), .iOS(.v18)],
     products: [.library(name: "GrimoireUI", targets: ["GrimoireUI"])],
-    dependencies: [.package(path: "../Core"), .package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.8.1")],
+    dependencies: [.package(path: "../Core"), .package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.9.0")],
     targets: [
         .target(name: "GrimoireUI",
                 dependencies: [.product(name: "GrimoireCore", package: "Core"), .product(name: "SharedUI", package: "shared-ui")],
