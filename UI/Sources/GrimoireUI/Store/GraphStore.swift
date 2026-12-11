@@ -16,6 +16,8 @@ public final class GraphStore {
     public var focusedPaneID: UUID
     public var sidebarVisible = true
     public var paletteVisible = false
+    /// The query the palette's list was last ranked for (tests wait on it instead of sleeping).
+    @ObservationIgnored var paletteListedQuery = ""
     public var settingsVisible = false
     public var issuesVisible = false
     /// What sync couldn't apply or send (rejected or unreadable changes), for the Sync Issues panel.

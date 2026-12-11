@@ -71,7 +71,10 @@ struct PaletteView: View {
         }
     }
 
-    private func refresh() { items = Palette.items(query: query, store: store, mode: store.paletteMode) }
+    private func refresh() {
+        items = Palette.items(query: query, store: store, mode: store.paletteMode)
+        store.paletteListedQuery = query
+    }
     private func move(_ d: Int) { guard !items.isEmpty else { return }; selection = (selection + d + items.count) % items.count }
 
     private func run(newPane: Bool) {

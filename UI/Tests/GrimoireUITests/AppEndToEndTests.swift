@@ -5,32 +5,37 @@ import SharedUI
 import Testing
 @testable import GrimoireUI
 
+/// Waits for `condition` (polling every 20 ms) up to a generous timeout: a loaded machine can be many times slower.
+@MainActor private func waitUntil(timeout: Double = 30, _ condition: () -> Bool) async {
+    let end = Date().addingTimeInterval(timeout)
+    while !condition() && Date() < end { try? await Task.sleep(nanoseconds: 20_000_000) }
+}
+
 private func freshGraph() throws -> Graph { try Graph(folder: FileManager.default.temporaryDirectory.appendingPathComponent("e2e-\(UUID().uuidString)"), device: "e2e") }
 
 @Suite(.serialized, .enabled(if: hasGUISession)) @MainActor struct AppEndToEndTests {
     @Test func journalsOpenWithTodaysEditorFocusedAndTypingReachesTheDatabase() async throws {
         let g = try freshGraph()
         let app = HeadlessApp(graph: g)
-        await app.settle(0.6)
-        let views = app.textViews()
+        let views = await app.editors()
         #expect(!views.isEmpty, "the journals page should host at least today's editor")
         guard let today = views.first else { return }
         app.focus(today)
         app.type("hello from the headless app")
-        await app.settle(0.9)                                               // debounce + save
-        let page = try g.tree(pageID: JournalDate.today().pageID)
-        #expect(page.map(\.block.text) == ["hello from the headless app"])
+        let saved = { (try? g.tree(pageID: JournalDate.today().pageID).map(\.block.text)) ?? [] }
+        await app.settle(until: { saved() == ["hello from the headless app"] })  // debounce + save
+        #expect(saved() == ["hello from the headless app"])
         app.snapshot("e2e-journals")
     }
 
     @Test func enterAndTabBuildAnOutlineThatIsSavedAsATree() async throws {
         let g = try freshGraph()
         let app = HeadlessApp(graph: g)
-        await app.settle(0.5)
-        let tv = app.focus(app.textViews()[0])
+        let tv = await app.focus(app.editors()[0])
         app.type("parent"); app.key("return"); app.type("child"); app.key("tab"); app.key("return"); app.type("second child")
         app.key("return"); app.key("tab", ["shift"]); app.type("sibling of parent")
-        await app.settle(0.9)
+        let tops = { (try? g.tree(pageID: JournalDate.today().pageID).map(\.block.text)) ?? [] }
+        await app.settle(until: { tops() == ["parent", "sibling of parent"] && !app.store.typingUnsaved })
         let tree = try g.tree(pageID: JournalDate.today().pageID)
         print("TREE", tree.map(\.block.text), tree.map { $0.children.map(\.block.text) }, tv.currentDoc.rows.map { "\($0.depth):\($0.text)" })
         #expect(tree.map(\.block.text) == ["parent", "sibling of parent"])
@@ -44,11 +49,13 @@ private func freshGraph() throws -> Graph { try Graph(folder: FileManager.defaul
         try g.ensureJournal(today, author: .me)
         try g.perform([.insertBlock(id: "b1", pageID: today.pageID, parentID: nil, orderKey: "a", text: "original")], author: .me)
         let app = HeadlessApp(graph: g)
-        await app.settle(0.6)
+        let editor = await app.editors()[0]
+        await app.settle(until: { editor.currentDoc.rows.first?.text == "original" })
         let cli = try Graph(folder: g.folder, device: "cli")
         try cli.perform([.editText(blockID: "b1", text: "changed by Claude"), .insertBlock(id: "b2", pageID: today.pageID, parentID: nil, orderKey: "b", text: "added by Claude")], author: .claude)
-        await app.settle(1.0)                                              // poller notices the commit
-        #expect(app.textViews()[0].currentDoc.rows.map(\.text).prefix(2) == ["changed by Claude", "added by Claude"])
+        let shown = { Array(app.textViews().first?.currentDoc.rows.map(\.text).prefix(2) ?? []) }
+        await app.settle(until: { shown() == ["changed by Claude", "added by Claude"] })  // poller notices the commit
+        #expect(shown() == ["changed by Claude", "added by Claude"])
     }
 }
 #endif
@@ -59,8 +66,7 @@ private func freshGraph() throws -> Graph { try Graph(folder: FileManager.defaul
         let g = try freshGraph()
         try g.perform([.createPage(id: "foc", title: "Focaccia", kind: .page, journalDate: nil)], author: .me)
         let app = HeadlessApp(graph: g)
-        await app.settle(0.5)
-        let tv = app.focus(app.textViews()[0])
+        let tv = await app.focus(app.editors()[0])
         app.type("make [[Foc")
         #expect(tv.isAutocompleteOpen)
         #expect(tv.autocompleteItems.first?.title == "Focaccia")
@@ -75,8 +81,7 @@ private func freshGraph() throws -> Graph { try Graph(folder: FileManager.defaul
         let g = try freshGraph()
         try g.perform([.createPage(id: "r", title: "recipe", kind: .page, journalDate: nil)], author: .me)
         let app = HeadlessApp(graph: g)
-        await app.settle(0.5)
-        let tv = app.focus(app.textViews()[0])
+        let tv = await app.focus(app.editors()[0])
         app.type("#rec")
         #expect(tv.isAutocompleteOpen)
         app.key("escape")
@@ -90,8 +95,7 @@ private func freshGraph() throws -> Graph { try Graph(folder: FileManager.defaul
     @Test func slashCommandInsertsTodo() async throws {
         let g = try freshGraph()
         let app = HeadlessApp(graph: g)
-        await app.settle(0.5)
-        let tv = app.focus(app.textViews()[0])
+        let tv = await app.focus(app.editors()[0])
         app.type("/todo"); app.key("return"); app.type("buy milk")
         #expect(tv.currentDoc.rows[0].text == "TODO buy milk")
     }
@@ -104,12 +108,12 @@ private func freshGraph() throws -> Graph { try Graph(folder: FileManager.defaul
         let g = try freshGraph()
         try g.perform([.createPage(id: Graph.pageID(forTitle: "Focaccia"), title: "Focaccia", kind: .page, journalDate: nil)], author: .me)
         let app = HeadlessApp(graph: g)
-        await app.settle(0.4)
+        _ = await app.editors()
         app.store.showPalette(.all)
-        await app.settle(0.4)
-        // the palette's text field takes the keystrokes
+        // the palette's text field takes the keystrokes once it has focus
+        await app.settle(until: { app.focusedFieldText != nil })
         app.type("focac")
-        await app.settle(0.4)
+        await app.settle(until: { app.store.paletteListedQuery == "focac" })  // the ranked list follows the query
         app.snapshot("e2e-palette")
         app.key("return")
         await app.settle(until: { !app.store.paletteVisible })
@@ -124,9 +128,9 @@ private func freshGraph() throws -> Graph { try Graph(folder: FileManager.defaul
     @Test func quittingFlushesAnEditThatHasntBeenSavedYet() async throws {
         let g = try freshGraph()
         let app = HeadlessApp(graph: g)
-        await app.settle(0.4)
+        let editor = await app.editors()[0]
         app.store.start()
-        app.focus(app.textViews()[0]); app.type("unsaved words")
+        app.focus(editor); app.type("unsaved words")
         NotificationCenter.default.post(name: NSApplication.willTerminateNotification, object: nil)     // before the 300 ms debounce
         #expect(try g.tree(pageID: JournalDate.today().pageID).map(\.block.text) == ["unsaved words"])
     }
@@ -136,9 +140,9 @@ private func freshGraph() throws -> Graph { try Graph(folder: FileManager.defaul
     @Test func unsavedTypingHoldsANewBuildUntilSaved() async throws {
         let g = try freshGraph()
         let app = HeadlessApp(graph: g)
-        await app.settle(0.4)
+        let editor = await app.editors()[0]
         app.store.start()
-        app.focus(app.textViews()[0]); app.type("held words")
+        app.focus(editor); app.type("held words")
         #expect(app.store.typingUnsaved)
         await app.settle(until: { !app.store.typingUnsaved })
         #expect(!app.store.typingUnsaved)
@@ -220,7 +224,7 @@ private func freshGraph() throws -> Graph { try Graph(folder: FileManager.defaul
         #expect(store.syncStatus == .off)
         store.start()
         store.startSync(transport: LocalTransport(hub: hub), deviceID: "mac", interval: 60)
-        for _ in 0..<40 { if case .synced = store.syncStatus { break }; try await Task.sleep(nanoseconds: 100_000_000) }
+        await waitUntil { if case .synced = store.syncStatus { true } else { false } }
         guard case .synced = store.syncStatus else { Issue.record("status \(store.syncStatus)"); return }
         #expect(try g.page(titled: "From hub") != nil)
         #expect(store.allSynced && store.pendingChanges == 0 && store.lastSyncedAt != nil)
@@ -229,7 +233,7 @@ private func freshGraph() throws -> Graph { try Graph(folder: FileManager.defaul
         store.refreshPending()
         #expect(store.pendingChanges == 1 && !store.allSynced)
         store.syncNow()
-        for _ in 0..<40 { if store.allSynced { break }; try await Task.sleep(nanoseconds: 100_000_000) }
+        await waitUntil { store.allSynced }
         #expect(store.allSynced)
         #expect(try hub.graph.page(titled: "Written here") != nil)
         store.stop()
@@ -262,16 +266,17 @@ private final class FlakyTransport: SyncTransport, @unchecked Sendable {
         let store = GraphStore(graph: try freshGraph(), defaults: UserDefaults(suiteName: "sync-\(UUID().uuidString)")!)
         store.start()
         store.startSync(transport: flaky, deviceID: "mac", interval: 3600)
-        for _ in 0..<40 { if case .offline = store.syncStatus { break }; try await Task.sleep(nanoseconds: 50_000_000) }
+        await waitUntil { if case .offline = store.syncStatus { true } else { false } }
         guard case .offline = store.syncStatus else { Issue.record("status \(store.syncStatus)"); return }
         let tried = flaky.pulls
-        store.syncNow(manual: false); try await Task.sleep(nanoseconds: 300_000_000)
+        store.syncNow(manual: false); try await Task.sleep(nanoseconds: 300_000_000)  // time for a call that must not come
         #expect(flaky.pulls == tried, "a timer-driven sync inside the backoff window must not hit the hub")
-        store.syncNow(); try await Task.sleep(nanoseconds: 300_000_000)
+        store.syncNow()
+        await waitUntil { flaky.pulls == tried + 1 && store.syncStatus != .syncing }  // tried, and that attempt has ended
         #expect(flaky.pulls == tried + 1, "a manual sync always tries")
         flaky.down = false
         store.syncNow()
-        for _ in 0..<40 { if case .synced = store.syncStatus { break }; try await Task.sleep(nanoseconds: 50_000_000) }
+        await waitUntil { if case .synced = store.syncStatus { true } else { false } }
         guard case .synced = store.syncStatus else { Issue.record("status \(store.syncStatus)"); return }
         store.stop()
     }
@@ -288,11 +293,11 @@ private final class FlakyTransport: SyncTransport, @unchecked Sendable {
         let store = GraphStore(graph: g, defaults: UserDefaults(suiteName: "sync-\(UUID().uuidString)")!)
         store.start()
         store.startSync(transport: transport, deviceID: "mac", interval: 3600)
-        for _ in 0..<40 { if store.allSynced { break }; try await Task.sleep(nanoseconds: 50_000_000) }
+        await waitUntil { store.allSynced }
         try other.perform([.deleteBlock(blockID: "x")], author: .me); try await oc.sync(using: transport)
         try g.perform([.editText(blockID: "x", text: "doomed edit")], author: .me)
         store.syncNow()
-        for _ in 0..<60 { if !store.syncIssues.isEmpty { break }; try await Task.sleep(nanoseconds: 50_000_000) }
+        await waitUntil { !store.syncIssues.isEmpty }
         #expect(store.syncIssues.count == 1)
         store.showSyncIssues()
         #expect(store.issuesVisible && store.syncIssues[0].payload.contains("doomed edit"))
