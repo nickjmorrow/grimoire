@@ -8,6 +8,7 @@ set -e
 cd "$(dirname "$0")/../App"
 ../scripts/generate-project.sh --quiet
 CONFIG="${1:-Debug}"
+mkdir -p build.noindex
 xcodebuild -project Grimoire.xcodeproj -scheme Grimoire -configuration "$CONFIG" -destination 'platform=macOS' \
   -derivedDataPath build.noindex CODE_SIGNING_ALLOWED=YES build 2>&1 | tee build.noindex/last-build.log | grep -E "error:|warning: unre|BUILD|\*\* " | head -40
 app="$(pwd)/build.noindex/Build/Products/$CONFIG/Grimoire.app"
