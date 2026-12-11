@@ -1,42 +1,147 @@
 #!/bin/sh
-# Everything a change must pass before it's done: formatting, lint, and every test suite. CI runs this same script
-# (the release-mode performance budgets and the app builds are separate CI jobs).
-# Usage: scripts/check          (a few minutes from cold, about a minute once built)
-#        scripts/check --fast   (format and lint only)
-set -e
+# Everything a change must pass before it's done. This file is shared-ui's templates/check, synced into every app by
+# shared-ui's scripts/sync-check: don't edit it here, change it in shared-ui. What is the app's own goes in
+# scripts/check.conf beside it.
+#
+# Usage: scripts/check            format, lint, SharedUI's rules, tests, then the app build
+#        scripts/check --fast     format, lint and SharedUI's rules only (and the app's own lint steps)
+#        scripts/check --no-build everything but the app build
+#        scripts/check --swift    the Swift half without the app build (CI on a Mac)
+#        scripts/check --web      the app's non-Swift steps only (CI on Linux)
+#
+# scripts/check.conf is sourced shell. It sets:
+#   LINT_PATHS      folders SharedUI's lint rules apply to (required)
+#   TEST_PACKAGES   Swift packages whose tests run, in order (swift test --package-path each)
+#   TEST_FLAGS      extra flags for each swift test (optional)
+#   SWIFT_TRACKED_ONLY=1   format and lint only the Swift files git tracks (optional)
+#   SWIFT_LINT_PATHSPEC    with it, the git pathspecs SwiftLint is given (default '*.swift')
+# and defines these functions, each optional except build:
+#   web_lint     the app's non-Swift lint, format and type steps (part of --fast and --web)
+#   web_tests    the app's non-Swift tests (part of --web)
+#   more_tests   Swift tests the packages don't cover (an MCP server against the release CLI)
+#   build        builds the app; build_app <project> "<scheme> <destination>"... builds each unsigned
+set -eu
 cd "$(dirname "$0")/.."
+mode=${1:-}
+case "$mode" in "" | --fast | --no-build | --swift | --web) ;; *) echo "Unknown option $mode"; exit 2 ;; esac
 
 step() { printf '\n==> %s\n' "$1"; }
+has() { command -v "$1" >/dev/null 2>&1; }
 
-step "Format (SwiftFormat; run 'swiftformat .' to fix)"
-swiftformat --lint .
+LINT_PATHS='' TEST_PACKAGES='' TEST_FLAGS='' SWIFT_TRACKED_ONLY='' SWIFT_LINT_PATHSPEC='*.swift'
+web_lint() { :; }
+web_tests() { :; }
+more_tests() { :; }
+unset -f build 2>/dev/null || true
+[ -f scripts/check.conf ] || { echo "scripts/check.conf is missing: see shared-ui's docs/adopting.md"; exit 1; }
+# shellcheck source=/dev/null
+. scripts/check.conf
+[ -n "$LINT_PATHS" ] || { echo "scripts/check.conf must set LINT_PATHS"; exit 1; }
+has build || { echo "scripts/check.conf must define build()"; exit 1; }
 
-step "Lint (SwiftLint)"
-swiftlint lint --quiet
+# Builds each "<scheme> <destination>" of an Xcode project, unsigned, into this app's own DerivedData folder.
+build_app() {
+    project=$1
+    shift
+    for target in "$@"; do
+        xcodebuild -quiet -project "$project" -scheme "${target%% *}" -configuration Debug -destination "${target#* }" \
+            -derivedDataPath "$HOME/Library/Developer/Xcode/DerivedData/check-$(basename "$PWD")" \
+            CODE_SIGNING_ALLOWED=NO build
+    done
+}
 
-step "SharedUI lint rules and suppressions"
-lint/shared-ui/shared-ui-lint UI/Sources App
+# SharedUI's lint rules come from the package itself, at the exact revision the app resolves (the newest SharedUI pin
+# in its tracked Package.resolved files, or else the newest version its manifests ask for), fetched once into a cache.
+# No copy lives in the app.
+shared_ui_lint() {
+    pin=$(python3 - <<'PY'
+import json, re, subprocess
+files = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.splitlines()
+key = lambda v: tuple(int(n) for n in re.findall(r"\d+", v or "0"))
+found = []
+for f in files:
+    if f.endswith("Package.resolved"):
+        try:
+            data = json.load(open(f))
+        except ValueError:
+            continue
+        for p in data.get("pins") or data.get("object", {}).get("pins", []):
+            if p.get("identity") == "shared-ui" or "nickjmorrow/shared-ui" in p.get("repositoryURL", ""):
+                state = p.get("state", {})
+                if state.get("revision"):
+                    found.append((key(state.get("version")), state["revision"]))
+if found:
+    print(max(found)[1]); raise SystemExit
+url = r"nickjmorrow/shared-ui(?:\.git)?"
+versions = []
+for f in files:
+    if f.endswith(("Package.swift", "project.yml")):
+        text = open(f).read()
+        for pattern in (url + r'"\s*,\s*(?:from|exact):\s*"([\d.]+)"',
+                        url + r'\s*,\s*(?:from|exactVersion|minorVersion):\s*"?([\d.]+)',
+                        url + r'\s*\n\s*(?:from|exactVersion|minorVersion|version):\s*"?([\d.]+)'):
+            versions += re.findall(pattern, text)
+if versions:
+    print(max(versions, key=key))
+PY
+)
+    [ -n "$pin" ] || { echo "No SharedUI pin found in a tracked Package.resolved, Package.swift or project.yml"; exit 1; }
+    cache="${SHARED_UI_CACHE:-${XDG_CACHE_HOME:-$HOME/Library/Caches}/shared-ui}/$pin"
+    if [ ! -x "$cache/lint/shared-ui-lint" ]; then
+        # Fetched into a folder of this run's own, then renamed into place in one step: two checks starting at once
+        # never share a half-fetched folder, and the one that loses the rename uses the winner's.
+        mkdir -p "$(dirname "$cache")"
+        part=$(mktemp -d "$cache.part.XXXXXX")
+        git init -q "$part"
+        git -C "$part" fetch -q --depth 1 https://github.com/nickjmorrow/shared-ui "$pin"
+        git -C "$part" checkout -q FETCH_HEAD
+        python3 -c 'import os, sys; os.rename(sys.argv[1], sys.argv[2])' "$part" "$cache" 2>/dev/null || rm -rf "${part:?}"
+    fi
+    echo "SharedUI's rules at $pin"
+    # shellcheck disable=SC2086  # LINT_PATHS is a list of folders
+    "$cache/lint/shared-ui-lint" $LINT_PATHS
+}
 
-[ "$1" = "--fast" ] && { printf '\nFormat and lint passed.\n'; exit 0; }
+if [ "$mode" != "--swift" ]; then web_lint; fi
 
-step "Core tests"
-swift test --package-path Core
+if [ "$mode" != "--web" ]; then
+    step "Swift format (SwiftFormat; run 'swiftformat .' to fix)"
+    if [ -n "$SWIFT_TRACKED_ONLY" ]; then
+        git ls-files -z '*.swift' | xargs -0 swiftformat --lint --quiet
+    else
+        swiftformat --lint --quiet .
+    fi
 
-step "CLI tests"
-swift test --package-path CLI
+    step "Swift lint (SwiftLint, strict: a warning fails)"
+    if [ -n "$SWIFT_TRACKED_ONLY" ]; then
+        # A list of pathspecs for git, split on spaces but not expanded by the shell (set -f).
+        set -f
+        # shellcheck disable=SC2086
+        git ls-files -z $SWIFT_LINT_PATHSPEC | xargs -0 swiftlint lint --quiet --strict --force-exclude
+        set +f
+    else
+        swiftlint lint --quiet --strict
+    fi
 
-step "UI tests"
-swift test --package-path UI
-
-step "MCP server tests (against this checkout's release grim)"
-swift build -c release --product grim --package-path CLI
-GRIM_BIN="$PWD/CLI/.build/release/grim" python3 -m unittest discover -s mcp
-
-if command -v pnpm >/dev/null 2>&1; then
-    step "Web view (web/scripts/check)"
-    (cd web && pnpm install --frozen-lockfile >/dev/null && scripts/check)
-else
-    printf '\n==> Web view skipped: pnpm is not installed\n'
+    step "SharedUI lint rules and suppressions (lint/suppressions.allow)"
+    shared_ui_lint
 fi
+
+[ "$mode" = "--fast" ] && { printf '\nFormat and lint passed.\n'; exit 0; }
+
+if [ "$mode" != "--swift" ]; then web_tests; fi
+[ "$mode" = "--web" ] && { printf '\nThe non-Swift checks passed.\n'; exit 0; }
+
+for package in $TEST_PACKAGES; do
+    step "Tests: $package"
+    # shellcheck disable=SC2086  # flags
+    swift test --package-path "$package" $TEST_FLAGS
+done
+more_tests
+
+[ "$mode" = "--swift" ] || [ "$mode" = "--no-build" ] && { printf '\nAll checks but the app build passed.\n'; exit 0; }
+
+step "Build the app"
+build
 
 printf '\nAll checks passed.\n'
