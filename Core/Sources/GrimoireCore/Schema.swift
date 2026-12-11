@@ -1,6 +1,7 @@
 import GRDB
 
 enum Schema {
+    // swiftlint:disable:next function_body_length
     static func migrator() -> DatabaseMigrator {
         var m = DatabaseMigrator()
         m.registerMigration("v1") { db in

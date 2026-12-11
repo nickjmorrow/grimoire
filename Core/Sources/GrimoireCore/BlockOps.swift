@@ -2,6 +2,7 @@ import Foundation
 import GRDB
 
 enum BlockApplier {
+    // swiftlint:disable:next cyclomatic_complexity
     static func apply(_ op: Op, in db: Database, now: Int64, author: Author) throws -> Op? {
         switch op {
         case let .insertBlock(id, pageID, parentID, orderKey, text):

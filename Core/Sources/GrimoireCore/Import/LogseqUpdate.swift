@@ -24,11 +24,11 @@ public enum LogseqUpdate {
         var report = UpdateReport()
         report.import_ = try LogseqImporter.importGraph(datoms: datoms, assetsFolder: assetsFolder, into: scratch)
 
-        struct B { var id: String; var pageID: String; var parentID: String?; var orderKey: String; var text: String; var collapsed: Bool; var author: String }
-        func blocks(_ g: Graph) throws -> [String: B] {
+        struct Prior { var id: String; var pageID: String; var parentID: String?; var orderKey: String; var text: String; var collapsed: Bool; var author: String }
+        func blocks(_ g: Graph) throws -> [String: Prior] {
             try g.db.read { db in
                 Dictionary(uniqueKeysWithValues: try Row.fetchAll(db, sql: "SELECT id, page_id, parent_id, order_key, text, collapsed, author FROM blocks").map {
-                    ($0["id"] as String, B(id: $0["id"], pageID: $0["page_id"], parentID: $0["parent_id"], orderKey: $0["order_key"], text: $0["text"], collapsed: ($0["collapsed"] as Int) == 1, author: $0["author"]))
+                    ($0["id"] as String, Prior(id: $0["id"], pageID: $0["page_id"], parentID: $0["parent_id"], orderKey: $0["order_key"], text: $0["text"], collapsed: ($0["collapsed"] as Int) == 1, author: $0["author"]))
                 })
             }
         }
@@ -45,7 +45,7 @@ public enum LogseqUpdate {
 
         // new blocks, parents first
         let added = theirs.values.filter { mine[$0.id] == nil }
-        func depth(_ b: B) -> Int { var d = 0, cur = b; while let p = cur.parentID, let n = theirs[p], d < 100 { d += 1; cur = n }; return d }
+        func depth(_ b: Prior) -> Int { var d = 0, cur = b; while let p = cur.parentID, let n = theirs[p], d < 100 { d += 1; cur = n }; return d }
         for b in added.sorted(by: { (depth($0), $0.orderKey, $0.id) < (depth($1), $1.orderKey, $1.id) }) {
             let parentThere = b.parentID.map { mine[$0] != nil || theirs[$0] != nil } ?? false
             ops.append(.insertBlock(id: b.id, pageID: b.pageID, parentID: parentThere ? b.parentID : nil, orderKey: b.orderKey, text: b.text))

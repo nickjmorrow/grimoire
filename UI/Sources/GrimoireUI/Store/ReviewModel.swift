@@ -1,6 +1,7 @@
 import Foundation
 import GrimoireCore
 import Observation
+import SharedLog
 
 /// One flashcard study session: a queue of cards, reveal, rate, undo. Cards answered "again" come back at the end of the queue.
 @MainActor @Observable
@@ -45,7 +46,7 @@ public final class ReviewModel {
     public func rate(_ rating: Rating) {
         guard let c = current, revealed else { return }
         let opID: Int64
-        do { opID = try graph.reviewLogged(blockID: c.blockID, rating: rating, now: clock()).opID } catch { return }
+        do { opID = try graph.reviewLogged(blockID: c.blockID, rating: rating, now: clock()).opID } catch { AppLog.store.failed("logging a review", id: c.blockID, error); return }
         undoStack.append((c, opID))
         queue.removeFirst()
         answered += 1

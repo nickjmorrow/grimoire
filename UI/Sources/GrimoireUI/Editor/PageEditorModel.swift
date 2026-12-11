@@ -1,5 +1,6 @@
 import Foundation
 import GrimoireCore
+import SharedUI
 
 /// Connects one open page to the database: loads it, saves edits after a short pause, and notices outside changes.
 /// The view owns the text; the model only ever reads it through `currentDoc` and writes ops from it.
@@ -75,7 +76,7 @@ public final class PageEditorModel {
             let normalized = Self.keepingTranscripts(normalized, graph: graph)
             let ops = OutlineSync.ops(old: saved, new: normalized, pageID: pageID, orderKeys: savedKeys, newID: { UUID().uuidString.lowercased() })
             if !ops.isEmpty {
-                do { try prepare?(); try graph.perform(ops, author: .me) } catch { NSLog("grimoire: save failed: \(error)"); DispatchQueue.main.async { self.onSaveFailed?(error); completion?() }; return }
+                do { try prepare?(); try graph.perform(ops, author: .me) } catch { AppLog.store.failed("saving page", id: pageID, error); DispatchQueue.main.async { self.onSaveFailed?(error); completion?() }; return }
                 if let tree = try? graph.tree(pageID: pageID) { saved = OutlineDoc(tree: tree); savedKeys = OutlineDoc.keys(tree: tree) }
             }
             DispatchQueue.main.async {

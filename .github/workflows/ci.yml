@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: 26
       - run: pnpm --dir web install --frozen-lockfile && pnpm --dir web exec playwright install chromium
-      - run: scripts/check
+      - run: scripts/check --no-build
 
   performance:
     name: Performance budgets

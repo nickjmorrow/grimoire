@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import GrimoireCore
+import SharedUI
 
 /// Turns finished recordings into voice-note blocks: each is compressed to AAC (mono, 32 kbit/s: about 270 KB a minute),
 /// imported into the graph's assets and added to the end of the journal of the day it was recorded.
@@ -66,7 +67,7 @@ public enum VoiceFiling {
                 try? fm.removeItem(at: file)
                 filed.append(id)
             } catch {
-                NSLog("Grimoire: couldn't file the recording %@: %@", file.lastPathComponent, error.localizedDescription)
+                AppLog.store.failed("filing recording", id: file.lastPathComponent, error)
                 unreadable += 1
             }
         }

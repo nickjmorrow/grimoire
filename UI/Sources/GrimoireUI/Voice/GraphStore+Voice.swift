@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import GrimoireCore
+import SharedUI
 #if os(iOS)
 import UIKit
 #endif
@@ -74,6 +75,7 @@ extension GraphStore {
                 // Out of background time: left pending, and picked up again when Grimoire next opens.
                 return
             } catch {
+                AppLog.store.failed("transcribing voice note", id: blockID, error)
                 flushAndWait()
                 _ = try? graph.failTranscript(blockID: blockID)
                 show("Couldn't transcribe the voice note: \(error.localizedDescription)")

@@ -1,6 +1,7 @@
 import Foundation
 import GrimoireCore
 import Observation
+import SharedUI
 #if canImport(AppKit)
 import AppKit
 #else
@@ -148,8 +149,10 @@ public final class GraphStore {
                 refreshPending()
                 refreshIssues()
                 syncStatus = report.rejected > 0 ? .failed("\(report.rejected) change(s) were rejected by the hub; open Sync Issues") : .synced(Date(), conflicts: report.conflicts)
+                AppLog.sync.logger.info("synced: pulled \(report.pulled, privacy: .public), conflicts \(report.conflicts, privacy: .public), rejected \(report.rejected, privacy: .public)")
                 if report.pulled > 0 || report.rejected > 0 { lastVersion = watcher?.version() ?? lastVersion; databaseChanged() }
             } catch {
+                AppLog.sync.failed("syncing", error)
                 lastSyncError = "\(error)"
                 syncFailures += 1
                 retryNotBefore = Date().addingTimeInterval(SyncClient.retryDelay(afterFailures: syncFailures))
@@ -230,7 +233,7 @@ public final class GraphStore {
     public func showSyncIssues() { refreshIssues(); issuesVisible = true }
 
     public func clearSyncIssues() {
-        do { try syncClient?.clearIssues() } catch { show("Couldn't clear: \(error)") }
+        do { try syncClient?.clearIssues() } catch { AppLog.sync.failed("clearing sync issues", error); show("Couldn't clear: \(error)") }
         refreshIssues()
         if syncIssues.isEmpty { issuesVisible = false; if case .failed = syncStatus { syncStatus = .synced(Date(), conflicts: 0) } }
     }
@@ -343,7 +346,7 @@ public final class GraphStore {
         if let p = try? graph.page(titled: title) { return p.id }
         guard create else { return nil }
         let id = Graph.pageID(forTitle: title)
-        do { try graph.perform([.createPage(id: id, title: title, kind: .page, journalDate: nil)], author: .me) } catch { return nil }
+        do { try graph.perform([.createPage(id: id, title: title, kind: .page, journalDate: nil)], author: .me) } catch { AppLog.store.failed("creating page", id: id, error); return nil }
         databaseChanged()
         return id
     }
@@ -388,7 +391,7 @@ public final class GraphStore {
         guard !clean.isEmpty else { return false }
         do { try graph.perform([.renamePage(id: pageID, title: clean)], author: .me) }
         catch GraphError.titleTaken { show("A page titled “\(clean)” already exists"); return false }
-        catch { show("Couldn't rename: \(error)"); return false }
+        catch { AppLog.store.failed("renaming page", id: pageID, error); show("Couldn't rename: \(error)"); return false }
         databaseChanged()
         return true
     }
@@ -405,7 +408,7 @@ public final class GraphStore {
         flushAndWait()
         guard let p = page(id: id) else { return }
         do { try graph.perform([try graph.deletePageOp(pageID: id)], author: .me) }
-        catch { show("Couldn't delete: \(error)"); return }
+        catch { AppLog.store.failed("deleting page", id: id, error); show("Couldn't delete: \(error)"); return }
         for i in panes.indices { panes[i].forget(.page(id)) }
         visited.removeAll { $0 == id }
         savePanes()
